@@ -1,0 +1,20 @@
+# Django 5.2 LTS (correctifs de sécurité jusqu'en avril 2028).
+Django==5.2.18
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+django-cors-headers==4.9.0
+django-filter==26.1
+# Champs traduits FR/EN/ES dans les modèles et l'admin.
+django-modeltranslation==0.20.6
+python-decouple==3.8
+psycopg2-binary==2.9.13
+# Images (conversion WebP, miniatures).
+Pillow==12.3.0
+# Dons et vente de musique.
+stripe==16.0.0
+pytest==9.1.1
+pytest-django==4.14.0
+# Production (VM GCP derrière Nginx)
+gunicorn==26.2.0
+whitenoise==6.12.0
+django-storages[google]==1.14.6

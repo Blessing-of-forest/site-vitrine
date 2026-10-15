@@ -1,0 +1,23 @@
+# Base PostgreSQL de développement. Port 5434 pour ne pas entrer en conflit
+# avec les bases locales déjà présentes (5432, 5433).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: botf_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: botf
+      POSTGRES_USER: botf
+      POSTGRES_PASSWORD: botf_local
+    ports:
+      - "5434:5432"
+    volumes:
+      - botf_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U botf -d botf"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  botf_postgres_data:
