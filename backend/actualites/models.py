@@ -40,7 +40,10 @@ class Actualite(Horodatage):
     type = models.CharField("type", max_length=20, choices=Type.choices)
     titre = models.CharField("titre", max_length=300)
     slug = models.SlugField("identifiant", max_length=300, unique=True)
-    resume = models.TextField("résumé", blank=True, help_text="Résumé court rédigé par BOTF ; obligatoire pour la presse.")
+    resume = models.TextField(
+        "résumé", blank=True,
+        help_text="Résumé court. Pour la presse : « Ce qui s'est passé », le fait essentiel en 1 à 2 phrases, sans paraphraser le média.",
+    )
     contenu = models.TextField("texte", blank=True)
     image = models.ImageField("image", upload_to="actualites/", blank=True)
     texte_alternatif = models.CharField("texte alternatif de l'image", max_length=250, blank=True)
@@ -50,6 +53,13 @@ class Actualite(Horodatage):
     # Revue de presse
     media_nom = models.CharField("média", max_length=150, blank=True, help_text="Ex. Gabonreview, RFI, Le Monde.")
     lien_externe = models.URLField("lien externe", blank=True, max_length=500)
+    # Fiche éditoriale d'un article de presse : le résumé dit ce qui s'est passé, ces champs en dégagent le signal.
+    acteurs = models.TextField("acteurs clés", blank=True, help_text="Les principaux acteurs concernés.")
+    enjeu = models.TextField("pourquoi c'est important", blank=True, help_text="Le point stratégique à retenir.")
+    implication_gabon = models.TextField(
+        "implication pour le Gabon", blank=True,
+        help_text="Uniquement si l'information permet d'en dégager une implication claire.",
+    )
 
     # Événement
     date_debut = models.DateTimeField("début", null=True, blank=True)
@@ -82,7 +92,7 @@ class Actualite(Horodatage):
 
     # Champs obligatoires par type (cahier des charges §7.2).
     CHAMPS_REQUIS = {
-        Type.PRESSE: ("media_nom", "lien_externe", "resume"),
+        Type.PRESSE: ("media_nom", "lien_externe", "resume", "acteurs", "enjeu"),
         Type.EVENEMENT: ("date_debut", "lieu"),
         Type.PRODUCTION: ("format",),
         Type.ACTUALITE: ("contenu",),

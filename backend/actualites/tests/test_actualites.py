@@ -14,11 +14,11 @@ def actualite(**champs):
 
 
 @pytest.mark.django_db
-def test_article_de_presse_exige_media_lien_et_resume():
+def test_article_de_presse_exige_media_lien_et_fiche():
     with pytest.raises(ValidationError) as erreur:
         actualite(type=Actualite.Type.PRESSE).full_clean()
 
-    assert {"media_nom", "lien_externe", "resume"} <= set(erreur.value.message_dict)
+    assert {"media_nom", "lien_externe", "resume", "acteurs", "enjeu"} <= set(erreur.value.message_dict)
 
 
 @pytest.mark.django_db

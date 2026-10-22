@@ -26,7 +26,7 @@ class PositionSerializer(serializers.Serializer):
 class AssociationResumeSerializer(serializers.ModelSerializer):
     """Vue liste de l'annuaire, synchronisée avec la carte."""
 
-    province = ProvinceSerializer(read_only=True)
+    province = ProvinceSerializer(read_only=True, allow_null=True)
     domaines = DomaineSerializer(many=True, read_only=True)
     rites = RiteSerializer(many=True, read_only=True)
 

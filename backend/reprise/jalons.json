@@ -1,0 +1,79 @@
+[
+ {
+  "cle": "observateur-ompi",
+  "statut": "atteint",
+  "date_jalon": "2025-03-01",
+  "precision_date": "mois",
+  "titre_fr": "Statut d'observateur auprès du Comité intergouvernemental de l'OMPI",
+  "titre_en": "Observer status at the WIPO Intergovernmental Committee",
+  "description_fr": "BOTF est accréditée comme observatrice au Comité intergouvernemental de la propriété intellectuelle relative aux ressources génétiques, aux savoirs traditionnels et au folklore (IGC) de l'OMPI. Elle y a fait une déclaration lors de la 50e session, à Genève, du 3 au 7 mars 2025.",
+  "description_en": "BOTF is accredited as an observer to the WIPO Intergovernmental Committee on Intellectual Property and Genetic Resources, Traditional Knowledge and Folklore (IGC). It delivered a statement at the 50th session in Geneva, 3–7 March 2025.",
+  "themes": [
+   "international",
+   "biopiraterie"
+  ],
+  "document": "declaration-ompi-igc50-fr",
+  "a_valider": []
+ },
+ {
+  "cle": "premiere-dame",
+  "statut": "atteint",
+  "date_jalon": "2025-08-01",
+  "precision_date": "mois",
+  "titre_fr": "Rencontre avec la Première Dame, Zita Oligui Nguema",
+  "titre_en": "Meeting with the First Lady, Zita Oligui Nguema",
+  "description_fr": "La Première Dame salue le travail de BOTF et s'engage, avec la Fondation Ma Bannière, en faveur de la protection de l'iboga.",
+  "description_en": "The First Lady praises BOTF's work and commits, with the Ma Bannière Foundation, to the protection of iboga.",
+  "themes": [
+   "plaidoyer"
+  ],
+  "a_valider": []
+ },
+ {
+  "cle": "decret-0239",
+  "statut": "atteint",
+  "date_jalon": "2026-05-22",
+  "precision_date": "jour",
+  "titre_fr": "Décret n°0239 : l'iboga, patrimoine stratégique national",
+  "titre_en": "Decree No. 0239: iboga becomes a national strategic heritage",
+  "description_fr": "Le décret n°0239 du 22 mai 2026 fait de l'iboga un patrimoine stratégique national et protège les savoirs traditionnels associés. Texte publié au Journal officiel (journal-officiel.ga).",
+  "description_en": "Decree No. 0239 of 22 May 2026 makes iboga a national strategic heritage and protects the associated traditional knowledge. Text published in the Official Journal (journal-officiel.ga).",
+  "themes": [
+   "plaidoyer"
+  ],
+  "a_valider": []
+ },
+ {
+  "cle": "federation-bwete-mombe",
+  "statut": "en_cours",
+  "date_jalon": "2026-06-01",
+  "precision_date": "mois",
+  "libelle_date_fr": "Depuis juin 2026",
+  "libelle_date_en": "Since June 2026",
+  "titre_fr": "Fédération nationale Bwete Mombe",
+  "titre_en": "Bwete Mombe national federation",
+  "description_fr": "Avec Y'Azo Communauté, BOTF accompagne l'Opération nationale de structuration des Nzimba, qui prépare la création d'une Fédération nationale Bwete Mombe.",
+  "description_en": "With Y'Azo Communauté, BOTF supports the National Nzimba Structuring Operation, which is preparing the creation of a National Bwete Mombe Federation.",
+  "themes": [
+   "rites",
+   "communautes"
+  ],
+  "a_valider": []
+ },
+ {
+  "cle": "mission-etats-unis",
+  "statut": "atteint",
+  "date_jalon": "2026-10-17",
+  "precision_date": "jour",
+  "libelle_date_fr": "",
+  "libelle_date_en": "",
+  "titre_fr": "Déclaration de la société civile gabonaise à New York (conférence Horizons)",
+  "titre_en": "Gabonese civil society statement in New York (Horizons conference)",
+  "description_fr": "Au nom de BOTF-Gabon, de Maghanga Ma Nzambé et de Y'Azo Communauté, Paule-Prisca Ognigui Ebe porte à la New York Academy of Medicine la voix des communautés gabonaises sur l'iboga et l'ibogaïne.",
+  "description_en": "On behalf of BOTF-Gabon, Maghanga Ma Nzambé and Y'Azo Communauté, Paule-Prisca Ognigui Ebe brings the voice of Gabonese communities on iboga and ibogaine to the New York Academy of Medicine.",
+  "themes": [
+   "international"
+  ],
+  "a_valider": []
+ }
+]

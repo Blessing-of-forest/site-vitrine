@@ -1,0 +1,108 @@
+[
+ {
+  "slug": "impact-strategique-decision-americaine-ibogaine-fr",
+  "a_valider": [],
+  "categorie": "etude",
+  "annee": 2026,
+  "langue": "fr",
+  "titre_fr": "Impact stratégique de la décision américaine sur l'ibogaïne",
+  "titre_en": "Strategic Implications of the United States Decision on Ibogaine (French version)",
+  "resume_fr": "Enjeux de souveraineté, dynamiques de marché et préservation du patrimoine gabonais. Rapport de Yann Guignon, président de BOTF, avec la contribution de Muriel Bitome (Durabilis & Co Africa).",
+  "resume_en": "Sovereignty challenges, market dynamics and the preservation of Gabonese heritage. Report by Yann Guignon, President of BOTF, with a contribution from Muriel Bitome (Durabilis & Co Africa).",
+  "fichier_url": "fichiers/Rapport_Impact-strategique-decision-americaine-ibogaine_FR.pdf",
+  "themes": [
+   "international",
+   "plaidoyer"
+  ]
+ },
+ {
+  "slug": "impact-strategique-decision-americaine-ibogaine-en",
+  "a_valider": [],
+  "categorie": "etude",
+  "annee": 2026,
+  "langue": "en",
+  "titre_fr": "Impact stratégique de la décision américaine sur l'ibogaïne (version anglaise)",
+  "titre_en": "Strategic Implications of the United States Decision on Ibogaine",
+  "resume_fr": "Version anglaise du rapport.",
+  "resume_en": "Sovereignty challenges, market dynamics and the preservation of Gabonese heritage.",
+  "fichier_url": "fichiers/Report_Strategic-Implications-US-Decision-Ibogaine_EN.pdf",
+  "themes": [
+   "international",
+   "plaidoyer"
+  ]
+ },
+ {
+  "slug": "derniere-fenetre-souverainete-economique-fr",
+  "categorie": "position",
+  "annee": 2026,
+  "langue": "fr",
+  "titre_fr": "Iboga : la dernière fenêtre de souveraineté économique du Gabon",
+  "titre_en": "Iboga: Gabon's Last Window for Economic Sovereignty (French version)",
+  "resume_fr": "Note stratégique de Yann Guignon (juillet 2026) : science mondiale, brevets, industrie, Chine, souveraineté, actions immédiates.",
+  "resume_en": "Strategic note by Yann Guignon (July 2026): global science, patents, industry, China, sovereignty, immediate action.",
+  "fichier_url": "https://blessingsoftheforest.org/wp-content/uploads/2026/07/IBOGA-Gabons-Last-Window-for-Economic-Sovereignty-by-Yann-GUIGNON-Blessings-Of-The-Forest-1.pdf",
+  "themes": [
+   "plaidoyer",
+   "biopiraterie"
+  ]
+ },
+ {
+  "slug": "derniere-fenetre-souverainete-economique-en",
+  "categorie": "position",
+  "annee": 2026,
+  "langue": "en",
+  "titre_fr": "Iboga : la dernière fenêtre de souveraineté économique du Gabon (version anglaise)",
+  "titre_en": "Iboga: Gabon's Last Window for Economic Sovereignty",
+  "resume_fr": "Version anglaise de la note stratégique.",
+  "resume_en": "Strategic note by Yann Guignon, President of BOTF.",
+  "fichier_url": "https://blessingsoftheforest.org/wp-content/uploads/2026/08/Iboga_Gabons_Last_Window_of_Economic_Sovereignty.pdf",
+  "themes": [
+   "plaidoyer",
+   "biopiraterie"
+  ]
+ },
+ {
+  "slug": "guide-plantation-iboga",
+  "categorie": "guide",
+  "annee": 2026,
+  "langue": "fr",
+  "titre_fr": "Planter l'iboga : guide pratique de conservation et de culture durable",
+  "titre_en": "How to Plant Iboga: A Practical Guide for Conservation and Sustainable Cultivation",
+  "resume_fr": "Planter, protéger, transmettre : les bonnes pratiques de culture de l'iboga (Tabernanthe iboga), de la germination des graines à l'entretien des jeunes plants. Par BOTF, avec la contribution de Durabilis & Co Africa.",
+  "resume_en": "Plant, protect, preserve: best practices for growing iboga (Tabernanthe iboga), from seed germination to caring for young plants. By BOTF with a contribution from Durabilis & Co Africa. French only.",
+  "fichier_url": "https://blessingsoftheforest.org/wp-content/uploads/2026/06/GUIDE-PLANTATION-IBOGA-FINALE.pdf",
+  "themes": [
+   "conservation"
+  ]
+ },
+ {
+  "slug": "declaration-ompi-igc50-fr",
+  "categorie": "position",
+  "annee": 2025,
+  "langue": "fr",
+  "titre_fr": "Déclaration de BOTF-Gabon à la 50e session de l'IGC de l'OMPI",
+  "titre_en": "BOTF-Gabon statement at the 50th session of the WIPO IGC (French version)",
+  "resume_fr": "Comité intergouvernemental de la propriété intellectuelle relative aux ressources génétiques, aux savoirs traditionnels et au folklore, Genève, 3-7 mars 2025.",
+  "resume_en": "Intergovernmental Committee on Intellectual Property and Genetic Resources, Traditional Knowledge and Folklore, Geneva, 3–7 March 2025.",
+  "fichier_url": "https://blessingsoftheforest.org/wp-content/uploads/2026/06/Declaration-BOTFGabonWIPO.pdf",
+  "themes": [
+   "international",
+   "biopiraterie"
+  ]
+ },
+ {
+  "slug": "declaration-ompi-igc50-en",
+  "categorie": "position",
+  "annee": 2025,
+  "langue": "en",
+  "titre_fr": "Déclaration de BOTF-Gabon à la 50e session de l'IGC de l'OMPI (version anglaise)",
+  "titre_en": "BOTF-Gabon statement at the 50th session of the WIPO IGC",
+  "resume_fr": "Version anglaise de la déclaration.",
+  "resume_en": "Geneva, 3–7 March 2025.",
+  "fichier_url": "https://blessingsoftheforest.org/wp-content/uploads/2026/06/Statement-BOTFGABON-3.7.2O25.pdf",
+  "themes": [
+   "international",
+   "biopiraterie"
+  ]
+ }
+]

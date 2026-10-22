@@ -1,0 +1,164 @@
+{
+ "source_commune": {
+  "source_libelle": "Rapport d'activité BOTF, janvier 2025 – septembre 2026",
+  "date_source": "2026-09-30",
+  "a_valider": "Source commune : rapport d'activité BOTF de janvier 2025 à septembre 2026 (confirmé par BOTF). Ajouter le rapport à la bibliothèque dès qu'il est publiable."
+ },
+ "chiffres": [
+  {
+   "cle": "pieds-domestiques",
+   "rubrique": "plante",
+   "libelle_fr": "Pieds d'iboga domestiqués (2026)",
+   "libelle_en": "Domesticated iboga plants (2026)",
+   "valeur": "87670",
+   "complement_fr": "+159,4 % en 3 ans",
+   "complement_en": "+159.4% in 3 years"
+  },
+  {
+   "cle": "fermes",
+   "rubrique": "plante",
+   "libelle_fr": "Fermes d'iboga en croissance",
+   "libelle_en": "Growing iboga farms",
+   "valeur": "23"
+  },
+  {
+   "cle": "ruches",
+   "rubrique": "plante",
+   "libelle_fr": "Ruches installées",
+   "libelle_en": "Beehives installed",
+   "valeur": "198"
+  },
+  {
+   "cle": "villageois-formes",
+   "rubrique": "plante",
+   "libelle_fr": "Villageois formés et équipés",
+   "libelle_en": "Villagers trained and equipped",
+   "valeur": "280"
+  },
+  {
+   "cle": "agr",
+   "rubrique": "plante",
+   "libelle_fr": "Activités génératrices de revenus",
+   "libelle_en": "Income-generating activities",
+   "valeur": "27",
+   "complement_fr": "agroforesterie, pêche, artisanat, musique",
+   "complement_en": "agroforestry, fishing, crafts, music"
+  },
+  {
+   "cle": "villages",
+   "rubrique": "projets",
+   "libelle_fr": "Villages accompagnés",
+   "libelle_en": "Villages supported",
+   "valeur": "56"
+  },
+  {
+   "cle": "gabonais-impactes",
+   "rubrique": "accueil",
+   "libelle_fr": "Gabonais impactés",
+   "libelle_en": "Gabonese people reached",
+   "valeur": "10000",
+   "prefixe": "+",
+   "complement_fr": "dans 9 provinces",
+   "complement_en": "in 9 provinces"
+  },
+  {
+   "cle": "tournee",
+   "rubrique": "plaidoyer",
+   "libelle_fr": "Participants à la tournée nationale",
+   "libelle_en": "National tour participants",
+   "valeur": "910",
+   "complement_fr": "9 provinces, 26 jours, 70 délégués",
+   "complement_en": "9 provinces, 26 days, 70 delegates"
+  },
+  {
+   "cle": "conferences",
+   "rubrique": "plaidoyer",
+   "libelle_fr": "Conférences internationales",
+   "libelle_en": "International conferences",
+   "valeur": "4",
+   "complement_fr": "Boston, Denver, Aspen, Genève",
+   "complement_en": "Boston, Denver, Aspen, Geneva"
+  },
+  {
+   "cle": "brevets",
+   "rubrique": "savoirs",
+   "libelle_fr": "Brevets surveillés",
+   "libelle_en": "Patents monitored",
+   "valeur": "1382"
+  },
+  {
+   "cle": "pratiquants",
+   "rubrique": "communautes",
+   "libelle_fr": "Pratiquants bwete mobilisés",
+   "libelle_en": "Bwete practitioners mobilized",
+   "valeur": "600",
+   "prefixe": "≈"
+  },
+  {
+   "cle": "temples-coalition",
+   "rubrique": "communautes",
+   "libelle_fr": "Temples réunis en coalition nationale",
+   "libelle_en": "Temples united in a national coalition",
+   "valeur": "155"
+  },
+  {
+   "cle": "temples-construits",
+   "rubrique": "communautes",
+   "libelle_fr": "Temples et bâtiments construits ou rénovés",
+   "libelle_en": "Temples and buildings built or renovated",
+   "valeur": "40"
+  },
+  {
+   "cle": "dissumba",
+   "rubrique": "communautes",
+   "libelle_fr": "Veillées du rite Dissumba",
+   "libelle_en": "Dissumba rite vigils",
+   "valeur": "4",
+   "complement_fr": "≈600 participations, 18 villages, 8 bureaux élus",
+   "complement_en": "≈600 attendances, 18 villages, 8 elected boards"
+  },
+  {
+   "cle": "missoko",
+   "rubrique": "communautes",
+   "libelle_fr": "Temples recensés par Maghanga Ma Nzambé (2024)",
+   "libelle_en": "Temples registered by Maghanga Ma Nzambé (2024)",
+   "valeur": "69",
+   "complement_fr": "2 760 membres inscrits",
+   "complement_en": "2,760 registered members",
+   "source_libelle": "Association nationale Maghanga Ma Nzambé, recensement 2024",
+   "date_source": "2024-12-31"
+  },
+  {
+   "cle": "artistes",
+   "rubrique": "boutique",
+   "libelle_fr": "Artistes traditionnels et contemporains produits",
+   "libelle_en": "Traditional and contemporary artists produced",
+   "valeur": "5"
+  },
+  {
+   "cle": "bourses",
+   "rubrique": "rapports",
+   "libelle_fr": "Bourses allouées aux enfants",
+   "libelle_en": "Scholarships granted to children",
+   "valeur": "622"
+  },
+  {
+   "cle": "aide-medicale",
+   "rubrique": "rapports",
+   "libelle_fr": "Aide médicale et sociale",
+   "libelle_en": "Medical and social aid",
+   "valeur": "25000",
+   "unite": "$"
+  },
+  {
+   "cle": "tiktok",
+   "rubrique": "accueil",
+   "libelle_fr": "Vues sur TikTok",
+   "libelle_en": "TikTok views",
+   "valeur": "2.03",
+   "unite": "M",
+   "complement_fr": "23 251 abonnés, 33,7 % au Gabon",
+   "complement_en": "23,251 followers, 33.7% in Gabon"
+  }
+ ]
+}

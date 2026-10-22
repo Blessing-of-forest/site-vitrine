@@ -56,7 +56,24 @@ Règles appliquées côté serveur :
 - les positions de la carte et des fiches sont arrondies à environ 1 km ; le contact d'une association n'est affiché qu'avec son accord, et une photo seulement avec l'autorisation des personnes photographiées ;
 - un témoignage ne peut être publié sans validation communautaire datée, sans relecture de la traduction, ni, pour un contenu sacré, sans l'accord des détenteurs du rite ; une demande de retrait bloque la publication ; la référence du consentement et les noms des collecteurs et traducteurs ne sortent jamais de l'admin ;
 - une signature de la charte arrive « en attente » et n'apparaît qu'après validation dans l'admin ; l'e-mail du signataire n'est jamais exposé ; 5 signatures par heure et par adresse IP au plus ;
-- un lien de la frise vers un document ou une actualité non publiés est masqué.
+- un lien de la frise vers un document ou une actualité non publiés est masqué ;
+- une association ne peut être publiée sans sa province.
+
+## Reprise des contenus de l'ancien site
+
+Le dossier `reprise/` contient les contenus repris de l'ancien site WordPress, déjà nettoyés et complétés avec les réponses de BOTF des 21 et 22 octobre 2026 : doublons retirés, liens et dates corrigés, textes traduits en français, version anglaise conservée. On y trouve 12 associations (avec provinces, positions et rites), 75 actualités (chaque revue de presse avec sa fiche : ce qui s'est passé, acteurs clés, pourquoi c'est important, implication pour le Gabon), 19 chiffres clés, 5 jalons et 7 documents.
+
+```bash
+python manage.py importer_reprise --medias     # importe tout et télécharge logos, images, photos et PDF
+python manage.py importer_reprise --rapport reprise/A_VALIDER.md
+```
+
+- Tout est importé **non publié**. L'équipe BOTF relit, complète et publie depuis l'admin. L'admin refuse de publier un contenu tant qu'un champ obligatoire manque : fiche d'une revue de presse (résumé, acteurs, enjeu), province d'une association, etc.
+- Les photos des associations sont importées visibles : l'accord de droit à l'image signé entre BOTF et chaque association les couvre.
+- La commande peut être relancée : elle ne crée que ce qui manque et ne touche pas aux contenus déjà corrigés dans l'admin. L'option `--maj` réécrit les contenus (et les légendes et autorisations des photos) à partir des fichiers de reprise ; les contenus retirés des fichiers sont à supprimer dans l'admin.
+- Les fichiers transmis directement par BOTF (versions allégées des rapports, par exemple) sont rangés dans `reprise/fichiers/`. Avec `--maj --medias`, le PDF d'un document est remplacé lorsque sa source change.
+- `reprise/A_VALIDER.md` liste, contenu par contenu, ce que BOTF doit confirmer ou fournir.
+- Les textes des associations sont en Markdown (titres `###`, listes, gras), à rendre côté front.
 
 ## Tests
 

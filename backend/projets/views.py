@@ -51,7 +51,7 @@ class AssociationViewSet(viewsets.ReadOnlyModelViewSet):
                     "slug": association.slug,
                     "nom": association.nom,
                     "type_marqueur": association.type_marqueur,
-                    "province": association.province.nom,
+                    "province": association.province.nom if association.province else None,
                     "domaines": [d.nom for d in association.domaines.all()],
                     "logo": request.build_absolute_uri(association.logo.url) if association.logo else None,
                 },

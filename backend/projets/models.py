@@ -1,5 +1,6 @@
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from core.models import Domaine, Horodatage, Province, PubliableQuerySet, Rite
@@ -26,7 +27,11 @@ class Association(Horodatage):
     statut_juridique = models.CharField("statut juridique", max_length=120, blank=True)
     date_partenariat = models.DateField("début du partenariat", null=True, blank=True)
 
-    province = models.ForeignKey(Province, verbose_name="province", on_delete=models.PROTECT, related_name="associations")
+    # Facultative pour les fiches reprises de l'ancien site, dont la province reste à confirmer ;
+    # obligatoire pour publier (voir clean).
+    province = models.ForeignKey(
+        Province, verbose_name="province", null=True, blank=True, on_delete=models.PROTECT, related_name="associations"
+    )
     departement = models.CharField("département", max_length=120, blank=True)
     village = models.CharField("village", max_length=120, blank=True)
     latitude = models.DecimalField("latitude", max_digits=9, decimal_places=6, null=True, blank=True)
@@ -60,6 +65,10 @@ class Association(Horodatage):
 
     def __str__(self):
         return self.nom
+
+    def clean(self):
+        if self.publie and self.province_id is None:
+            raise ValidationError({"province": "Indiquer la province avant de publier la fiche."})
 
     @property
     def a_une_position(self):
