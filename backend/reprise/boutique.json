@@ -1,7 +1,7 @@
 {
   "source": "https://blessingsoftheforest.org/traditional-gabonese-artists/ et /contemporary-music/ ; prix lus dans le catalogue Easy Digital Downloads (/edd-api/products/) le 22/10/2026.",
   "a_valider_commun": [
-    "Fichiers vendus (ZIP des morceaux ou MP3), listes des titres dans l'ordre et extraits : annoncés par BOTF (disque dur), à déposer dans l'admin."
+    "Fichiers vendus, listes des morceaux et extraits : livrés par BOTF (Drive « Website refonte / Musique », 23/10/2026), déposés avec la commande importer_musique."
   ],
   "artistes": [
     {
@@ -83,11 +83,11 @@
       "production": "Ozavino Production Studio, GStore Media",
       "lien_gstore": "https://gstoremusic.com/albums/dindendi/929-dindendi",
       "pochette": "https://blessingsoftheforest.org/wp-content/uploads/2024/12/gsm_album_20241017124142_mun0n3qtfgl4806104j85lkeks.jpg",
-      "extrait": "https://blessingsoftheforest.org/wp-content/uploads/2025/10/1-Dissumba-extrait.mp3",
+      "extrait": "",
       "description_fr": "Premier album de Dindèndi, entièrement financé par BOTF : 13 titres de musique sacrée du Bwete Dissumba. Un cadeau de BOTF à l'artiste et à tous ceux qui veulent soutenir cette musique ancestrale et mettre fin au non-respect des droits des artistes traditionnels gabonais, dont la musique circule depuis trop longtemps gratuitement en ligne. L'intégralité des recettes revient à l'artiste.",
       "description_en": "Dindèndi's debut album, fully funded by BOTF: 13 tracks of sacred Bwete Dissumba music. A gift from BOTF to the artist and to everyone who wishes to support this ancestral music and help end the disregard for the rights of Gabonese traditional artists, whose music has circulated online for free for far too long. All proceeds go to the artist.",
       "a_valider": [
-        "Année de sortie (2024, d'après la pochette GStore) et extrait (fichier « 1-Dissumba-extrait ») à confirmer."
+        "Année de sortie (2024, d'après la pochette GStore et les fichiers du studio) à confirmer. L'« extrait » de l'ancien site était le premier morceau complet de Tsenguengue : remplacé par 30 s du premier morceau de l'album (importer_musique)."
       ]
     },
     {
@@ -101,11 +101,11 @@
       "production": "Ozavino Production, GStore Media",
       "lien_gstore": "https://gstoremusic.com/albums/tsenguengue/948-mugongo-na-bwete-missoko",
       "pochette": "https://blessingsoftheforest.org/wp-content/uploads/2025/05/TSENGUENGUE.png",
-      "extrait": "https://blessingsoftheforest.org/wp-content/uploads/2025/10/01-Mazimba-extrait.mp3",
+      "extrait": "",
       "description_fr": "Album traditionnel original de 10 titres qui célèbre le patrimoine gabonais et ses rythmes ancestraux. L'intégralité des recettes revient à l'artiste.",
       "description_en": "An original 10-track traditional album celebrating Gabonese heritage and ancestral rhythms. All proceeds go to the artist.",
       "a_valider": [
-        "Extrait : le fichier « 01-Mazimba-extrait » est-il bien un titre de cet album ? Année de sortie à préciser."
+        "L'« extrait » de l'ancien site était le premier morceau complet de Dindèndi : remplacé par 30 s du premier morceau de l'album (importer_musique). Année de sortie à préciser (2024 d'après les fichiers du studio)."
       ]
     },
     {
@@ -123,7 +123,8 @@
       "description_fr": "11 titres produits par BOTF avec Ozavino Production Studio : une immersion rare dans le patrimoine musical ancestral de la forêt gabonaise. Un cadeau pour les auditeurs du monde entier qui veulent soutenir les artistes traditionnels et préserver les savoirs culturels. L'intégralité des recettes revient à l'artiste.",
       "description_en": "11 tracks produced by BOTF with Ozavino Production Studio: a rare immersion into the ancestral musical heritage of the Gabonese forest. A gift to listeners worldwide who wish to support traditional artists and preserve cultural knowledge. All proceeds go to the artist.",
       "a_valider": [
-        "Extrait à fournir."
+        "Extrait : 30 s du premier morceau par défaut (importer_musique), à changer si BOTF préfère un autre passage.",
+        "Les fichiers livrés comptent 10 titres, l'ancien site et la présentation en annoncent 11 : morceau manquant ou présentation à corriger ?"
       ]
     },
     {
@@ -141,7 +142,7 @@
       "description_fr": "Avec Mikongo, 11 titres puissants, Donatien Malamambwété offre une immersion profonde dans l'univers sonore de la tradition gabonaise : une voix façonnée par des années de pratique, un mugongo dont la tension, le souffle et la résonance ouvrent des chemins vers la spiritualité, et un répertoire qui honore les maîtres et les anciens qui l'ont guidé. Soutenu par BOTF et produit avec Ozavino Production Studio. L'intégralité des recettes revient à l'artiste.",
       "description_en": "With Mikongo, 11 powerful tracks, Donatien Malamambwété offers a deep immersion into the soundscape of Gabonese tradition: a voice shaped by years of devoted practice, a mugongo whose tension, breath and resonance open pathways to spirituality, and a repertoire that honours the masters and elders who guided him. Supported by BOTF and produced with Ozavino Production Studio. All proceeds go to the artist.",
       "a_valider": [
-        "Extrait à fournir."
+        "Extrait : 30 s du premier morceau par défaut (importer_musique). Ce morceau (Massimba) ne dure que 41 s : choisir un autre passage ?"
       ]
     },
     {
@@ -159,7 +160,7 @@
       "description_fr": "Ibogaïne Roots est un projet musical original de Yann Guignon (Missambo), président de BOTF. À travers la musique, il invite à une idée simple mais essentielle : l'avenir de l'iboga doit inclure le respect des peuples et des communautés qui protègent ce patrimoine depuis des générations.",
       "description_en": "Ibogaïne Roots is an original music project by Yann Guignon (Missambo), President of BOTF. Through music, it invites listeners to reflect on a simple but essential idea: the future of iboga must include respect for the people and communities who have protected this heritage for generations.",
       "a_valider": [
-        "Pochette à fournir. Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?"
+        "Pochette à fournir (l'image intégrée au MP3, « Iboguardians » en 360×481, est trop petite). Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?"
       ]
     }
   ],

@@ -191,15 +191,15 @@ Contenus de l'ancienne page News non repris :
 
 Catalogue repris de l'ancien site (prix, présentations, pochettes, extraits, liens GStore Media). Une œuvre ne peut être publiée qu'avec son prix, sa pochette et le fichier vendu.
 
-- Fichiers vendus (ZIP des morceaux ou MP3), listes des titres dans l'ordre et extraits : annoncés par BOTF (disque dur), à déposer dans l'admin.
+- Fichiers vendus, listes des morceaux et extraits : livrés par BOTF (Drive « Website refonte / Musique », 23/10/2026), déposés avec la commande importer_musique.
 
 - **Dindèndi** (artiste) : L'artiste souhaite-t-il toujours rester anonyme (pas de photo, nom de scène seulement) ?
 - **Tsenguengue (Steve Crespin Moussavou)** (artiste) : Instrument (mugongo) et rite (Bwete Missoko) déduits du titre de l'album et du lien GStore : à confirmer.
 - **Maître Mbaté / Abele Ngoma** (artiste) : Nom à afficher : « Maître Mbaté », « Abele Ngoma » ou les deux ? La pochette de l'ancien site s'appelle « Cover MBA OBAME Thierry ». Rite à préciser.
 - **Donatien Malamambwété « Kadi Yombo »** (artiste) : Rite à préciser.
 - **Yann Guignon (Missambo)** (artiste) : Courte présentation de l'artiste rédigée par Durabilis : à relire.
-- **Azi Pègna** (Dindèndi, 13 titre(s), 20,00 €) : Année de sortie (2024, d'après la pochette GStore) et extrait (fichier « 1-Dissumba-extrait ») à confirmer.
-- **Mungongo Na Bwete** (Tsenguengue (Steve Crespin Moussavou), 10 titre(s), 20,00 €) : Extrait : le fichier « 01-Mazimba-extrait » est-il bien un titre de cet album ? Année de sortie à préciser.
-- **Nziriyang-Ntam / Ozeng-Ndzoghe / Iribenga-Nangoye** (Maître Mbaté / Abele Ngoma, 11 titre(s), 20,00 €) : Extrait à fournir.
-- **Mikongo** (Donatien Malamambwété « Kadi Yombo », 11 titre(s), 20,00 €) : Extrait à fournir.
-- **Ibogaïne Roots** (Yann Guignon (Missambo), 1 titre(s), 4,99 €) : Pochette à fournir. Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?
+- **Azi Pègna** (Dindèndi, 13 titre(s), 20,00 €) : Année de sortie (2024, d'après la pochette GStore et les fichiers du studio) à confirmer. L'« extrait » de l'ancien site était le premier morceau complet de Tsenguengue : remplacé par 30 s du premier morceau de l'album (importer_musique).
+- **Mungongo Na Bwete** (Tsenguengue (Steve Crespin Moussavou), 10 titre(s), 20,00 €) : L'« extrait » de l'ancien site était le premier morceau complet de Dindèndi : remplacé par 30 s du premier morceau de l'album (importer_musique). Année de sortie à préciser (2024 d'après les fichiers du studio).
+- **Nziriyang-Ntam / Ozeng-Ndzoghe / Iribenga-Nangoye** (Maître Mbaté / Abele Ngoma, 11 titre(s), 20,00 €) : Extrait : 30 s du premier morceau par défaut (importer_musique), à changer si BOTF préfère un autre passage. Les fichiers livrés comptent 10 titres, l'ancien site et la présentation en annoncent 11 : morceau manquant ou présentation à corriger ?
+- **Mikongo** (Donatien Malamambwété « Kadi Yombo », 11 titre(s), 20,00 €) : Extrait : 30 s du premier morceau par défaut (importer_musique). Ce morceau (Massimba) ne dure que 41 s : choisir un autre passage ?
+- **Ibogaïne Roots** (Yann Guignon (Missambo), 1 titre(s), 4,99 €) : Pochette à fournir (l'image intégrée au MP3, « Iboguardians » en 360×481, est trop petite). Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?

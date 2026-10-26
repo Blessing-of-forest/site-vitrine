@@ -159,6 +159,14 @@ On vend des albums complets, pas de titres isolés. Seul « Ibogaïne Roots » e
 - Les fichiers vendus sont rangés dans le stockage `prive` : le dossier `prive/` en local, le bucket `GS_BUCKET_PRIVE` en production. Ils ne sont jamais servis comme médias publics.
 - Le lien GStore Media (paiement en FCFA depuis le Gabon) s'affiche quand il est renseigné.
 - Une œuvre ne se publie qu'avec son prix, sa pochette et le fichier vendu. `en_vente` reste faux tant que l'un d'eux manque.
+- Fichiers audio : un dossier avec une entrée par œuvre, nommée d'après son identifiant (`azi-pegna.zip`, `mikongo/`, `ibogaine-roots.mp3`…), les morceaux numérotés en tête du nom (`01 Mazimba.mp3`). Puis :
+
+  ```bash
+  python manage.py importer_musique ~/musique            # œuvres sans fichier vendu
+  python manage.py importer_musique ~/musique --maj      # remplace aussi les fichiers déjà déposés
+  ```
+
+  La commande réécrit les infos des MP3 (titre, nom de scène, album, numéro, pochette réduite ; ni nom civil ni commentaire du studio), vend l'album en ZIP « 01 - Titre.mp3 », remplit la liste des morceaux et leurs durées, et coupe un extrait de 30 s du premier morceau quand il n'y en a pas (`--nouvel-extrait` pour le refaire, `--debut-extrait 60` pour le prendre plus loin). En production, elle écrit directement dans le bucket privé. ffmpeg est fourni par `imageio-ffmpeg` ; celui du système est utilisé s'il est installé. Les fichiers audio ne vont jamais dans git.
 - Reversements tous les deux mois : dans l'admin « Achats », filtrer par bimestre, tout sélectionner, puis lancer l'action « Relevé des ventes par artiste (CSV) ». Les montants sont ceux payés par les acheteurs, avant frais Stripe.
 
 ## Stripe en local

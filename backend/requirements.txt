@@ -14,6 +14,9 @@ psycopg2-binary==2.9.13
 Pillow==13.0.0
 # Dons et vente de musique.
 stripe==16.0.0
+# Fichiers audio vendus : infos des MP3 et découpe des extraits (ffmpeg fourni, sans installation système).
+mutagen==1.48.1
+imageio-ffmpeg==0.6.0
 pytest==9.1.1
 pytest-django==4.14.0
 # Production (VM GCP derrière Nginx)
