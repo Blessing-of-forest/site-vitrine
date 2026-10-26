@@ -38,6 +38,8 @@ class Signataire(models.Model):
     statut = models.CharField("statut", max_length=20, choices=Statut.choices, default=Statut.EN_ATTENTE)
     date_signature = models.DateTimeField("signée le", auto_now_add=True)
     date_validation = models.DateTimeField("validée le", null=True, blank=True)
+    # Une signature refusée est effacée quelques mois après le refus (commande purger_donnees_personnelles).
+    date_refus = models.DateTimeField("refusée le", null=True, blank=True)
     valide_par = models.ForeignKey(
         settings.AUTH_USER_MODEL, verbose_name="validée par", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
@@ -51,6 +53,16 @@ class Signataire(models.Model):
 
     def __str__(self):
         return f"{self.organisation} ({self.pays})"
+
+    def save(self, *args, **kwargs):
+        # Refus décidé depuis la fiche : on date le refus ; une signature repêchée n'en a plus.
+        if self.statut == self.Statut.REFUSE:
+            self.date_refus = self.date_refus or timezone.now()
+        else:
+            self.date_refus = None
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = {*kwargs["update_fields"], "date_refus"}
+        super().save(*args, **kwargs)
 
     def valider(self, utilisateur):
         self.statut = self.Statut.VALIDE

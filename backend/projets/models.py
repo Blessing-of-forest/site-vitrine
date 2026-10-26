@@ -3,6 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from core import validators as valider
 from core.models import Domaine, Horodatage, Province, PubliableQuerySet, Rite
 
 # Deux décimales ≈ 1 km : la carte publique ne montre jamais une position plus précise
@@ -21,7 +22,7 @@ class Association(Horodatage):
 
     nom = models.CharField("nom", max_length=200)
     slug = models.SlugField("identifiant", max_length=200, unique=True)
-    logo = models.ImageField("logo", upload_to="associations/logos/", blank=True)
+    logo = models.ImageField("logo", upload_to="associations/logos/", blank=True, validators=valider.IMAGE)
     type_marqueur = models.CharField("type", max_length=20, choices=TypeMarqueur.choices, default=TypeMarqueur.ASSOCIATION)
     presentation = models.TextField("présentation", blank=True)
     statut_juridique = models.CharField("statut juridique", max_length=120, blank=True)
@@ -86,7 +87,7 @@ class Association(Horodatage):
 
 class PhotoAssociation(models.Model):
     association = models.ForeignKey(Association, on_delete=models.CASCADE, related_name="photos")
-    image = models.ImageField("image", upload_to="associations/photos/")
+    image = models.ImageField("image", upload_to="associations/photos/", validators=valider.IMAGE)
     legende = models.CharField("légende", max_length=250, blank=True)
     texte_alternatif = models.CharField("texte alternatif", max_length=250, help_text="Description de l'image pour les lecteurs d'écran.")
     credit = models.CharField("crédit", max_length=150, blank=True)

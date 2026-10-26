@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from core import validators as valider
 from core.models import Horodatage, PubliableQuerySet, Theme
 
 
@@ -45,7 +46,7 @@ class Actualite(Horodatage):
         help_text="Résumé court. Pour la presse : « Ce qui s'est passé », le fait essentiel en 1 à 2 phrases, sans paraphraser le média.",
     )
     contenu = models.TextField("texte", blank=True)
-    image = models.ImageField("image", upload_to="actualites/", blank=True)
+    image = models.ImageField("image", upload_to="actualites/", blank=True, validators=valider.IMAGE)
     texte_alternatif = models.CharField("texte alternatif de l'image", max_length=250, blank=True)
     date_publication = models.DateField("date de parution ou de publication")
     langue_origine = models.CharField("langue d'origine", max_length=5, choices=Langue.choices, default=Langue.FR)
@@ -72,7 +73,7 @@ class Actualite(Horodatage):
     format = models.CharField("format", max_length=20, choices=Format.choices, blank=True)
     auteur = models.CharField("auteur", max_length=150, blank=True)
     url_media = models.URLField("vidéo ou podcast (lien YouTube, etc.)", blank=True, max_length=500)
-    fichier = models.FileField("fichier PDF", upload_to="actualites/fichiers/", blank=True)
+    fichier = models.FileField("fichier PDF", upload_to="actualites/fichiers/", blank=True, validators=valider.PDF)
     droits_utilisation = models.CharField("droits d'utilisation", max_length=250, blank=True)
 
     themes = models.ManyToManyField(Theme, verbose_name="thèmes", blank=True, related_name="actualites")

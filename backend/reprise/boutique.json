@@ -1,0 +1,167 @@
+{
+  "source": "https://blessingsoftheforest.org/traditional-gabonese-artists/ et /contemporary-music/ ; prix lus dans le catalogue Easy Digital Downloads (/edd-api/products/) le 22/10/2026.",
+  "a_valider_commun": [
+    "Fichiers vendus (ZIP des morceaux ou MP3), listes des titres dans l'ordre et extraits : annoncés par BOTF (disque dur), à déposer dans l'admin."
+  ],
+  "artistes": [
+    {
+      "slug": "dindendi",
+      "nom": "Dindèndi",
+      "genre": "traditionnel",
+      "instrument_fr": "harpe sacrée (ngombi)",
+      "instrument_en": "sacred harp (ngombi)",
+      "rite": "bwete-dissumba",
+      "biographie_fr": "Joueur de harpe sacrée (ngombi) du Bwete Dissumba, Dindèndi est le premier artiste traditionnel gabonais dont BOTF a entièrement financé le premier album, avec Ozavino Production Studio et la plateforme gabonaise GStore Media. L'artiste a choisi de rester anonyme à ce stade.",
+      "biographie_en": "A sacred harp (ngombi) player of the Bwete Dissumba tradition, Dindèndi is the first traditional Gabonese artist whose debut album was fully funded by BOTF, with Ozavino Production Studio and the Gabonese platform GStore Media. The artist has chosen to remain anonymous at this stage.",
+      "a_valider": [
+        "L'artiste souhaite-t-il toujours rester anonyme (pas de photo, nom de scène seulement) ?"
+      ]
+    },
+    {
+      "slug": "tsenguengue",
+      "nom": "Tsenguengue (Steve Crespin Moussavou)",
+      "genre": "traditionnel",
+      "instrument_fr": "mugongo",
+      "instrument_en": "mugongo",
+      "rite": "bwete-missoko",
+      "biographie_fr": "Tsenguengue, de son nom Steve Crespin Moussavou, signe un album traditionnel original produit par BOTF avec Ozavino Production et GStore Media, qui célèbre le patrimoine gabonais et ses rythmes ancestraux.",
+      "biographie_en": "Tsenguengue, whose real name is Steve Crespin Moussavou, offers an original traditional album produced by BOTF with Ozavino Production and GStore Media, celebrating Gabonese heritage and ancestral rhythms.",
+      "a_valider": [
+        "Instrument (mugongo) et rite (Bwete Missoko) déduits du titre de l'album et du lien GStore : à confirmer."
+      ]
+    },
+    {
+      "slug": "maitre-mbate-abele-ngoma",
+      "nom": "Maître Mbaté / Abele Ngoma",
+      "genre": "traditionnel",
+      "instrument_fr": "harpe sacrée",
+      "instrument_en": "sacred harp",
+      "rite": null,
+      "biographie_fr": "Maître Abele-Ngoma, dit Maître Mbaté, est une figure exceptionnelle de la musique traditionnelle gabonaise : une voix forgée par des années de pratique, une harpe sacrée dont les mélodies portent à la fois la guérison et la mémoire, et un répertoire qui honore les maîtres qui l'ont précédé.",
+      "biographie_en": "Maître Abele-Ngoma, known as Maître Mbaté, is an exceptional figure of Gabonese traditional music: a voice shaped by years of practice, a sacred harp whose melodies carry both healing and memory, and a repertoire that honours the masters who came before him.",
+      "a_valider": [
+        "Nom à afficher : « Maître Mbaté », « Abele Ngoma » ou les deux ? La pochette de l'ancien site s'appelle « Cover MBA OBAME Thierry ».",
+        "Rite à préciser."
+      ]
+    },
+    {
+      "slug": "donatien-malamambwete",
+      "nom": "Donatien Malamambwété « Kadi Yombo »",
+      "genre": "traditionnel",
+      "instrument_fr": "mugongo",
+      "instrument_en": "mugongo",
+      "rite": null,
+      "biographie_fr": "Donatien Malamambwété, dit Kadi Yombo, est l'une des grandes voix de la musique traditionnelle gabonaise et un maître du mugongo, l'instrument sacré dont les vibrations portent la forêt, les ancêtres et la mémoire vivante du peuple.",
+      "biographie_en": "Donatien Malamambwété, known as Kadi Yombo, is one of the leading voices of Gabonese traditional music and a master of the mugongo, the sacred instrument whose vibrations carry the forest, the ancestors and the living memory of the people.",
+      "a_valider": [
+        "Rite à préciser."
+      ]
+    },
+    {
+      "slug": "yann-guignon-missambo",
+      "nom": "Yann Guignon (Missambo)",
+      "genre": "contemporain",
+      "instrument_fr": "",
+      "instrument_en": "",
+      "rite": null,
+      "biographie_fr": "Président de Blessings of the Forest, Yann Guignon (Missambo) porte aussi des projets musicaux originaux au service du patrimoine forestier du Gabon.",
+      "biographie_en": "President of Blessings of the Forest, Yann Guignon (Missambo) also leads original music projects in support of Gabon's forest heritage.",
+      "a_valider": [
+        "Courte présentation de l'artiste rédigée par Durabilis : à relire."
+      ]
+    }
+  ],
+  "oeuvres": [
+    {
+      "slug": "azi-pegna",
+      "artiste": "dindendi",
+      "titre": "Azi Pègna",
+      "type": "album",
+      "prix": "20.00",
+      "nb_titres": 13,
+      "annee": 2024,
+      "production": "Ozavino Production Studio, GStore Media",
+      "lien_gstore": "https://gstoremusic.com/albums/dindendi/929-dindendi",
+      "pochette": "https://blessingsoftheforest.org/wp-content/uploads/2024/12/gsm_album_20241017124142_mun0n3qtfgl4806104j85lkeks.jpg",
+      "extrait": "https://blessingsoftheforest.org/wp-content/uploads/2025/10/1-Dissumba-extrait.mp3",
+      "description_fr": "Premier album de Dindèndi, entièrement financé par BOTF : 13 titres de musique sacrée du Bwete Dissumba. Un cadeau de BOTF à l'artiste et à tous ceux qui veulent soutenir cette musique ancestrale et mettre fin au non-respect des droits des artistes traditionnels gabonais, dont la musique circule depuis trop longtemps gratuitement en ligne. L'intégralité des recettes revient à l'artiste.",
+      "description_en": "Dindèndi's debut album, fully funded by BOTF: 13 tracks of sacred Bwete Dissumba music. A gift from BOTF to the artist and to everyone who wishes to support this ancestral music and help end the disregard for the rights of Gabonese traditional artists, whose music has circulated online for free for far too long. All proceeds go to the artist.",
+      "a_valider": [
+        "Année de sortie (2024, d'après la pochette GStore) et extrait (fichier « 1-Dissumba-extrait ») à confirmer."
+      ]
+    },
+    {
+      "slug": "mungongo-na-bwete",
+      "artiste": "tsenguengue",
+      "titre": "Mungongo Na Bwete",
+      "type": "album",
+      "prix": "20.00",
+      "nb_titres": 10,
+      "annee": null,
+      "production": "Ozavino Production, GStore Media",
+      "lien_gstore": "https://gstoremusic.com/albums/tsenguengue/948-mugongo-na-bwete-missoko",
+      "pochette": "https://blessingsoftheforest.org/wp-content/uploads/2025/05/TSENGUENGUE.png",
+      "extrait": "https://blessingsoftheforest.org/wp-content/uploads/2025/10/01-Mazimba-extrait.mp3",
+      "description_fr": "Album traditionnel original de 10 titres qui célèbre le patrimoine gabonais et ses rythmes ancestraux. L'intégralité des recettes revient à l'artiste.",
+      "description_en": "An original 10-track traditional album celebrating Gabonese heritage and ancestral rhythms. All proceeds go to the artist.",
+      "a_valider": [
+        "Extrait : le fichier « 01-Mazimba-extrait » est-il bien un titre de cet album ? Année de sortie à préciser."
+      ]
+    },
+    {
+      "slug": "nziriyang-ntam",
+      "artiste": "maitre-mbate-abele-ngoma",
+      "titre": "Nziriyang-Ntam / Ozeng-Ndzoghe / Iribenga-Nangoye",
+      "type": "album",
+      "prix": "20.00",
+      "nb_titres": 11,
+      "annee": 2025,
+      "production": "Ozavino Production Studio",
+      "lien_gstore": "",
+      "pochette": "https://blessingsoftheforest.org/wp-content/uploads/edd/2025/11/Cover-MBA-OBAME-Thierry-blessings-of-the-forest.png",
+      "extrait": "",
+      "description_fr": "11 titres produits par BOTF avec Ozavino Production Studio : une immersion rare dans le patrimoine musical ancestral de la forêt gabonaise. Un cadeau pour les auditeurs du monde entier qui veulent soutenir les artistes traditionnels et préserver les savoirs culturels. L'intégralité des recettes revient à l'artiste.",
+      "description_en": "11 tracks produced by BOTF with Ozavino Production Studio: a rare immersion into the ancestral musical heritage of the Gabonese forest. A gift to listeners worldwide who wish to support traditional artists and preserve cultural knowledge. All proceeds go to the artist.",
+      "a_valider": [
+        "Extrait à fournir."
+      ]
+    },
+    {
+      "slug": "mikongo",
+      "artiste": "donatien-malamambwete",
+      "titre": "Mikongo",
+      "type": "album",
+      "prix": "20.00",
+      "nb_titres": 11,
+      "annee": 2025,
+      "production": "Ozavino Production Studio",
+      "lien_gstore": "",
+      "pochette": "https://blessingsoftheforest.org/wp-content/uploads/2025/12/Cover-Album-MALAMAMBWETE-Donatien.png",
+      "extrait": "",
+      "description_fr": "Avec Mikongo, 11 titres puissants, Donatien Malamambwété offre une immersion profonde dans l'univers sonore de la tradition gabonaise : une voix façonnée par des années de pratique, un mugongo dont la tension, le souffle et la résonance ouvrent des chemins vers la spiritualité, et un répertoire qui honore les maîtres et les anciens qui l'ont guidé. Soutenu par BOTF et produit avec Ozavino Production Studio. L'intégralité des recettes revient à l'artiste.",
+      "description_en": "With Mikongo, 11 powerful tracks, Donatien Malamambwété offers a deep immersion into the soundscape of Gabonese tradition: a voice shaped by years of devoted practice, a mugongo whose tension, breath and resonance open pathways to spirituality, and a repertoire that honours the masters and elders who guided him. Supported by BOTF and produced with Ozavino Production Studio. All proceeds go to the artist.",
+      "a_valider": [
+        "Extrait à fournir."
+      ]
+    },
+    {
+      "slug": "ibogaine-roots",
+      "artiste": "yann-guignon-missambo",
+      "titre": "Ibogaïne Roots",
+      "type": "titre",
+      "prix": "4.99",
+      "nb_titres": 1,
+      "annee": 2026,
+      "production": "",
+      "lien_gstore": "",
+      "pochette": "",
+      "extrait": "https://blessingsoftheforest.org/wp-content/uploads/2026/06/Ibogaine_Roots_Extrait30s_Remastered_Yann_Guignon_Missambo_01_01.mp3",
+      "description_fr": "Ibogaïne Roots est un projet musical original de Yann Guignon (Missambo), président de BOTF. À travers la musique, il invite à une idée simple mais essentielle : l'avenir de l'iboga doit inclure le respect des peuples et des communautés qui protègent ce patrimoine depuis des générations.",
+      "description_en": "Ibogaïne Roots is an original music project by Yann Guignon (Missambo), President of BOTF. Through music, it invites listeners to reflect on a simple but essential idea: the future of iboga must include respect for the people and communities who have protected this heritage for generations.",
+      "a_valider": [
+        "Pochette à fournir. Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?"
+      ]
+    }
+  ],
+  "reponses_botf": "Réponses de BOTF du 22/10/2026 : prix confirmés (20 € l'album, 4,99 € le titre) ; vente à l'album uniquement, pas de titre individuel ; lien GStore Media conservé pour Dindèndi et Tsenguengue, Maître Mbaté et Malamambwété n'y sont pas référencés ; relevés de reversement tous les deux mois."
+}

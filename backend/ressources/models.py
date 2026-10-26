@@ -1,5 +1,6 @@
 from django.db import models
 
+from core import validators as valider
 from core.models import Horodatage, PubliableQuerySet, Theme
 
 
@@ -24,7 +25,7 @@ class Document(Horodatage):
     titre = models.CharField("titre", max_length=250)
     slug = models.SlugField("identifiant", max_length=250, unique=True)
     resume = models.TextField("résumé", blank=True)
-    fichier = models.FileField("fichier PDF", upload_to="documents/%Y/")
+    fichier = models.FileField("fichier PDF", upload_to="documents/%Y/", validators=valider.PDF)
     categorie = models.CharField("catégorie", max_length=20, choices=Categorie.choices)
     annee = models.PositiveSmallIntegerField("année")
     langue = models.CharField("langue du document", max_length=5, choices=Langue.choices, default=Langue.FR)

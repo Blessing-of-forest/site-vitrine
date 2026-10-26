@@ -10,7 +10,8 @@ services:
       POSTGRES_USER: botf
       POSTGRES_PASSWORD: botf_local
     ports:
-      - "5434:5432"
+      # Accessible depuis cet ordinateur seulement, pas depuis le réseau local.
+      - "127.0.0.1:5434:5432"
     volumes:
       - botf_postgres_data:/var/lib/postgresql/data
     healthcheck:

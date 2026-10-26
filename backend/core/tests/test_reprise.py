@@ -1,8 +1,11 @@
+from decimal import Decimal
+
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 
 from actualites.models import Actualite
+from boutique.models import Artiste, Oeuvre
 from chiffres.models import ChiffreCle
 from core.management.commands.importer_reprise import meme_source
 from plaidoyer.models import Jalon
@@ -20,7 +23,9 @@ def test_reprise_importe_tout_non_publie(reprise):
     assert Actualite.objects.count() == 75
     assert ChiffreCle.objects.count() == 19
     assert Jalon.objects.count() == 5
-    for modele in (Association, Actualite, ChiffreCle, Jalon):
+    assert Artiste.objects.count() == 5
+    assert Oeuvre.objects.count() == 5
+    for modele in (Association, Actualite, ChiffreCle, Jalon, Artiste, Oeuvre):
         assert not modele.objects.publies().exists()
 
 
@@ -86,9 +91,26 @@ def test_rapport_liste_les_points_a_valider(db, tmp_path):
     texte = chemin.read_text(encoding="utf-8")
     assert "Dates à confirmer" in texte
     assert "carte 37" in texte
+    assert "## Boutique musicale" in texte
 
 
 def test_meme_source_ignore_suffixe_et_troncature_de_django():
     source = "IBOGA-Gabons-Last-Window-for-Economic-Sovereignty-by-Yann-GUIGNON-Blessings-Of-The-Forest-1.pdf"
     assert meme_source("documents/2026/IBOGA-Gabons-Last-Window-for-Economic-Sovereignty-by-Yann-GUIGNON-Blessin_WliX0jZ.pdf", source)
     assert not meme_source("documents/2026/Rapport_Impact-strategique_FR.pdf", "Rapport_Impact-strategique_EN.pdf")
+    assert meme_source("associations/photos/yazo-1_AbC1234.jpg", "yazo-1.jpg")
+    assert not meme_source("associations/photos/yazo-1.jpg", "yazo-10.jpg")
+    assert meme_source(
+        "associations/photos/Comptage-dargent-de-20-kg-diboga-de-TerragnosisA2EEbyen_vj7p6ym.JPG-1024x768.jpg",
+        "Comptage-dargent-de-20-kg-diboga-de-TerragnosisA2EEbyeng25-07-2019.JPG-1024x768.jpg",
+    )
+
+
+def test_reprise_de_la_boutique_garde_prix_et_liens_gstore(reprise):
+    album = Oeuvre.objects.select_related("artiste__rite").get(slug="azi-pegna")
+    titre = Oeuvre.objects.get(slug="ibogaine-roots")
+
+    assert (album.prix, album.type, album.artiste.rite.slug) == (Decimal("20.00"), "album", "bwete-dissumba")
+    assert album.lien_gstore.startswith("https://gstoremusic.com/")
+    assert (titre.prix, titre.type, titre.artiste.genre) == (Decimal("4.99"), "titre", "contemporain")
+    assert not album.en_vente  # fichier vendu à déposer dans l'admin

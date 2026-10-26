@@ -10,6 +10,7 @@ from ressources.views import DocumentViewSet
 from temoignages.views import TemoignageViewSet
 
 from . import views
+from .webhook_stripe import webhook_stripe
 
 router = DefaultRouter()
 router.register("provinces", views.ProvinceViewSet)
@@ -26,5 +27,8 @@ router.register("charte/signataires", SignataireViewSet, basename="signataire")
 
 urlpatterns = [
     path("sante/", views.sante, name="sante"),
+    path("stripe/webhook/", webhook_stripe, name="webhook-stripe"),
+    path("", include("dons.urls")),
+    path("boutique/", include("boutique.urls")),
     path("", include(router.urls)),
 ]

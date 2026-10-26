@@ -149,7 +149,7 @@ Chaque revue de presse a une fiche (ce qui s'est passé, acteurs clés, pourquoi
 - **Speaking of Psychedelics : science, guérison et innovation éthique autour de l'ibogaïne** (Événement, 2026-02-25) : Heure de début à préciser (date seule connue). Texte alternatif de l'image raccourci à 250 caractères : à relire.
 - **Communiqué de BOTF-Gabon** (Actualité BOTF, 2026-02-09) : Texte alternatif de l'image raccourci à 250 caractères : à relire.
 - **Le Gabon s'invite à la conférence mondiale sur les sciences psychédéliques à Denver** (Revue de presse, 2025-06-01) : Date approximative (mois de mise en ligne sur l'ancien site) : date de parution à vérifier.
-- **Georges Gassita, juriste en environnement et membre fondateur de BOTF Gabon, intervient à l'OMPI** (Production BOTF, 2025-06-01) : Date exacte de l'intervention à vérifier (51e session de l'IGC, 26 mai – 6 juin 2025 ?).
+- **Georges Gassita, juriste en environnement et membre fondateur de BOTF Gabon, intervient à l'OMPI** (Production BOTF, 2025-05-26) : Session confirmée par BOTF (51e session de l'IGC, du 26 mai au 6 juin 2025) ; jour exact de l'intervention à préciser. Contenu conservé : M. Gassita était alors secrétaire général de BOTF (réponse de BOTF : garder la chronologie).
 - **1re assemblée générale extraordinaire de l'Association nationale Maghanga Ma Nzambé** (Événement, 2025-05-14) : Date de l'annonce approximative (l'événement, lui, est daté).
 - **Yann Guignon, cofondateur et vice-président de Blessings of the Forest, invité du Gstore Show** (Revue de presse, 2024-11-07) : Fiche rédigée sans accès au contenu complet (vidéo ou site inaccessible) : à vérifier.
 - **Sur Arte, cinq « gardiens de la forêt » montrent le chemin pour préserver les poumons de la planète** (Revue de presse, 2023-12-09) : Fiche rédigée sans accès au contenu complet (vidéo ou site inaccessible) : à vérifier.
@@ -186,3 +186,20 @@ Contenus de l'ancienne page News non repris :
 - retirée (iboga-zita-oligui-nguema-salue-le-travai…) : lien erroné, contenu retiré à la demande de BOTF
 - retirée (le-gabon-s-associe-a-blessings-of-the-fo…) : article supprimé par le média (source indisponible)
 - retirée (blessings-of-the-forest-botf-et-conserva…) : article supprimé par le média (source indisponible)
+
+## Boutique musicale
+
+Catalogue repris de l'ancien site (prix, présentations, pochettes, extraits, liens GStore Media). Une œuvre ne peut être publiée qu'avec son prix, sa pochette et le fichier vendu.
+
+- Fichiers vendus (ZIP des morceaux ou MP3), listes des titres dans l'ordre et extraits : annoncés par BOTF (disque dur), à déposer dans l'admin.
+
+- **Dindèndi** (artiste) : L'artiste souhaite-t-il toujours rester anonyme (pas de photo, nom de scène seulement) ?
+- **Tsenguengue (Steve Crespin Moussavou)** (artiste) : Instrument (mugongo) et rite (Bwete Missoko) déduits du titre de l'album et du lien GStore : à confirmer.
+- **Maître Mbaté / Abele Ngoma** (artiste) : Nom à afficher : « Maître Mbaté », « Abele Ngoma » ou les deux ? La pochette de l'ancien site s'appelle « Cover MBA OBAME Thierry ». Rite à préciser.
+- **Donatien Malamambwété « Kadi Yombo »** (artiste) : Rite à préciser.
+- **Yann Guignon (Missambo)** (artiste) : Courte présentation de l'artiste rédigée par Durabilis : à relire.
+- **Azi Pègna** (Dindèndi, 13 titre(s), 20,00 €) : Année de sortie (2024, d'après la pochette GStore) et extrait (fichier « 1-Dissumba-extrait ») à confirmer.
+- **Mungongo Na Bwete** (Tsenguengue (Steve Crespin Moussavou), 10 titre(s), 20,00 €) : Extrait : le fichier « 01-Mazimba-extrait » est-il bien un titre de cet album ? Année de sortie à préciser.
+- **Nziriyang-Ntam / Ozeng-Ndzoghe / Iribenga-Nangoye** (Maître Mbaté / Abele Ngoma, 11 titre(s), 20,00 €) : Extrait à fournir.
+- **Mikongo** (Donatien Malamambwété « Kadi Yombo », 11 titre(s), 20,00 €) : Extrait à fournir.
+- **Ibogaïne Roots** (Yann Guignon (Missambo), 1 titre(s), 4,99 €) : Pochette à fournir. Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?

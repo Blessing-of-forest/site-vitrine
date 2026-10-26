@@ -2,7 +2,7 @@ import django_filters
 from rest_framework import viewsets
 
 from .models import Actualite
-from .serializers import ActualiteSerializer
+from .serializers import ActualiteResumeSerializer, ActualiteSerializer
 
 
 class ActualiteFilter(django_filters.FilterSet):
@@ -25,3 +25,6 @@ class ActualiteViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ActualiteSerializer
     lookup_field = "slug"
     filterset_class = ActualiteFilter
+
+    def get_serializer_class(self):
+        return ActualiteResumeSerializer if self.action == "list" else ActualiteSerializer

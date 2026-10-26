@@ -29,6 +29,7 @@ from django.db import transaction
 from django.utils import timezone, translation
 
 from actualites.models import Actualite
+from boutique.models import Artiste, Oeuvre
 from chiffres.models import ChiffreCle
 from core.models import Domaine, Province, Rite, Theme
 from plaidoyer.models import Jalon
@@ -37,6 +38,7 @@ from ressources.models import Document
 
 DOSSIER = Path(settings.BASE_DIR) / "reprise"
 TAILLE_MAX = 100 * 1024 * 1024
+TRONCATURE_DJANGO = 95
 # Bundle certifi plutôt que le magasin du système : certains postes Windows ne connaissent pas
 # encore la chaîne Let's Encrypt (YE2) du site actuel.
 CONTEXTE_TLS = ssl.create_default_context(cafile=certifi.where())
@@ -66,10 +68,18 @@ def moment(valeur):
     return resultat if timezone.is_aware(resultat) else timezone.make_aware(resultat)
 
 
+def racine(nom):
+    """Nom de fichier sans aucune extension : Django place son suffixe avant le premier point (« x.JPG-1024x768.jpg »)."""
+    return Path(nom).name.split(".")[0]
+
+
 def meme_source(enregistre, source):
     """Vrai si le fichier enregistré provient de `source`, malgré le suffixe aléatoire et la troncature de Django."""
-    base = re.sub(r"_[A-Za-z0-9]{7}$", "", Path(enregistre).stem)
-    return Path(source).stem.startswith(base)
+    base = re.sub(r"_[A-Za-z0-9]{7}$", "", racine(enregistre))
+    if racine(source) == base:
+        return True
+    # Django tronque les noms au-delà de 100 caractères (chemin compris) : on compare alors le début.
+    return len(enregistre) >= TRONCATURE_DJANGO and racine(source).startswith(base)
 
 
 def decimal(valeur):
@@ -97,6 +107,7 @@ class Command(BaseCommand):
             jalons = self.importer_jalons(documents)
             self.importer_actualites(associations, jalons)
             self.importer_chiffres()
+            self.importer_boutique()
         for modele, (crees, maj, ignores) in self.bilan.items():
             self.stdout.write(f"{modele} : {crees} créé(s), {maj} mis à jour, {ignores} déjà présent(s)")
         self.stdout.write(self.style.SUCCESS("Reprise terminée. Tout est non publié : relire puis publier depuis l'admin."))
@@ -147,10 +158,14 @@ class Command(BaseCommand):
         return ContentFile(donnees, name=nom or os.path.basename(unquote(urlsplit(url).path)))
 
     def joindre(self, objet, champ, url):
-        if getattr(objet, champ) and not self.maj:
+        actuel = getattr(objet, champ)
+        if actuel and (not self.maj or not url or meme_source(actuel.name, os.path.basename(unquote(urlsplit(url).path)))):
+            # Déjà là, et même source : rien à retélécharger.
             return
         fichier = self.telecharger(url)
         if fichier:
+            if actuel:
+                actuel.delete(save=False)  # pas de copie orpheline dans les médias
             getattr(objet, champ).save(fichier.name, fichier, save=False)
 
     # Imports
@@ -228,8 +243,13 @@ class Command(BaseCommand):
                 "autorisation_obtenue": photo.get("autorisation", False),
             }
 
-        if self.medias and not association.photos.exists():
+        if self.medias:
+            # Seules les photos absentes sont téléchargées : un envoi complémentaire de BOTF s'ajoute à la galerie.
+            presentes = [p.image.name for p in association.photos.all()]
             for rang, photo in enumerate(photos):
+                nom = photo.get("nom_fichier") or os.path.basename(unquote(urlsplit(photo["url"]).path))
+                if any(meme_source(present, nom) for present in presentes):
+                    continue
                 fichier = self.telecharger(photo["url"], photo.get("nom_fichier"))
                 if fichier is not None:
                     PhotoAssociation(association=association, ordre=rang, **valeurs(photo)).image.save(
@@ -312,6 +332,32 @@ class Command(BaseCommand):
 
     # Rapport
 
+    def importer_boutique(self):
+        donnees = lire("boutique.json")
+        rites = {r.slug: r for r in Rite.objects.all()}
+        artistes = {}
+        for ordre, a in enumerate(donnees["artistes"]):
+            artistes[a["slug"]], cree, a_remplir = self.enregistrer(Artiste, {"slug": a["slug"]}, {
+                "nom": a["nom"], "genre": a["genre"], "rite": rites.get(a["rite"]) if a.get("rite") else None,
+                "instrument_fr": a["instrument_fr"], "instrument_en": a["instrument_en"],
+                "biographie_fr": a["biographie_fr"], "biographie_en": a["biographie_en"],
+                "ordre": ordre, "publie": False,
+            }, "Artistes")
+            if a_remplir:
+                artistes[a["slug"]].save()
+        for ordre, o in enumerate(donnees["oeuvres"]):
+            # Le fichier vendu n'est pas public sur l'ancien site : il sera déposé dans l'admin.
+            objet, cree, a_remplir = self.enregistrer(Oeuvre, {"slug": o["slug"]}, {
+                "artiste": artistes[o["artiste"]], "titre": o["titre"], "type": o["type"], "prix": decimal(o["prix"]),
+                "annee": o.get("annee"), "production": o["production"], "lien_gstore": o["lien_gstore"],
+                "description_fr": o["description_fr"], "description_en": o["description_en"],
+                "ordre": ordre, "publie": False,
+            }, "Œuvres")
+            if a_remplir or self.medias:
+                self.joindre(objet, "pochette", o.get("pochette"))
+                self.joindre(objet, "extrait", o.get("extrait"))
+                objet.save()
+
     def ecrire_rapport(self, chemin):
         lignes = [
             "# Reprise de l'ancien site : points à valider par BOTF",
@@ -372,5 +418,18 @@ class Command(BaseCommand):
                 lignes.append(f"- **{a['titre_fr']}** ({types[a['type']]}, {a['date_publication']}) : " + " ".join(points))
         lignes += ["", "Contenus de l'ancienne page News non repris :", ""]
         lignes += [f"- {'carte ' + n if n.isdigit() else n} : {motif}" for n, motif in actualites["ecartees"].items()]
+        boutique = lire("boutique.json")
+        lignes += [
+            "", "## Boutique musicale", "",
+            "Catalogue repris de l'ancien site (prix, présentations, pochettes, extraits, liens GStore Media). Une œuvre ne"
+            " peut être publiée qu'avec son prix, sa pochette et le fichier vendu.", "",
+        ]
+        lignes += [f"- {p}" for p in boutique["a_valider_commun"]] + [""]
+        noms = {a["slug"]: a["nom"] for a in boutique["artistes"]}
+        for a in boutique["artistes"]:
+            lignes.append(f"- **{a['nom']}** (artiste) : " + " ".join(a["a_valider"]))
+        for o in boutique["oeuvres"]:
+            prix = o["prix"].replace(".", ",")
+            lignes.append(f"- **{o['titre']}** ({noms[o['artiste']]}, {o['nb_titres']} titre(s), {prix} €) : " + " ".join(o["a_valider"]))
         Path(chemin).write_text("\n".join(lignes) + "\n", encoding="utf-8")
         self.stdout.write(self.style.SUCCESS(f"Rapport écrit : {chemin}"))

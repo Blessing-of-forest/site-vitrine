@@ -12,7 +12,7 @@ API Django du site blessingsoftheforest.org. Le frontend (React Router en rendu 
 
 ## Démarrer en local
 
-Prérequis : Python 3.10 ou plus, Docker Desktop démarré.
+Prérequis : Python 3.12 ou plus (3.14 recommandé ; 3.10 n'a plus de correctifs de sécurité), Docker Desktop démarré.
 
 ```bash
 cp .env.example .env            # puis renseigner SECRET_KEY (commande dans le fichier)
@@ -28,15 +28,56 @@ python manage.py runserver      # http://localhost:8000
 | Adresse | Contenu |
 | --- | --- |
 | http://localhost:8000/admin/ | Administration des contenus |
-| http://localhost:8000/api/docs/ | Documentation interactive de l'API |
+| http://localhost:8000/api/docs/ | Documentation interactive de l'API (réservée à l'équipe en production) |
 | http://localhost:8000/api/schema/ | Schéma OpenAPI (pour le dev front) |
 | http://localhost:8000/api/sante/ | Sonde : API et base joignables |
 
 Le port 5434 évite les bases PostgreSQL déjà installées sur le poste (5432, 5433).
 
+## Sécurité
+
+- **Admin** : en production, la connexion demande, en plus du mot de passe, le code à 6 chiffres d'une application d'authentification (Google Authenticator, Microsoft Authenticator, 2FAS…). Pour activer un compte : `python manage.py activer_double_auth <identifiant>`, puis scanner le QR code affiché. Après un changement de téléphone, ajouter `--remplacer`.
+- **Codes de secours** : la même commande affiche 10 codes de 8 caractères, à imprimer ou à ranger dans un gestionnaire de mots de passe. Chacun remplace une fois le code du téléphone. Pour en refaire 10 (les anciens ne valent alors plus rien) : `python manage.py activer_double_auth <identifiant> --codes-secours`. En local (`DEBUG=True`), la double authentification est désactivée, sauf avec `ADMIN_DOUBLE_AUTH=True`.
+- **Tentatives de connexion** : au bout de 5 mots de passe erronés pour un même compte et une même adresse IP, l'accès est bloqué une heure. Pour débloquer plus tôt : `python manage.py axes_reset`.
+- **Adresse de l'admin** : `ADMIN_URL` (par défaut `admin/`). En production, choisir une adresse moins évidente.
+- **Content-Security-Policy** (`core/middleware.py`) : les pages de l'admin n'exécutent que les scripts du site lui-même, jamais de code en ligne ni venu d'ailleurs ; les réponses JSON n'exécutent rien. Seule la documentation de l'API charge Swagger UI depuis jsDelivr, en version figée. En production, l'API ne répond qu'en JSON (pas de pages navigables).
+- **API** : seule la session ouverte dans l'admin (mot de passe + code) est reconnue ; un identifiant et un mot de passe envoyés directement à l'API (« Basic ») sont ignorés.
+- **Réglages de production vérifiés** (`core/checks.py`) : avec `DEBUG=False`, Gunicorn, `migrate` et `check` refusent de démarrer si l'adresse de l'admin est restée `admin/`, si `NUM_PROXIES` vaut 0, si une clé Stripe manque, si `FRONTEND_URL` ou `API_URL` ne sont pas en HTTPS, ou si `ADMINS`, `GS_BUCKET_NAME` ou un vrai serveur d'e-mail manquent.
+- **Droits** : deux groupes sont créés automatiquement.
+  - « Rédaction » : contenus, signatures de la charte. Pas d'accès aux donateurs ni aux acheteurs.
+  - « Trésorerie » : dons, ventes, relevés.
+  - Ne donner le statut de superutilisateur qu'aux administrateurs techniques.
+- **Fichiers déposés** : seuls les formats attendus sont acceptés. Images en JPG, PNG ou WebP (jamais SVG), documents en PDF, audio et vidéo dans les formats courants. Tailles maximales : `TAILLE_MAX_IMAGE`, `TAILLE_MAX_DOCUMENT` et `TAILLE_MAX_MEDIA`.
+- **Derrière Nginx** : `NUM_PROXIES=1`, sinon tous les visiteurs partagent l'adresse IP du serveur pour les limites anti-abus. Prévoir aussi `client_max_body_size 500m;` pour les dépôts de médias dans l'admin.
+- **Erreurs** : en production, elles sont envoyées par e-mail aux adresses de `ADMINS`.
+- **Données personnelles** : `python manage.py purger_donnees_personnelles`, à planifier chaque jour :
+  - efface les dons et achats jamais payés après 180 jours (`DONNEES_NON_PAYEES_JOURS`) ;
+  - efface les signatures refusées de la charte 90 jours après le refus (`SIGNATURES_REFUSEES_JOURS`) ;
+  - efface le nom et l'e-mail des dons et achats payés après 7 ans (`DONNEES_COMPTABLES_ANS`, durée comptable britannique) ; montants et dates restent. Un don mensuel encore actif n'est pas touché, et la durée court depuis son dernier versement.
+- **Relevés CSV** : une valeur qui commencerait par `=`, `+`, `-` ou `@` est précédée d'une apostrophe, pour qu'Excel ne l'exécute pas comme une formule.
+- **Dépendances** : vérifier les failles connues au moins une fois par mois avec `pip install pip-audit && pip-audit -r requirements.txt`.
+
+## Fluidité (mobile, faible débit)
+
+- **Images** : chaque image déposée est déclinée en WebP sur 480 px (environ 45 Ko) et 1 200 px (environ 150 Ko), dans `media/variantes/`. L'API les donne dans les champs `*_variantes`, à utiliser en `srcset` côté front ; l'original reste dans le champ d'origine. Après une reprise ou un déploiement : `python manage.py generer_variantes`.
+- **Actualités** : la liste n'envoie pas le texte complet (`contenu`), seulement la page de l'article.
+- **Réponses publiques de l'API** : compressées (gzip) et gardées 5 minutes par les navigateurs, puis revalidées sans retéléchargement si rien n'a changé (ETag). Les réponses liées aux achats ne sont jamais mises en cache.
+
+## Déploiement : étapes à chaque mise en production
+
+```bash
+pip install -r requirements.txt
+python manage.py migrate                    # crée aussi la table de cache et les groupes de droits
+python manage.py collectstatic --noinput
+python manage.py generer_variantes          # versions WebP manquantes
+python manage.py check --deploy
+```
+
+Tâche planifiée quotidienne : `python manage.py purger_donnees_personnelles`.
+
 ## Points d'accès de l'API
 
-Tous en lecture publique, sauf la signature de la charte (POST). Seuls les contenus publiés sont renvoyés.
+Tous en lecture publique, sauf la signature de la charte, le don et l'achat de musique (POST). Seuls les contenus publiés sont renvoyés.
 
 | Fonctionnalité | Adresse | Filtres |
 | --- | --- | --- |
@@ -47,7 +88,9 @@ Tous en lecture publique, sauf la signature de la charte (POST). Seuls les conte
 | F5 Annuaire | `GET /api/associations/`, `/api/associations/<slug>/` | `province`, `domaine`, `rite`, `type_marqueur` |
 | F5 Carte | `GET /api/associations/carte/` (GeoJSON) | mêmes filtres que l'annuaire |
 | F8 Bibliothèque | `GET /api/documents/`, `/api/documents/<slug>/` | `categorie`, `annee`, `langue`, `themes__slug` |
+| F9 Dons | `GET /api/dons/configuration/` (montants suggérés, limites, clé publique), `POST /api/dons/` (renvoie l'`url` de paiement Stripe) | |
 | F10 Actualités | `GET /api/actualites/`, `/api/actualites/<slug>/` | `type`, `theme`, `association`, `a_venir=true` |
+| F11 Boutique et artistes | `GET /api/boutique/artistes/`, `/api/boutique/oeuvres/` (et `/<slug>/`), `POST /api/boutique/achats/`, `GET /api/boutique/achats/<session_id>/` | `genre` ; œuvres : `artiste`, `genre`, `type` |
 | Listes des filtres | `GET /api/provinces/`, `/api/rites/`, `/api/domaines/`, `/api/themes/` | |
 
 Règles appliquées côté serveur :
@@ -57,7 +100,8 @@ Règles appliquées côté serveur :
 - un témoignage ne peut être publié sans validation communautaire datée, sans relecture de la traduction, ni, pour un contenu sacré, sans l'accord des détenteurs du rite ; une demande de retrait bloque la publication ; la référence du consentement et les noms des collecteurs et traducteurs ne sortent jamais de l'admin ;
 - une signature de la charte arrive « en attente » et n'apparaît qu'après validation dans l'admin ; l'e-mail du signataire n'est jamais exposé ; 5 signatures par heure et par adresse IP au plus ;
 - un lien de la frise vers un document ou une actualité non publiés est masqué ;
-- une association ne peut être publiée sans sa province.
+- une association ne peut être publiée sans sa province ;
+- un don n'est confirmé que par le webhook Stripe, jamais par le retour du navigateur ; 20 dons par heure et par adresse IP au plus.
 
 ## Reprise des contenus de l'ancien site
 
@@ -85,6 +129,38 @@ python -m pytest
 
 Le front envoie l'en-tête `Accept-Language: fr`, `en` ou `es` ; les champs traduits sont renvoyés dans cette langue, ou en français s'ils ne sont pas encore traduits.
 
+## Dons (Stripe)
+
+Le front envoie `frequence` (`ponctuel` ou `mensuel`), `montant` en euros (5 € à 10 000 €), `nom`, `email`, `anonyme`, `newsletter` et éventuellement `langue`. À défaut, c'est la langue de l'en-tête `Accept-Language` qui s'applique. L'API répond avec l'`url` de la page de paiement Stripe, vers laquelle le front redirige le donateur.
+
+Après le paiement, Stripe ramène le donateur sur `FRONTEND_URL` + `DON_URL_MERCI` (par défaut `/{langue}/don/merci?session_id=…`). S'il abandonne, il revient sur `DON_URL_ANNULATION` (par défaut `/{langue}/don`).
+
+Un don naît « en attente ». Le webhook `POST /api/stripe/webhook/` le passe ensuite à l'un de ces statuts :
+
+- « payé » pour un don ponctuel ;
+- « mensuel actif » pour un don mensuel ;
+- « abandonné » si la session expire ;
+- « résilié » quand l'abonnement prend fin.
+
+Chaque somme réellement encaissée est enregistrée comme un **versement** : un seul pour un don ponctuel, un par mois pour un don mensuel. L'admin affiche le total versé par don. Les montants suggérés se modifient dans l'admin (« Montants suggérés »).
+
+Le donateur gère ou résilie son don mensuel sur le portail client Stripe, dont le lien de connexion va dans `STRIPE_PORTAIL_URL` (Paramètres > Billing > Portail client). Les reçus envoyés par e-mail s'activent dans Paramètres > E-mails clients.
+
+Les sessions de don désactivent Managed Payments (Stripe vendeur), qui est activé par défaut sur le compte et ne s'applique pas aux dons.
+
+## Boutique musicale (Stripe)
+
+On vend des albums complets, pas de titres isolés. Seul « Ibogaïne Roots » est un titre unique. Les recettes reviennent entièrement aux artistes.
+
+- Le front envoie `oeuvre` (slug), `email`, `nom`, `newsletter`, `langue` et `renonce_retractation`. Cette case est obligatoire : le téléchargement étant immédiat, l'acheteur renonce à son droit de rétractation. Le prix est toujours celui de l'œuvre en base. L'API répond avec l'`url` de paiement Stripe.
+- Retour après paiement : `FRONTEND_URL` + `BOUTIQUE_URL_MERCI` (par défaut `/{langue}/boutique/merci?session_id=…`). La page interroge `GET /api/boutique/achats/<session_id>/`, qui donne le `telechargement_url` une fois le paiement confirmé par Stripe.
+- Le même lien part par e-mail. Il est valable 7 jours et permet 5 téléchargements. Il est construit à partir de `API_URL`. Un remboursement coupe l'accès, une contestation de paiement auprès de la banque aussi (statut « Paiement contesté ») : l'accès revient si BOTF gagne le litige, l'achat passe en « Remboursé » sinon. Dans l'admin, l'action « Renvoyer un nouveau lien » crée un nouveau lien pour 7 jours ; l'ancien ne fonctionne plus.
+- En production, le lien de téléchargement redirige vers une adresse signée du bucket privé, valable 5 minutes : le fichier part de Google Cloud Storage sans occuper le serveur. 30 téléchargements par heure et par adresse IP au plus. Le compte de service attaché à la VM signe ces adresses par l'API IAM : lui donner le rôle « Créateur de jetons du compte de service » sur lui-même (`GS_IAM_SIGN_BLOB=False` seulement avec un fichier de clé).
+- Les fichiers vendus sont rangés dans le stockage `prive` : le dossier `prive/` en local, le bucket `GS_BUCKET_PRIVE` en production. Ils ne sont jamais servis comme médias publics.
+- Le lien GStore Media (paiement en FCFA depuis le Gabon) s'affiche quand il est renseigné.
+- Une œuvre ne se publie qu'avec son prix, sa pochette et le fichier vendu. `en_vente` reste faux tant que l'un d'eux manque.
+- Reversements tous les deux mois : dans l'admin « Achats », filtrer par bimestre, tout sélectionner, puis lancer l'action « Relevé des ventes par artiste (CSV) ». Les montants sont ceux payés par les acheteurs, avant frais Stripe.
+
 ## Stripe en local
 
 Utiliser les clés de test (`sk_test_…`, `pk_test_…`) et relayer les webhooks avec la CLI Stripe :
@@ -92,5 +168,9 @@ Utiliser les clés de test (`sk_test_…`, `pk_test_…`) et relayer les webhook
 ```bash
 stripe listen --forward-to localhost:8000/api/stripe/webhook/
 ```
+
+Ce webhook unique sert aux dons et à la boutique (`core/webhook_stripe.py`).
+
+Événements à cocher pour le webhook de production (Stripe > Développeurs > Webhooks) : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `customer.subscription.deleted`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`.
 
 Le secret `whsec_…` affiché va dans `STRIPE_WEBHOOK_SECRET`.

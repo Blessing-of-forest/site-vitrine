@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from core import validators as valider
 from core.models import Horodatage, Province, Rite
 
 
@@ -36,9 +37,9 @@ class Temoignage(Horodatage):
     citation = models.TextField("citation mise en avant", blank=True)
 
     type_media = models.CharField("type de média", max_length=10, choices=TypeMedia.choices)
-    media_fichier = models.FileField("fichier original", upload_to="temoignages/", blank=True)
+    media_fichier = models.FileField("fichier original", upload_to="temoignages/", blank=True, validators=valider.AUDIO_VIDEO)
     media_url = models.URLField("lien du média original", blank=True, max_length=500, help_text="Vidéo hébergée hors du site (YouTube, etc.).")
-    sous_titres = models.FileField("sous-titres (.vtt)", upload_to="temoignages/sous-titres/", blank=True)
+    sous_titres = models.FileField("sous-titres (.vtt)", upload_to="temoignages/sous-titres/", blank=True, validators=valider.SOUS_TITRES)
     transcription = models.TextField("transcription dans la langue d'origine")
     traduction = models.TextField("traduction")
     langue_origine = models.CharField("langue d'origine", max_length=60, help_text="Ex. punu, fang, téké, français.")

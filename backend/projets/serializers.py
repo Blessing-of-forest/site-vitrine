@@ -1,15 +1,18 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from core.images import VariantesImageField
 from core.serializers import DomaineSerializer, ProvinceSerializer, RiteSerializer
 
 from .models import Association, PhotoAssociation
 
 
 class PhotoAssociationSerializer(serializers.ModelSerializer):
+    image_variantes = VariantesImageField(source="image")
+
     class Meta:
         model = PhotoAssociation
-        fields = ("image", "legende", "texte_alternatif", "credit")
+        fields = ("image", "image_variantes", "legende", "texte_alternatif", "credit")
 
 
 class ContactSerializer(serializers.Serializer):
@@ -26,13 +29,14 @@ class PositionSerializer(serializers.Serializer):
 class AssociationResumeSerializer(serializers.ModelSerializer):
     """Vue liste de l'annuaire, synchronisée avec la carte."""
 
+    logo_variantes = VariantesImageField(source="logo")
     province = ProvinceSerializer(read_only=True, allow_null=True)
     domaines = DomaineSerializer(many=True, read_only=True)
     rites = RiteSerializer(many=True, read_only=True)
 
     class Meta:
         model = Association
-        fields = ("id", "nom", "slug", "logo", "type_marqueur", "province", "village", "domaines", "rites")
+        fields = ("id", "nom", "slug", "logo", "logo_variantes", "type_marqueur", "province", "village", "domaines", "rites")
 
 
 class AssociationSerializer(AssociationResumeSerializer):

@@ -1,0 +1,55 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.core.management.base import BaseCommand
+from django.db.models import Max, Q
+from django.utils import timezone
+
+from boutique.models import Achat
+from charte.models import Signataire
+from dons.models import Don
+
+
+class Command(BaseCommand):
+    help = (
+        "RGPD : ne garder que le nécessaire. Efface les dons et achats jamais payés (DONNEES_NON_PAYEES_JOURS) "
+        "et les signatures refusées de la charte (SIGNATURES_REFUSEES_JOURS) ; efface le nom et l'e-mail des "
+        "paiements plus anciens que la durée de conservation comptable (DONNEES_COMPTABLES_ANS), en gardant "
+        "montants et dates. À lancer chaque jour (tâche planifiée)."
+    )
+
+    def handle(self, *args, **options):
+        maintenant = timezone.now()
+        limite = maintenant - timedelta(days=settings.DONNEES_NON_PAYEES_JOURS)
+        dons, _ = Don.objects.filter(statut__in=(Don.Statut.EN_ATTENTE, Don.Statut.ABANDONNE), cree_le__lt=limite).delete()
+        achats, _ = Achat.objects.filter(statut__in=(Achat.Statut.EN_ATTENTE, Achat.Statut.ABANDONNE), cree_le__lt=limite).delete()
+
+        # Refus antérieurs à l'enregistrement de leur date : on compte depuis la signature.
+        limite = maintenant - timedelta(days=settings.SIGNATURES_REFUSEES_JOURS)
+        signatures, _ = Signataire.objects.filter(
+            Q(date_refus__lt=limite) | Q(date_refus__isnull=True, date_signature__lt=limite), statut=Signataire.Statut.REFUSE
+        ).delete()
+
+        # Au-delà de la durée comptable : plus de nom ni d'e-mail. Un don mensuel encore actif est gardé,
+        # et la durée court depuis le dernier versement.
+        limite = maintenant - timedelta(days=365 * settings.DONNEES_COMPTABLES_ANS)
+        anciens_dons = (
+            Don.objects.exclude(statut__in=(Don.Statut.EN_ATTENTE, Don.Statut.ABANDONNE, Don.Statut.ACTIF))
+            .exclude(email="")
+            .annotate(dernier=Max("versements__paye_le"))
+            .filter(Q(dernier__lt=limite) | Q(dernier__isnull=True, cree_le__lt=limite))
+        )
+        dons_anonymises = Don.objects.filter(pk__in=anciens_dons.values("pk")).update(
+            nom="", email="", anonyme=True, newsletter=False, stripe_customer_id=""
+        )
+        achats_anonymises = (
+            Achat.objects.exclude(statut__in=(Achat.Statut.EN_ATTENTE, Achat.Statut.ABANDONNE))
+            .exclude(email="")
+            .filter(cree_le__lt=limite)
+            .update(nom="", email="", newsletter=False)
+        )
+
+        self.stdout.write(self.style.SUCCESS(
+            f"{dons} don(s) et {achats} achat(s) non payés effacés, {signatures} signature(s) refusée(s) effacée(s), "
+            f"{dons_anonymises} don(s) et {achats_anonymises} achat(s) anciens anonymisés."
+        ))
