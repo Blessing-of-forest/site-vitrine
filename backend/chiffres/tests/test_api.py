@@ -57,3 +57,10 @@ def test_libelle_renvoye_dans_la_langue_demandee_avec_repli_francais(api):
     reponse = api.get("/api/chiffres/", HTTP_ACCEPT_LANGUAGE="en")
 
     assert sorted(c["libelle"] for c in reponse.json()) == ["Domesticated iboga plants", "Ruches installées"]
+
+
+@pytest.mark.django_db
+def test_chaque_chiffre_donne_son_illustration(api):
+    creer_chiffre(illustration=ChiffreCle.Illustration.PIEDS)
+
+    assert api.get("/api/chiffres/").json()[0]["illustration"] == "pieds"

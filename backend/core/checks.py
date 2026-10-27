@@ -37,4 +37,9 @@ def reglages_de_production(app_configs, **kwargs):
         "EMAIL_BACKEND : les e-mails (liens de téléchargement, erreurs) ne doivent pas partir dans la console.",
         "E008",
     )
+    exiger(
+        bool(settings.SIGNALEMENT_EMAIL),
+        "SIGNALEMENT_EMAIL : renseigner l'adresse de l'équipe de veille ; les signalements ne sont pas enregistrés ailleurs.",
+        "E009",
+    )
     return erreurs

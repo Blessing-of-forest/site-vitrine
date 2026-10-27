@@ -14,6 +14,7 @@ class ChiffreCleSerializer(serializers.ModelSerializer):
             "unite",
             "complement",
             "rubrique",
+            "illustration",
             "source_libelle",
             "source_url",
             "date_source",

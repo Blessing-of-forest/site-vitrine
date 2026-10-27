@@ -137,7 +137,7 @@ REGLAGES_PRODUCTION = {
     "STRIPE_SECRET_KEY": "rk_live_x", "STRIPE_PUBLISHABLE_KEY": "pk_live_x", "STRIPE_WEBHOOK_SECRET": "whsec_x",
     "FRONTEND_URL": "https://blessingsoftheforest.org", "API_URL": "https://api.blessingsoftheforest.org",
     "ADMINS": [("Tech", "tech@exemple.org")], "GS_BUCKET_NAME": "botf-medias",
-    "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+    "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend", "SIGNALEMENT_EMAIL": "veille@exemple.org",
 }
 
 

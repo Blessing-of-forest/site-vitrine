@@ -1,0 +1,55 @@
+// Arborescence du site (prototype : NAV, SEC, SUBS).
+
+import type { Textes } from "./i18n";
+import type { Lang } from "./types";
+
+type Section = keyof Textes["nav"];
+type SousPage = keyof Textes["sous"];
+
+export const SECTIONS: { id: Section; chemin: string }[] = [
+  { id: "iboga", chemin: "iboga" },
+  { id: "plaidoyer", chemin: "plaidoyer" },
+  { id: "projets", chemin: "projets" },
+  { id: "actualites", chemin: "actualites" },
+  { id: "boutique", chemin: "boutique" },
+  { id: "apropos", chemin: "a-propos" },
+];
+
+export const SOUS_PAGES: Partial<Record<Section, { id: SousPage; chemin: string }[]>> = {
+  iboga: [
+    { id: "iboga", chemin: "iboga" },
+    { id: "plante", chemin: "iboga/plante" },
+    { id: "savoirs", chemin: "iboga/savoirs" },
+  ],
+  plaidoyer: [
+    { id: "plaidoyer", chemin: "plaidoyer" },
+    { id: "vision", chemin: "plaidoyer/vision" },
+  ],
+  projets: [
+    { id: "projets", chemin: "projets" },
+    { id: "temoignages", chemin: "temoignages" },
+  ],
+  apropos: [
+    { id: "apropos", chemin: "a-propos" },
+    { id: "faq", chemin: "faq" },
+  ],
+};
+
+/** Chemin de la page sans le préfixe de langue : « /fr/projets/ebando » → « projets/ebando ». */
+export function cheminSansLangue(pathname: string): string {
+  return pathname.split("/").slice(2).join("/").replace(/\/$/, "");
+}
+
+export function sectionCourante(chemin: string): Section | null {
+  const tete = chemin.split("/")[0];
+  if (tete === "temoignages") return "projets";
+  if (tete === "faq") return "apropos";
+  return SECTIONS.find((s) => s.chemin === tete)?.id ?? null;
+}
+
+export function sousPageActive(chemin: string, sous: { chemin: string }): boolean {
+  if (sous.chemin === "iboga" || sous.chemin === "plaidoyer") return chemin === sous.chemin;
+  return chemin === sous.chemin || chemin.startsWith(`${sous.chemin}/`);
+}
+
+export const lien = (lang: Lang, chemin = "") => `/${lang}${chemin ? `/${chemin.replace(/^\//, "")}` : ""}`;

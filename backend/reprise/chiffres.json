@@ -12,28 +12,32 @@
    "libelle_en": "Domesticated iboga plants (2026)",
    "valeur": "87670",
    "complement_fr": "+159,4 % en 3 ans",
-   "complement_en": "+159.4% in 3 years"
+   "complement_en": "+159.4% in 3 years",
+   "illustration": "pieds"
   },
   {
    "cle": "fermes",
    "rubrique": "plante",
    "libelle_fr": "Fermes d'iboga en croissance",
    "libelle_en": "Growing iboga farms",
-   "valeur": "23"
+   "valeur": "23",
+   "illustration": "fermes"
   },
   {
    "cle": "ruches",
    "rubrique": "plante",
    "libelle_fr": "Ruches installées",
    "libelle_en": "Beehives installed",
-   "valeur": "198"
+   "valeur": "198",
+   "illustration": "ruches"
   },
   {
    "cle": "villageois-formes",
    "rubrique": "plante",
    "libelle_fr": "Villageois formés et équipés",
    "libelle_en": "Villagers trained and equipped",
-   "valeur": "280"
+   "valeur": "280",
+   "illustration": "villageois"
   },
   {
    "cle": "agr",
@@ -42,14 +46,16 @@
    "libelle_en": "Income-generating activities",
    "valeur": "27",
    "complement_fr": "agroforesterie, pêche, artisanat, musique",
-   "complement_en": "agroforestry, fishing, crafts, music"
+   "complement_en": "agroforestry, fishing, crafts, music",
+   "illustration": "activites"
   },
   {
    "cle": "villages",
    "rubrique": "projets",
    "libelle_fr": "Villages accompagnés",
    "libelle_en": "Villages supported",
-   "valeur": "56"
+   "valeur": "56",
+   "illustration": "villages"
   },
   {
    "cle": "gabonais-impactes",
@@ -59,7 +65,8 @@
    "valeur": "10000",
    "prefixe": "+",
    "complement_fr": "dans 9 provinces",
-   "complement_en": "in 9 provinces"
+   "complement_en": "in 9 provinces",
+   "illustration": "gabonais"
   },
   {
    "cle": "tournee",
@@ -99,14 +106,16 @@
    "rubrique": "communautes",
    "libelle_fr": "Temples réunis en coalition nationale",
    "libelle_en": "Temples united in a national coalition",
-   "valeur": "155"
+   "valeur": "155",
+   "illustration": "temples"
   },
   {
    "cle": "temples-construits",
    "rubrique": "communautes",
    "libelle_fr": "Temples et bâtiments construits ou rénovés",
    "libelle_en": "Temples and buildings built or renovated",
-   "valeur": "40"
+   "valeur": "40",
+   "illustration": "temples"
   },
   {
    "cle": "dissumba",
@@ -126,7 +135,8 @@
    "complement_fr": "2 760 membres inscrits",
    "complement_en": "2,760 registered members",
    "source_libelle": "Association nationale Maghanga Ma Nzambé, recensement 2024",
-   "date_source": "2024-12-31"
+   "date_source": "2024-12-31",
+   "illustration": "temples"
   },
   {
    "cle": "artistes",
@@ -140,7 +150,8 @@
    "rubrique": "rapports",
    "libelle_fr": "Bourses allouées aux enfants",
    "libelle_en": "Scholarships granted to children",
-   "valeur": "622"
+   "valeur": "622",
+   "illustration": "enfants"
   },
   {
    "cle": "aide-medicale",

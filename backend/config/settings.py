@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "charte",
     "dons",
     "boutique",
+    "contacts",
 ]
 
 MIDDLEWARE = [
@@ -214,6 +215,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "120/min", "signature_charte": "5/hour", "don": "20/hour", "achat": "20/hour", "telechargement": "30/hour",
+        "partenariat": "5/hour", "signalement": "5/hour", "newsletter": "10/hour",
     },
     "NUM_PROXIES": NUM_PROXIES,
 }
@@ -273,6 +275,10 @@ EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Blessings of the Forest <info@blessingsoftheforest.org>")
 # Adresse dédiée aux signalements d'exploitation illégale (F7) : jamais stockés en base.
 SIGNALEMENT_EMAIL = config("SIGNALEMENT_EMAIL", default="")
+# Adresse de l'équipe qui reçoit les demandes de partenariat (et les signalements à défaut de SIGNALEMENT_EMAIL).
+CONTACT_EMAIL = config("CONTACT_EMAIL", default="info@blessingsoftheforest.org")
+# Page du frontend où mènent les liens de confirmation et de désinscription de la newsletter.
+NEWSLETTER_URL = config("NEWSLETTER_URL", default="/{langue}/newsletter")
 
 # Erreurs du serveur envoyées par e-mail à l'équipe technique (hors mode DEBUG).
 # ADMINS=Nom <adresse>,Nom <adresse>
@@ -290,6 +296,10 @@ LOGGING = {
 DONNEES_NON_PAYEES_JOURS = 180
 # Une signature de la charte refusée est effacée au bout de ce délai après le refus.
 SIGNATURES_REFUSEES_JOURS = 90
+# Une inscription à la newsletter jamais confirmée est effacée au bout de ce délai.
+NEWSLETTER_NON_CONFIRMEES_JOURS = 30
+# Une demande de partenariat close (traitée ou sans suite) est effacée au bout de ce délai.
+PARTENARIATS_CLOS_JOURS = 730
 # Dons et achats payés : nom et e-mail effacés une fois passée la durée de conservation des pièces
 # comptables (6 ans après la fin de l'exercice au Royaume-Uni, où est domicilié le compte Stripe de BOTF).
 # Les montants et dates restent pour les statistiques.

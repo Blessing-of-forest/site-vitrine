@@ -29,6 +29,7 @@ urlpatterns = [
     path("sante/", views.sante, name="sante"),
     path("stripe/webhook/", webhook_stripe, name="webhook-stripe"),
     path("", include("dons.urls")),
+    path("", include("contacts.urls")),
     path("boutique/", include("boutique.urls")),
     path("", include(router.urls)),
 ]

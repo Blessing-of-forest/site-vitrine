@@ -322,6 +322,7 @@ class Command(BaseCommand):
                 ChiffreCle, {"rubrique": c["rubrique"], "libelle_fr": c["libelle_fr"]}, {
                     "libelle_en": c.get("libelle_en", ""),
                     "valeur": Decimal(c["valeur"]), "prefixe": c.get("prefixe", ""), "unite": c.get("unite", ""),
+                    "illustration": c.get("illustration", ""),
                     "complement_fr": c.get("complement_fr", ""), "complement_en": c.get("complement_en", ""),
                     "source_libelle": c.get("source_libelle", commun["source_libelle"]),
                     "date_source": date(c.get("date_source", commun["date_source"])),

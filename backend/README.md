@@ -1,6 +1,6 @@
 # Backend Blessings of the Forest
 
-API Django du site blessingsoftheforest.org. Le frontend (React Router en rendu serveur, dépôt séparé) consomme cette API ; l'équipe BOTF édite les contenus dans l'admin Django.
+API Django du site blessingsoftheforest.org. Le frontend (React Router en rendu serveur, dossier `frontend/` du dépôt) consomme cette API ; l'équipe BOTF édite les contenus dans l'admin Django.
 
 ## Stack
 
@@ -53,6 +53,8 @@ Le port 5434 évite les bases PostgreSQL déjà installées sur le poste (5432, 
 - **Données personnelles** : `python manage.py purger_donnees_personnelles`, à planifier chaque jour :
   - efface les dons et achats jamais payés après 180 jours (`DONNEES_NON_PAYEES_JOURS`) ;
   - efface les signatures refusées de la charte 90 jours après le refus (`SIGNATURES_REFUSEES_JOURS`) ;
+  - efface les inscriptions à la newsletter jamais confirmées après 30 jours (`NEWSLETTER_NON_CONFIRMEES_JOURS`) ;
+  - efface les demandes de partenariat closes 2 ans après leur clôture (`PARTENARIATS_CLOS_JOURS`, à confirmer avec BOTF) ;
   - efface le nom et l'e-mail des dons et achats payés après 7 ans (`DONNEES_COMPTABLES_ANS`, durée comptable britannique) ; montants et dates restent. Un don mensuel encore actif n'est pas touché, et la durée court depuis son dernier versement.
 - **Relevés CSV** : une valeur qui commencerait par `=`, `+`, `-` ou `@` est précédée d'une apostrophe, pour qu'Excel ne l'exécute pas comme une formule.
 - **Dépendances** : vérifier les failles connues au moins une fois par mois avec `pip install pip-audit && pip-audit -r requirements.txt`.
@@ -77,7 +79,7 @@ Tâche planifiée quotidienne : `python manage.py purger_donnees_personnelles`.
 
 ## Points d'accès de l'API
 
-Tous en lecture publique, sauf la signature de la charte, le don et l'achat de musique (POST). Seuls les contenus publiés sont renvoyés.
+Tous en lecture publique, sauf les formulaires (POST) : signature de la charte, don, achat de musique, demande de partenariat, signalement, newsletter. Seuls les contenus publiés sont renvoyés.
 
 | Fonctionnalité | Adresse | Filtres |
 | --- | --- | --- |
@@ -91,6 +93,9 @@ Tous en lecture publique, sauf la signature de la charte, le don et l'achat de m
 | F9 Dons | `GET /api/dons/configuration/` (montants suggérés, limites, clé publique), `POST /api/dons/` (renvoie l'`url` de paiement Stripe) | |
 | F10 Actualités | `GET /api/actualites/`, `/api/actualites/<slug>/` | `type`, `theme`, `association`, `a_venir=true` |
 | F11 Boutique et artistes | `GET /api/boutique/artistes/`, `/api/boutique/oeuvres/` (et `/<slug>/`), `POST /api/boutique/achats/`, `GET /api/boutique/achats/<session_id>/` | `genre` ; œuvres : `artiste`, `genre`, `type` |
+| Partenariats | `POST /api/partenariats/` | |
+| F7 Signalements | `POST /api/signalements/` (renvoie une `reference`) | |
+| Newsletter | `POST /api/newsletter/`, `POST /api/newsletter/confirmer/`, `POST /api/newsletter/desinscrire/` | |
 | Listes des filtres | `GET /api/provinces/`, `/api/rites/`, `/api/domaines/`, `/api/themes/` | |
 
 Règles appliquées côté serveur :
@@ -101,7 +106,8 @@ Règles appliquées côté serveur :
 - une signature de la charte arrive « en attente » et n'apparaît qu'après validation dans l'admin ; l'e-mail du signataire n'est jamais exposé ; 5 signatures par heure et par adresse IP au plus ;
 - un lien de la frise vers un document ou une actualité non publiés est masqué ;
 - une association ne peut être publiée sans sa province ;
-- un don n'est confirmé que par le webhook Stripe, jamais par le retour du navigateur ; 20 dons par heure et par adresse IP au plus.
+- un don n'est confirmé que par le webhook Stripe, jamais par le retour du navigateur ; 20 dons par heure et par adresse IP au plus ;
+- un chiffre clé porte son pictogramme (`illustration`), choisi dans l'admin parmi ceux du site.
 
 ## Reprise des contenus de l'ancien site
 
@@ -124,6 +130,13 @@ python manage.py importer_reprise --rapport reprise/A_VALIDER.md
 ```bash
 python -m pytest
 ```
+
+## Partenariats, signalements et newsletter
+
+- **Demande de partenariat** (`organisation`, `type_partenariat`, `pays`, `nom`, `email`, `projet`, `langue`) : enregistrée dans l'admin (« Contacts > Demandes de partenariat »), où l'équipe suit son statut, et annoncée par e-mail à `CONTACT_EMAIL`, avec l'adresse de l'organisation en « Répondre à ». 5 demandes par heure et par adresse IP au plus.
+- **Signalement d'une exploitation illégale** (F7 : `type`, `lieu`, `description`, `anonyme`, `email`) : jamais enregistré en base. Il part par e-mail à `SIGNALEMENT_EMAIL` avec une référence (`SIG-2026-…`) renvoyée au visiteur. Anonyme, l'e-mail saisi est ignoré ; aucune donnée de connexion n'est transmise. Si l'e-mail ne part pas, l'API répond 503 pour que rien ne se perde en silence. En production, `SIGNALEMENT_EMAIL` est obligatoire. 5 signalements par heure et par adresse IP au plus.
+- **Newsletter**, en deux temps : `POST /api/newsletter/` (`email`, `langue`) envoie un lien de confirmation vers `FRONTEND_URL` + `NEWSLETTER_URL` (par défaut `/{langue}/newsletter?confirmer=…`) ; la page du front le transmet à `POST /api/newsletter/confirmer/` (`jeton`). Le même e-mail contient le lien de désinscription (`?desinscrire=…`), qui demande un clic avant `POST /api/newsletter/desinscrire/` : un logiciel qui ouvre les liens des e-mails ne désinscrit personne. La désinscription efface l'adresse. La réponse à l'inscription est la même que l'adresse soit déjà inscrite ou non. Dans l'admin, l'action « Exporter les adresses confirmées (CSV) » prépare la liste d'envoi.
+- Le groupe « Rédaction » suit les demandes de partenariat et gère les abonnés.
 
 ## Langue des réponses
 

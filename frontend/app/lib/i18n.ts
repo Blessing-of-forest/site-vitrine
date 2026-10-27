@@ -1,0 +1,181 @@
+// Langues du site et textes de l'interface commune (en-tête, pied de page, panneau « Agir »).
+// Les contenus éditoriaux viennent de l'API, déjà traduits selon Accept-Language.
+
+import { useParams } from "react-router";
+
+import type { Lang } from "./types";
+
+export const LANGUES: Lang[] = ["fr", "en", "es"];
+
+export function estLangue(valeur: string | undefined): valeur is Lang {
+  return LANGUES.includes(valeur as Lang);
+}
+
+/** Langue préférée du navigateur parmi fr, en, es ; français par défaut. */
+export function langueDepuisEntete(entete: string | null): Lang {
+  for (const morceau of (entete ?? "").split(",")) {
+    const code = morceau.trim().slice(0, 2).toLowerCase();
+    if (estLangue(code)) return code;
+  }
+  return "fr";
+}
+
+const TEXTES = {
+  fr: {
+    bandeau: "Nous ne vendons pas d'iboga",
+    agir: "Agir",
+    accueil: "Blessings of the Forest, accueil",
+    navPrincipale: "Navigation principale",
+    langue: "Langue",
+    ouvrirMenu: "Ouvrir le menu",
+    fermerMenu: "Fermer le menu",
+    menu: "Menu",
+    nav: { iboga: "L'iboga", plaidoyer: "Plaidoyer", projets: "Projets", actualites: "Actualités", boutique: "Boutique", apropos: "À propos" },
+    sous: {
+      iboga: "Pourquoi l'iboga compte",
+      plante: "Protéger la plante",
+      savoirs: "Protéger les savoirs",
+      plaidoyer: "Notre plaidoyer",
+      vision: "Vision et appel international",
+      projets: "Carte des projets",
+      temoignages: "La voix des communautés",
+      apropos: "À propos et ressources",
+      faq: "FAQ",
+    },
+    devise: "Protéger l'iboga, c'est protéger celles et ceux qui le gardent.",
+    contact: "Contact",
+    reseaux: "Réseaux",
+    rubriques: "Rubriques",
+    mentions: "Mentions légales",
+    confidentialite: "Confidentialité",
+    accessibilite: "Accessibilité",
+    agirKicker: "AGIR",
+    agirTitre: "Quatre façons de nous rejoindre",
+    fermer: "Fermer",
+    fermerPanneau: "Fermer le panneau",
+    choix: [
+      { titre: "Soutenir", desc: "Faire un don ponctuel ou mensuel." },
+      { titre: "Devenir partenaire", desc: "Institutions, ONG, fondations, recherche." },
+      { titre: "Signer la charte", desc: "Engager votre organisation pour une protection juste de l'iboga." },
+      { titre: "Newsletter", desc: "Recevoir les avancées du plaidoyer." },
+    ],
+    newsletterEmail: "Adresse e-mail",
+    newsletterBouton: "S'inscrire",
+    newsletterEnvoye: "Presque fini.",
+    newsletterVerifier: "Cliquez sur le lien de confirmation que nous venons de vous envoyer par e-mail.",
+    newsletterAide: "Une lettre de temps en temps, un lien de désinscription dans chacune.",
+    indisponible: "Contenu momentanément indisponible",
+    introuvable: "Page introuvable",
+    retourAccueil: "Retour à l'accueil",
+  },
+  en: {
+    bandeau: "We do not sell iboga",
+    agir: "Act",
+    accueil: "Blessings of the Forest, home",
+    navPrincipale: "Main navigation",
+    langue: "Language",
+    ouvrirMenu: "Open menu",
+    fermerMenu: "Close menu",
+    menu: "Menu",
+    nav: { iboga: "Iboga", plaidoyer: "Advocacy", projets: "Projects", actualites: "News", boutique: "Shop", apropos: "About" },
+    sous: {
+      iboga: "Why iboga matters",
+      plante: "Protecting the plant",
+      savoirs: "Protecting knowledge",
+      plaidoyer: "Our advocacy",
+      vision: "Vision and international call",
+      projets: "Project map",
+      temoignages: "Community voices",
+      apropos: "About and resources",
+      faq: "FAQ",
+    },
+    devise: "Protecting iboga means protecting those who keep it.",
+    contact: "Contact",
+    reseaux: "Social media",
+    rubriques: "Sections",
+    mentions: "Legal notice",
+    confidentialite: "Privacy",
+    accessibilite: "Accessibility",
+    agirKicker: "ACT",
+    agirTitre: "Four ways to join us",
+    fermer: "Close",
+    fermerPanneau: "Close panel",
+    choix: [
+      { titre: "Donate", desc: "Make a one-off or monthly donation." },
+      { titre: "Become a partner", desc: "Institutions, NGOs, foundations, research." },
+      { titre: "Sign the charter", desc: "Commit your organisation to a fair protection of iboga." },
+      { titre: "Newsletter", desc: "Follow the progress of our advocacy." },
+    ],
+    newsletterEmail: "E-mail address",
+    newsletterBouton: "Subscribe",
+    newsletterEnvoye: "Almost done.",
+    newsletterVerifier: "Click the confirmation link we have just sent you by e-mail.",
+    newsletterAide: "An occasional letter, with an unsubscribe link in each one.",
+    indisponible: "Content temporarily unavailable",
+    introuvable: "Page not found",
+    retourAccueil: "Back to home",
+  },
+  es: {
+    bandeau: "No vendemos iboga",
+    agir: "Actuar",
+    accueil: "Blessings of the Forest, inicio",
+    navPrincipale: "Navegación principal",
+    langue: "Idioma",
+    ouvrirMenu: "Abrir el menú",
+    fermerMenu: "Cerrar el menú",
+    menu: "Menú",
+    nav: { iboga: "El iboga", plaidoyer: "Incidencia", projets: "Proyectos", actualites: "Noticias", boutique: "Tienda", apropos: "Quiénes somos" },
+    sous: {
+      iboga: "Por qué importa el iboga",
+      plante: "Proteger la planta",
+      savoirs: "Proteger los saberes",
+      plaidoyer: "Nuestra incidencia",
+      vision: "Visión y llamamiento internacional",
+      projets: "Mapa de proyectos",
+      temoignages: "La voz de las comunidades",
+      apropos: "Quiénes somos y recursos",
+      faq: "Preguntas frecuentes",
+    },
+    devise: "Proteger el iboga es proteger a quienes lo custodian.",
+    contact: "Contacto",
+    reseaux: "Redes",
+    rubriques: "Secciones",
+    mentions: "Aviso legal",
+    confidentialite: "Privacidad",
+    accessibilite: "Accesibilidad",
+    agirKicker: "ACTUAR",
+    agirTitre: "Cuatro maneras de unirse",
+    fermer: "Cerrar",
+    fermerPanneau: "Cerrar el panel",
+    choix: [
+      { titre: "Apoyar", desc: "Hacer una donación puntual o mensual." },
+      { titre: "Ser socio", desc: "Instituciones, ONG, fundaciones, investigación." },
+      { titre: "Firmar la carta", desc: "Comprometer a su organización con una protección justa del iboga." },
+      { titre: "Boletín", desc: "Recibir los avances de la incidencia." },
+    ],
+    newsletterEmail: "Correo electrónico",
+    newsletterBouton: "Suscribirse",
+    newsletterEnvoye: "Casi listo.",
+    newsletterVerifier: "Haga clic en el enlace de confirmación que acabamos de enviarle por correo.",
+    newsletterAide: "Un boletín de vez en cuando, con un enlace de baja en cada envío.",
+    indisponible: "Contenido temporalmente no disponible",
+    introuvable: "Página no encontrada",
+    retourAccueil: "Volver al inicio",
+  },
+} satisfies Record<Lang, unknown>;
+
+export type Textes = (typeof TEXTES)["fr"];
+
+export function textes(lang: Lang): Textes {
+  return TEXTES[lang];
+}
+
+/** Langue de la page courante (segment :lang de l'adresse). */
+export function useLang(): Lang {
+  const { lang } = useParams();
+  return estLangue(lang) ? lang : "fr";
+}
+
+export function useTextes(): Textes {
+  return textes(useLang());
+}

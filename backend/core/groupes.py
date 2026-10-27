@@ -24,6 +24,9 @@ GROUPES = {
         "core.theme": TOUT,
         # Valider les signatures de la charte.
         "charte.signataire": ("change", "view"),
+        # Suivre les demandes de partenariat ; exporter et effacer les abonnés de la newsletter.
+        "contacts.demandepartenariat": ("change", "delete", "view"),
+        "contacts.inscriptionnewsletter": ("delete", "view"),
     },
     "Trésorerie": {
         "dons.don": ("view",),
