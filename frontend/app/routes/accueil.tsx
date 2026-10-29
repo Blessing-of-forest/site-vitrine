@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/accueil";
 import { VideoDistante } from "~/components/Lecteur";
+import { VideoFond } from "~/components/VideoFond";
 import { CarteChiffre, CarteGabon, type PointGabon } from "~/components/Ui";
 import { chargerOuRepli, pageVide } from "~/lib/api.server";
 import { PARTENAIRES } from "~/lib/contenus";
@@ -70,7 +71,9 @@ const SCENES = [
     titre: "Un arbuste du sous-bois, lent à grandir",
     texte:
       "Tabernanthe iboga pousse dans le sous-bois des forêts d'Afrique centrale. Sa racine est au cœur des traditions Bwete. Un pied met plusieurs années à atteindre sa maturité : chaque pied arraché trop tôt est une perte durable.",
-    legende: "Photo autorisée : jeune pied d'iboga en sous-bois, village partenaire",
+    legende: "Plantation d'un jeune pied d'iboga avec les villageois",
+    photo: "recit-plante",
+    cadrage: "42% 60%",
     points: [],
   },
   {
@@ -78,14 +81,18 @@ const SCENES = [
     titre: "Des gardiens, des rites, une transmission",
     texte:
       "Le Bwete est une tradition spirituelle et initiatique transmise de génération en génération au Gabon. Missoko, Dissumba, Babongo, Benga/Myènè, Fang : chaque tradition garde ses lieux, ses savoirs et ses gardiens.",
-    legende: "Photo autorisée : réunion de la coalition des temples, hors rite",
+    legende: "Communautés Bwete réunies devant un temple",
+    photo: "recit-communautes",
+    cadrage: "50% 55%",
     points: [],
   },
   {
     k: "03 · Les menaces",
     titre: "Une plante convoitée, des droits ignorés",
     texte: "La demande étrangère pèse sur la ressource et sur les savoirs qui l'entourent.",
-    legende: "Photo autorisée : saisie de racines par les autorités, document officiel",
+    legende: "Un pied d'iboga en fruits, à hauteur d'enfant",
+    photo: "recit-menaces",
+    cadrage: "38% 50%",
     points: [
       { t: "Surexploitation", d: "Des pieds sauvages sont arrachés avant maturité." },
       { t: "Trafic", d: "La racine quitte le pays par des circuits illégaux." },
@@ -97,11 +104,17 @@ const SCENES = [
     titre: "Porter la voix des communautés là où se prennent les décisions",
     texte:
       "BOTF défend l'iboga, les savoirs traditionnels et les droits des communautés Bwete auprès des institutions gabonaises et internationales. Le décret n°0239 du 22 mai 2026 fait de l'iboga un patrimoine stratégique national.",
-    legende: "Photo autorisée : délégation BOTF en réunion institutionnelle",
+    legende: "Un représentant des communautés gabonaises en conférence internationale",
+    photo: "recit-plaidoyer",
+    cadrage: "50% 25%",
     points: [],
     cta: true,
   },
 ];
+
+// Vidéo de fond du bandeau d'accueil (YouTube) : intervention à la conférence Horizons 2026,
+// lue à partir de 12 s, après le générique dont le texte gênerait la lecture du titre.
+const VIDEO_BANDEAU = "ELLpdhdQB1Y";
 
 const PORTES = [
   { qui: "Institutions gabonaises", quoi: "Le décret, les notes de position, les Assises nationales.", vers: "plaidoyer" },
@@ -115,6 +128,22 @@ const PORTES = [
 
 function LienInterneOuPdf({ href, pdf, ...reste }: { href: string; pdf: boolean; className: string; style: React.CSSProperties; children: React.ReactNode }) {
   return pdf ? <a href={href} target="_blank" rel="noopener" {...reste} /> : <Link to={href} {...reste} />;
+}
+
+function PhotoRecit({ scene, visible, tailles, chargement }: { scene: (typeof SCENES)[number]; visible: boolean; tailles: string; chargement: "eager" | "lazy" }) {
+  return (
+    <img
+      src={`/photos/${scene.photo}-1280.webp`}
+      srcSet={`/photos/${scene.photo}-640.webp 640w, /photos/${scene.photo}-1280.webp 1280w`}
+      sizes={tailles}
+      alt={scene.legende}
+      loading={chargement}
+      decoding="async"
+      className="recit-cadre__photo"
+      style={{ objectPosition: scene.cadrage, opacity: visible ? 1 : 0 }}
+      aria-hidden={visible ? undefined : true}
+    />
+  );
 }
 
 function Recit() {
@@ -141,21 +170,28 @@ function Recit() {
                 <span key={i} style={{ flex: 1, height: 3, borderRadius: 2, background: etape >= i ? "var(--orange)" : "rgba(243,239,228,.2)", transition: "background .4s" }} />
               ))}
             </div>
-            <div role="img" aria-label={scene.legende} className="cadre-photo cadre-photo--sombre" style={{ aspectRatio: "4/5", maxHeight: "62vh", width: "100%" }}>
-              <span className="serif" style={{ position: "absolute", top: 20, left: 20, fontSize: 72, lineHeight: 1, color: "var(--papier)", textTransform: "none" }}>
+            <figure className="recit-cadre" style={{ aspectRatio: "4/5", maxHeight: "62vh", width: "100%" }}>
+              {/* Les quatre photos sont superposées : celle de la scène lue apparaît en fondu. */}
+              {SCENES.map((s, i) => (
+                <PhotoRecit key={s.photo} scene={s} visible={i === etape} tailles="(min-width: 1120px) 46vw, 100vw" chargement={i === 0 ? "eager" : "lazy"} />
+              ))}
+              <span className="recit-cadre__voile" aria-hidden="true" />
+              <span className="serif recit-cadre__numero" aria-hidden="true">
                 {n2(etape)}
                 <span style={{ fontSize: 24, color: "var(--clair)" }}> / 04</span>
               </span>
-              <span style={{ position: "relative", letterSpacing: ".04em" }}>{scene.legende}</span>
-            </div>
+              <figcaption className="recit-cadre__legende">{scene.legende}</figcaption>
+            </figure>
           </div>
         </div>
         <div ref={conteneur} style={{ flex: 1, minWidth: 0 }}>
           {SCENES.map((s, i) => (
             <article key={i} data-step={i} className="pile recit-etape" style={{ opacity: etape === i ? 1 : undefined }}>
-              <div role="img" aria-label={s.legende} className="cadre-photo cadre-photo--sombre mob" style={{ aspectRatio: "4/3" }}>
-                <span>{s.legende}</span>
-              </div>
+              <figure className="recit-cadre mob" style={{ aspectRatio: "4/3" }}>
+                <PhotoRecit scene={s} visible tailles="100vw" chargement="lazy" />
+                <span className="recit-cadre__voile" aria-hidden="true" />
+                <figcaption className="recit-cadre__legende">{s.legende}</figcaption>
+              </figure>
               <p className="kicker">{s.k}</p>
               <h2 className="h2" style={{ lineHeight: 1.08 }}>
                 {s.titre}
@@ -227,11 +263,16 @@ export default function Accueil({ loaderData: d }: Route.ComponentProps) {
   return (
     <>
       <section className="sec--vert" style={{ position: "relative", minHeight: "clamp(600px,58vw,780px)", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
-        <div role="img" aria-label="Photo autorisée : canopée de la forêt gabonaise au lever du jour" style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(135deg,rgba(243,239,228,.035) 0 12px,rgba(243,239,228,.065) 12px 24px)" }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(53,108,36,.15) 0%,rgba(53,108,36,.94) 85%)" }} />
-        <p className="mono desk" style={{ position: "absolute", top: 20, right: "clamp(20px,5vw,80px)", letterSpacing: ".06em", color: "var(--clair)", maxWidth: 260, textAlign: "right" }}>
-          PHOTO AUTORISÉE : CANOPÉE DE LA FORÊT GABONAISE AU LEVER DU JOUR
-        </p>
+        <VideoFond id={VIDEO_BANDEAU} debut={12} titre="Before Ibogaine, There Was Eboghe : Paule-Prisca Ognigui Ebe, conférence Horizons 2026" />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,rgba(27,51,19,.8) 0%,rgba(27,51,19,.45) 45%,rgba(27,51,19,.1) 75%),linear-gradient(180deg,rgba(53,108,36,.25) 0%,rgba(53,108,36,.35) 50%,rgba(53,108,36,.95) 92%)" }} />
+        <a
+          className="mono desk credit-video"
+          href={`https://www.youtube.com/watch?v=${VIDEO_BANDEAU}`}
+          target="_blank"
+          rel="noopener"
+        >
+          VIDÉO : PAULE-PRISCA OGNIGUI EBE, CONFÉRENCE HORIZONS 2026 ↗
+        </a>
         <div className="pile" style={{ position: "relative", width: "100%", maxWidth: 1280, margin: "0 auto", padding: "clamp(48px,7vw,112px) var(--gouttiere)", gap: 28 }}>
           <p className="kicker" style={{ letterSpacing: ".16em", color: "var(--vert-pale)" }}>
             ONG gabonaise de plaidoyer · Iboga · Savoirs · Droits

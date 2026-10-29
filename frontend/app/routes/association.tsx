@@ -1,10 +1,11 @@
 import { Link } from "react-router";
 
+import { ActuMini } from "~/components/ActuMini";
 import type { Route } from "./+types/association";
 import { Markdown } from "~/components/Markdown";
 import { CadrePhoto, CarteGabon, Image } from "~/components/Ui";
 import { charger, chargerOuRepli, pageVide } from "~/lib/api.server";
-import { date, MARQUEURS, nombre, TYPES_ACTUALITE } from "~/lib/format";
+import { date, MARQUEURS, nombre } from "~/lib/format";
 import { projeter } from "~/lib/gabon";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
@@ -175,12 +176,7 @@ export default function FicheAssociation({ loaderData: d }: Route.ComponentProps
               <div className="pile" style={{ gap: 10 }}>
                 <h2 className="h3">Actualités liées</h2>
                 {d.actualites.map((x) => (
-                  <Link key={x.slug} to={lien(lang, `actualites/${x.slug}`)} className="carte pile" style={{ gap: 4, padding: "14px 16px" }}>
-                    <span className="mono" style={{ color: "var(--vert)" }}>
-                      {TYPES_ACTUALITE[lang][x.type]} · {date(x.date_publication, lang)}
-                    </span>
-                    <strong style={{ fontSize: 15, fontWeight: 600 }}>{x.titre}</strong>
-                  </Link>
+                  <ActuMini key={x.slug} actualite={x} />
                 ))}
               </div>
             )}

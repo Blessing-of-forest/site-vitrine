@@ -199,13 +199,13 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
             ))}
           </div>
           <div className="grille" style={{ ["--min" as string]: "260px", gap: 1, background: "rgba(23,32,26,.2)", borderTop: "1px solid var(--encre)" }}>
-            <div className="pile" style={{ background: "var(--papier)", padding: "20px 20px 20px 0", gap: 6 }}>
+            <div className="pile" style={{ background: "var(--fond)", padding: "20px 20px 20px 0", gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>
                 Transmission
               </strong>
               <span className="texte-doux">Soutien aux temples et aux gardiens dans la transmission aux jeunes générations.</span>
             </div>
-            <div className="pile" style={{ background: "var(--papier)", padding: 20, gap: 6 }}>
+            <div className="pile" style={{ background: "var(--fond)", padding: 20, gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>
                 Veille brevets
               </strong>
@@ -214,7 +214,7 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
                 {d.brevets && <span className="mono">{sourceChiffre(d.brevets, lang)}</span>}
               </span>
             </div>
-            <div className="pile" style={{ background: "var(--papier)", padding: 20, gap: 6 }}>
+            <div className="pile" style={{ background: "var(--fond)", padding: 20, gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>
                 Bourses et soutien social
               </strong>
@@ -244,7 +244,7 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
               <li>N'envoyez aucune image de rite sacré.</li>
             </ul>
           </div>
-          <div className="sur-clair" style={{ background: "var(--papier)", color: "var(--encre)", borderRadius: 8, padding: "clamp(20px,3vw,32px)" }}>
+          <div className="sur-clair" style={{ background: "var(--fond)", color: "var(--encre)", borderRadius: 8, padding: "clamp(20px,3vw,32px)" }}>
             <Signalement resultat={actionData} />
           </div>
         </div>

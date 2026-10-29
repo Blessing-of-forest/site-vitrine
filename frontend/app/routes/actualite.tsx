@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import { ActuMini } from "~/components/ActuMini";
 import type { Route } from "./+types/actualite";
 import { VideoDistante } from "~/components/Lecteur";
 import { Markdown, Paragraphes } from "~/components/Markdown";
@@ -179,12 +180,7 @@ export default function PageActualite({ loaderData: d }: Route.ComponentProps) {
                   À lire aussi
                 </h2>
                 {d.proches.map((x) => (
-                  <Link key={x.slug} to={lien(lang, `actualites/${x.slug}`)} className="carte pile" style={{ gap: 4, padding: "14px 16px" }}>
-                    <span className="mono" style={{ color: "var(--vert)" }}>
-                      {TYPES_ACTUALITE[lang][x.type]} · {date(x.date_publication, lang)}
-                    </span>
-                    <strong style={{ fontSize: 15, fontWeight: 600 }}>{x.titre}</strong>
-                  </Link>
+                  <ActuMini key={x.slug} actualite={x} />
                 ))}
               </div>
             )}

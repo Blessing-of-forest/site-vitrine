@@ -53,7 +53,22 @@ export function sourceChiffre(c: Chiffre, lang: Lang): string {
 }
 
 // Pictogrammes du prototype, choisis pour chaque chiffre dans l'admin (champ « illustration »).
-const ILLUSTRATIONS = new Set(["pieds", "fermes", "ruches", "villageois", "activites", "villages", "gabonais", "temples", "enfants", "associations", "nagoya"]);
+const ILLUSTRATIONS = new Set([
+  "pieds",
+  "fermes",
+  "ruches",
+  "villageois",
+  "activites",
+  "villages",
+  "gabonais",
+  "temples",
+  "enfants",
+  "associations",
+  "nagoya",
+  "vues",
+  "brevets",
+  "pratiquants",
+]);
 
 export function illustrationChiffre(c: Chiffre): string | null {
   return ILLUSTRATIONS.has(c.illustration) ? `/illustrations/${c.illustration}.png` : null;

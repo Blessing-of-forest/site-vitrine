@@ -67,7 +67,20 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
                 </Terme>
                 , pousse à l'ombre des grands arbres. Sa croissance est lente. Sa racine concentre ce que les communautés Bwete considèrent comme son essence.
               </p>
-              <CadrePhoto legende="Photo autorisée : pied d'iboga cultivé en pépinière, village partenaire" />
+              <figure className="pile" style={{ gap: 8 }}>
+                <CadrePhoto legende="" style={{ padding: 0 }}>
+                  <img
+                    src="/photos/iboga-plantation-960.webp"
+                    srcSet="/photos/iboga-plantation-640.webp 640w, /photos/iboga-plantation-960.webp 960w, /photos/iboga-plantation-1280.webp 1280w"
+                    sizes="(min-width: 1120px) 760px, 100vw"
+                    alt="Jeunes pieds d'iboga plantés en sous-bois, à l'ombre des grands arbres"
+                    loading="lazy"
+                    decoding="async"
+                    style={{ objectPosition: "50% 60%" }}
+                  />
+                </CadrePhoto>
+                <figcaption className="source">Jeunes pieds d'iboga plantés en sous-bois, à l'ombre des grands arbres</figcaption>
+              </figure>
             </Chapitre>
             <Chapitre n={1} titre="Une tradition vivante">
               <p>

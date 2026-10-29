@@ -91,7 +91,8 @@
    "rubrique": "savoirs",
    "libelle_fr": "Brevets surveillés",
    "libelle_en": "Patents monitored",
-   "valeur": "1382"
+   "valeur": "1382",
+   "illustration": "brevets"
   },
   {
    "cle": "pratiquants",
@@ -99,7 +100,8 @@
    "libelle_fr": "Pratiquants bwete mobilisés",
    "libelle_en": "Bwete practitioners mobilized",
    "valeur": "600",
-   "prefixe": "≈"
+   "prefixe": "≈",
+   "illustration": "pratiquants"
   },
   {
    "cle": "temples-coalition",
@@ -169,7 +171,8 @@
    "valeur": "2.03",
    "unite": "M",
    "complement_fr": "23 251 abonnés, 33,7 % au Gabon",
-   "complement_en": "23,251 followers, 33.7% in Gabon"
+   "complement_en": "23,251 followers, 33.7% in Gabon",
+   "illustration": "vues"
   }
  ]
 }

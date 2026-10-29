@@ -121,7 +121,7 @@ export default function Boutique({ loaderData: d }: Route.ComponentProps) {
                     <strong style={{ fontSize: 16, fontWeight: 600 }}>{o.titre}</strong>
                   </Link>
                   <span style={{ fontSize: 14, color: "var(--gris)" }}>
-                    {o.artiste.nom} · {o.type === "album" ? `Album, ${o.pistes.length || "?"} titres` : "Titre"} · {o.en_vente && o.prix ? prix(o.prix, lang) : "Bientôt disponible"}
+                    {o.artiste.nom} · {o.type === "album" ? (o.pistes.length ? `Album, ${o.pistes.length} titres` : "Album") : "Titre"} · {o.en_vente && o.prix ? prix(o.prix, lang) : "Bientôt disponible"}
                   </span>
                   {o.extrait && <LecteurAudio src={o.extrait} titre={`extrait de ${o.titre}`} compact />}
                 </article>

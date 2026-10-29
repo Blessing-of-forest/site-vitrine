@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, type ShouldRevalidateFunctionArgs, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/projets";
-import { CarteGabon, IconeMarqueur, type PointGabon } from "~/components/Ui";
+import { CarteGabon, IconeMarqueur, Image, type PointGabon } from "~/components/Ui";
 import { charger, chargerOuRepli } from "~/lib/api.server";
 import { MARQUEURS } from "~/lib/format";
 import { projeter } from "~/lib/gabon";
@@ -212,9 +212,12 @@ export default function Projets({ loaderData: d }: Route.ComponentProps) {
                     ×
                   </button>
                 </div>
-                <strong className="serif" style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.1 }}>
-                  {choisie.nom}
-                </strong>
+                <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                  {choisie.logo && <Image src={choisie.logo} variantes={choisie.logo_variantes} alt="" tailles="56px" className="logo-asso" style={{ width: 56, height: 56 }} />}
+                  <strong className="serif" style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.1 }}>
+                    {choisie.nom}
+                  </strong>
+                </div>
                 <span style={{ fontSize: 14, color: "var(--gris)" }}>
                   {[choisie.village, choisie.province?.nom, choisie.rites.map((r) => r.nom).join(", ")].filter(Boolean).join(" · ")}
                 </span>
@@ -227,7 +230,7 @@ export default function Projets({ loaderData: d }: Route.ComponentProps) {
             )}
           </div>
 
-          <div className={onglet === "carte" ? "masque-mobile" : ""} style={{ flex: "1 1 320px", minWidth: 0, background: "var(--papier)", color: "var(--encre)", borderRadius: 8, maxHeight: 700, overflowY: "auto" }}>
+          <div className={onglet === "carte" ? "masque-mobile" : ""} style={{ flex: "1 1 320px", minWidth: 0, background: "var(--fond)", color: "var(--encre)", borderRadius: 8, maxHeight: 700, overflowY: "auto" }}>
             <ul style={{ listStyle: "none", margin: 0, padding: 6 }}>
               {resultats.map((a) => (
                 <li
@@ -236,7 +239,13 @@ export default function Projets({ loaderData: d }: Route.ComponentProps) {
                   onMouseLeave={() => setSurvol(null)}
                   style={{ display: "flex", gap: 12, alignItems: "center", padding: 12, borderRadius: 6, borderBottom: "1px solid rgba(23,32,26,.1)", background: selection === a.slug ? "var(--papier-2)" : survol === a.slug ? "#F7F3EA" : "transparent" }}
                 >
-                  <IconeMarqueur type={a.type_marqueur} taille={18} contour="#17201A" />
+                  {a.logo ? (
+                    <Image src={a.logo} variantes={a.logo_variantes} alt="" tailles="40px" className="logo-asso" style={{ width: 40, height: 40 }} />
+                  ) : (
+                    <span style={{ width: 40, display: "flex", justifyContent: "center", flex: "0 0 auto" }}>
+                      <IconeMarqueur type={a.type_marqueur} taille={18} contour="#17201A" />
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => {

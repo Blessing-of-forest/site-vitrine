@@ -34,6 +34,9 @@ class ChiffreCle(Horodatage):
         ENFANTS = "enfants", "Enfants et bourses"
         ASSOCIATIONS = "associations", "Associations"
         NAGOYA = "nagoya", "Protocole de Nagoya"
+        VUES = "vues", "Vues et audience en ligne"
+        BREVETS = "brevets", "Brevets et veille"
+        PRATIQUANTS = "pratiquants", "Pratiquants et communautés"
 
     libelle = models.CharField("libellé", max_length=200, help_text="Ex. « Pieds d'iboga domestiqués ». Garder le libellé exact pour les chiffres de temples.")
     valeur = models.DecimalField("valeur", max_digits=14, decimal_places=2)
