@@ -1,30 +1,33 @@
 import { Form, Link, useSubmit } from "react-router";
 
 import type { Route } from "./+types/temoignages";
+import { VideoDistante } from "~/components/Lecteur";
 import { Pagination } from "~/components/Pagination";
 import { CadrePhoto } from "~/components/Ui";
 import { chargerOuRepli, pageVide } from "~/lib/api.server";
+import { date } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
-import type { Lang, Page, Referentiel, Temoignage } from "~/lib/types";
+import type { Declaration, Lang, Page, Referentiel, Temoignage } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => [
   { title: "La voix des communautés · Blessings of the Forest" },
-  { name: "description", content: "Témoignages recueillis avec consentement, publiés dans leur langue d'origine, traduits et vérifiés." },
+  { name: "description", content: "Déclarations vidéo des représentants des communautés gabonaises et des praticiens traditionnels engagés pour le patrimoine de l'iboga." },
 ];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
   const url = new URL(request.url);
   const filtres = { province: url.searchParams.get("province"), rite: url.searchParams.get("rite"), langue: url.searchParams.get("langue"), page: url.searchParams.get("page") };
-  const [temoignages, tous, provinces, rites] = await Promise.all([
+  const [declarations, temoignages, tous, provinces, rites] = await Promise.all([
+    chargerOuRepli<Declaration[]>(request, lang, "declarations/", []),
     chargerOuRepli<Page<Temoignage>>(request, lang, "temoignages/", pageVide(), { query: filtres }),
     chargerOuRepli<Page<Temoignage>>(request, lang, "temoignages/", pageVide()),
     chargerOuRepli<Referentiel[]>(request, lang, "provinces/", []),
     chargerOuRepli<Referentiel[]>(request, lang, "rites/", []),
   ]);
   const langues = [...new Set(tous.results.map((t) => t.langue_origine))].sort();
-  return { temoignages, provinces, rites, langues, filtres };
+  return { declarations, temoignages, nbTemoignages: tous.count, provinces, rites, langues, filtres };
 }
 
 export default function Temoignages({ loaderData: d }: Route.ComponentProps) {
@@ -32,11 +35,37 @@ export default function Temoignages({ loaderData: d }: Route.ComponentProps) {
   const soumettre = useSubmit();
   const { results, count } = d.temoignages;
   return (
+    <>
     <section className="sec--papier" style={{ padding: "clamp(48px,7vw,104px) var(--gouttiere)" }}>
       <div className="wrap pile" style={{ gap: 28 }}>
         <div className="pile" style={{ gap: 14, maxWidth: 760 }}>
-          <p className="kicker">Témoignages · Version originale et traduction</p>
+          <p className="kicker">Déclarations vidéo</p>
           <h1 className="h1 h1--page">La voix des communautés</h1>
+          <p style={{ fontSize: 18, lineHeight: 1.6, color: "var(--encre-2)" }}>
+            Représentants des communautés gabonaises, praticiens traditionnels et acteurs engagés dans la préservation du patrimoine culturel lié à l'iboga prennent la parole.
+          </p>
+        </div>
+        {d.declarations.length === 0 ? (
+          <p className="vide">Les déclarations seront publiées ici.</p>
+        ) : (
+          <div className="pile" style={{ gap: "clamp(28px,4vw,48px)" }}>
+            {d.declarations.map((x) => (
+              <CarteDeclaration key={x.slug} declaration={x} />
+            ))}
+          </div>
+        )}
+        <a href="https://www.youtube.com/@blessingsoftheforest/videos" target="_blank" rel="noopener" className="lien-simple" style={{ color: "var(--encre)", alignSelf: "flex-start" }}>
+          Toutes les vidéos sur la chaîne YouTube de BOTF ↗
+        </a>
+      </div>
+    </section>
+
+    {d.nbTemoignages > 0 && (
+    <section className="sec--papier" style={{ padding: "0 var(--gouttiere) clamp(48px,7vw,104px)" }}>
+      <div className="wrap pile" style={{ gap: 28, borderTop: "1px solid var(--encre)", paddingTop: "clamp(32px,4vw,56px)" }}>
+        <div className="pile" style={{ gap: 14, maxWidth: 760 }}>
+          <p className="kicker">Témoignages · Version originale et traduction</p>
+          <h2 className="h2">Témoignages recueillis par BOTF</h2>
           <p style={{ fontSize: 18, lineHeight: 1.6, color: "var(--encre-2)" }}>Chaque témoignage est recueilli avec consentement, publié dans sa langue d'origine, traduit et vérifié.</p>
         </div>
         <Form method="get" preventScrollReset className="filtres filtres--clair" onChange={(e) => soumettre(e.currentTarget, { preventScrollReset: true, replace: true })}>
@@ -116,5 +145,65 @@ export default function Temoignages({ loaderData: d }: Route.ComponentProps) {
         <Pagination page={d.temoignages} />
       </div>
     </section>
+    )}
+    </>
+  );
+}
+
+function CarteDeclaration({ declaration: x }: { declaration: Declaration }) {
+  const lang = useLang();
+  const details = [
+    ["Lieu", x.lieu],
+    ["Événement", [x.evenement, x.date ? date(x.date, lang) : ""].filter(Boolean).join(", ")],
+    ["Langues", x.langues],
+  ].filter(([, v]) => v);
+  return (
+    <article id={x.slug} data-reveal="1" className="declaration">
+      <VideoDistante url={x.url_video} titre={x.titre} compacte />
+      <div className="pile" style={{ gap: 14 }}>
+        <h2 className="serif" style={{ fontSize: "clamp(24px,2.2vw,30px)", fontWeight: 500, lineHeight: 1.15 }}>
+          {x.titre}
+        </h2>
+        {(x.intervenant || x.organisations.length > 0) && (
+          <p style={{ fontSize: 15, lineHeight: 1.5, color: "var(--encre-2)" }}>
+            {x.intervenant && <strong style={{ fontWeight: 600 }}>{x.intervenant}</strong>}
+            {x.intervenant && x.organisations.length > 0 && " · "}
+            {x.organisations.map((o, i) => (
+              <span key={o.nom}>
+                {i > 0 && ", "}
+                {o.slug ? (
+                  <Link to={lien(lang, `projets/${o.slug}`)} style={{ color: "var(--encre)" }}>
+                    {o.nom}
+                  </Link>
+                ) : (
+                  o.nom
+                )}
+              </span>
+            ))}
+          </p>
+        )}
+        <p style={{ fontSize: 16, lineHeight: 1.65, color: "var(--encre-2)" }}>{x.resume}</p>
+        {details.length > 0 && (
+          <dl className="declaration__details">
+            {details.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <div className="rangee" style={{ marginTop: 4 }}>
+          <a className="btn btn--encre btn--sm" href={x.url_video} target="_blank" rel="noopener">
+            Voir la déclaration ↗
+          </a>
+          {x.url_video_fr && (
+            <a className="btn btn--contour btn--sm" href={x.url_video_fr} target="_blank" rel="noopener">
+              Version française ↗
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

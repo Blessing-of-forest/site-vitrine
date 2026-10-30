@@ -3,7 +3,8 @@ import datetime
 import pytest
 from django.core.exceptions import ValidationError
 
-from temoignages.models import Temoignage
+from projets.models import Association
+from temoignages.models import Declaration, Temoignage
 
 
 @pytest.fixture
@@ -82,3 +83,23 @@ def test_api_n_expose_que_les_temoignages_publies_sans_donnees_internes(api, tem
     assert [t["slug"] for t in resultats] == ["ce-que-l-iboga-transmet"]
     assert resultats[0]["verifie"] is True
     assert not {"reference_consentement", "collecteur", "traducteur"} & set(resultats[0])
+
+
+@pytest.mark.django_db
+def test_declarations_publiees_avec_lien_vers_les_seules_fiches_publiees(api):
+    maghanga = Association.objects.create(nom="Maghanga Ma Nzambé", slug="maghanga-ma-nzambe", publie=True)
+    yazo = Association.objects.create(nom="Y'Azo Communauté", slug="yazo-communaute", publie=False)
+    declaration = Declaration.objects.create(
+        titre="Iboga Voices from Gabon", slug="iboga-voices", intervenant="", resume="Résumé",
+        url_video="https://youtu.be/WkXfGX4Wcn8", publie=True,
+    )
+    declaration.organisations.set([maghanga, yazo])
+    Declaration.objects.create(titre="Brouillon", slug="brouillon", resume="x", url_video="https://youtu.be/x")
+
+    resultats = api.get("/api/declarations/").json()
+
+    assert [d["slug"] for d in resultats] == ["iboga-voices"]
+    assert sorted(resultats[0]["organisations"], key=lambda o: o["nom"]) == [
+        {"nom": "Maghanga Ma Nzambé", "slug": "maghanga-ma-nzambe"},
+        {"nom": "Y'Azo Communauté", "slug": None},
+    ]

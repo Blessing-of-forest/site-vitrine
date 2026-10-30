@@ -29,12 +29,13 @@ from django.db import transaction
 from django.utils import timezone, translation
 
 from actualites.models import Actualite
-from boutique.models import Artiste, Oeuvre
+from boutique.models import Artiste, Oeuvre, ProduitArtisanal
 from chiffres.models import ChiffreCle
 from core.models import Domaine, Province, Rite, Theme
 from plaidoyer.models import Jalon
 from projets.models import Association, PhotoAssociation
 from ressources.models import Document
+from temoignages.models import Declaration
 
 DOSSIER = Path(settings.BASE_DIR) / "reprise"
 TAILLE_MAX = 100 * 1024 * 1024
@@ -108,6 +109,7 @@ class Command(BaseCommand):
             self.importer_actualites(associations, jalons)
             self.importer_chiffres()
             self.importer_boutique()
+            self.importer_declarations(associations)
         for modele, (crees, maj, ignores) in self.bilan.items():
             self.stdout.write(f"{modele} : {crees} créé(s), {maj} mis à jour, {ignores} déjà présent(s)")
         self.stdout.write(self.style.SUCCESS("Reprise terminée. Tout est non publié : relire puis publier depuis l'admin."))
@@ -350,7 +352,7 @@ class Command(BaseCommand):
             # Le fichier vendu n'est pas public sur l'ancien site : il sera déposé dans l'admin.
             objet, cree, a_remplir = self.enregistrer(Oeuvre, {"slug": o["slug"]}, {
                 "artiste": artistes[o["artiste"]], "titre": o["titre"], "type": o["type"], "prix": decimal(o["prix"]),
-                "annee": o.get("annee"), "production": o["production"], "lien_gstore": o["lien_gstore"],
+                "annee": o.get("annee"), "production": o["production"], "lien_gstore": o["lien_gstore"], "lien_achat": o.get("lien_achat", ""),
                 "description_fr": o["description_fr"], "description_en": o["description_en"],
                 "ordre": ordre, "publie": False,
             }, "Œuvres")
@@ -358,6 +360,34 @@ class Command(BaseCommand):
                 self.joindre(objet, "pochette", o.get("pochette"))
                 self.joindre(objet, "extrait", o.get("extrait"))
                 objet.save()
+        for ordre, produit in enumerate(donnees.get("artisanat", [])):
+            # La photo est obligatoire : un produit n'est créé qu'avec --medias.
+            objet = ProduitArtisanal.objects.filter(slug=produit["slug"]).first()
+            if objet is None and not self.medias:
+                continue
+            objet, cree, a_remplir = self.enregistrer(ProduitArtisanal, {"slug": produit["slug"]}, {
+                "nom_fr": produit["nom_fr"], "nom_en": produit.get("nom_en", ""),
+                "texte_alternatif_fr": produit.get("texte_alternatif_fr", ""), "texte_alternatif_en": produit.get("texte_alternatif_en", ""),
+                "artisan": produit.get("artisan", ""), "ordre": ordre, "publie": False,
+            }, "Produits artisanaux")
+            if a_remplir or self.medias:
+                self.joindre(objet, "photo", produit["photo"])
+                if objet.photo:
+                    objet.save()
+
+    def importer_declarations(self, associations):
+        for ordre, d in enumerate(lire("declarations.json")["declarations"]):
+            objet, cree, a_remplir = self.enregistrer(Declaration, {"slug": d["slug"]}, {
+                "titre": d["titre"], "intervenant": d["intervenant"], "evenement": d.get("evenement", ""),
+                "resume_fr": d["resume_fr"], "resume_en": d.get("resume_en", ""),
+                "lieu_fr": d.get("lieu_fr", ""), "lieu_en": d.get("lieu_en", ""),
+                "langues_fr": d.get("langues_fr", ""), "langues_en": d.get("langues_en", ""),
+                "date": date(d.get("date")), "url_video": d["url_video"], "url_video_fr": d.get("url_video_fr", ""),
+                "ordre": ordre, "publie": False,
+            }, "Déclarations")
+            if a_remplir:
+                objet.save()
+                objet.organisations.set([associations[s] for s in d.get("organisations", []) if s in associations])
 
     def ecrire_rapport(self, chemin):
         lignes = [
@@ -423,7 +453,7 @@ class Command(BaseCommand):
         lignes += [
             "", "## Boutique musicale", "",
             "Catalogue repris de l'ancien site (prix, présentations, pochettes, extraits, liens GStore Media). Une œuvre ne"
-            " peut être publiée qu'avec son prix, sa pochette et le fichier vendu.", "",
+            " peut être publiée qu'avec sa pochette et, sans lien d'achat externe, son prix et le fichier vendu.", "",
         ]
         lignes += [f"- {p}" for p in boutique["a_valider_commun"]] + [""]
         noms = {a["slug"]: a["nom"] for a in boutique["artistes"]}
@@ -432,5 +462,10 @@ class Command(BaseCommand):
         for o in boutique["oeuvres"]:
             prix = o["prix"].replace(".", ",")
             lignes.append(f"- **{o['titre']}** ({noms[o['artiste']]}, {o['nb_titres']} titre(s), {prix} €) : " + " ".join(o["a_valider"]))
+        declarations = lire("declarations.json")
+        lignes += ["", "## La voix des communautés", "", declarations["source"], ""]
+        for d in declarations["declarations"]:
+            manque = [nom for nom, cle in (("langues", "langues_fr"), ("date", "date"), ("intervenant", "intervenant")) if not d.get(cle)]
+            lignes.append(f"- **{d['titre']}** : " + (f"à compléter : {', '.join(manque)}." if manque else "rien à signaler."))
         Path(chemin).write_text("\n".join(lignes) + "\n", encoding="utf-8")
         self.stdout.write(self.style.SUCCESS(f"Rapport écrit : {chemin}"))

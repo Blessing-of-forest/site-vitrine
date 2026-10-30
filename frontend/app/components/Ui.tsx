@@ -59,8 +59,89 @@ export function CadrePhoto({
   );
 }
 
+/**
+ * Bandeau d'en-tête de page sur une photo de public/photos (<photo>-960.webp et <photo>-1600.webp),
+ * assombrie pour garder le texte lisible. La légende nomme les personnes et le lieu photographiés.
+ */
+export function Banniere({
+  photo,
+  alt,
+  legende,
+  cadrage = "50% 50%",
+  children,
+  style,
+}: {
+  photo: string;
+  alt: string;
+  legende?: React.ReactNode;
+  cadrage?: string;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <section className="sec sec--vert banniere" style={style}>
+      <img
+        className="banniere__photo"
+        src={`/photos/${photo}-1600.webp`}
+        srcSet={`/photos/${photo}-960.webp 960w, /photos/${photo}-1600.webp 1600w`}
+        sizes="100vw"
+        alt={alt}
+        fetchPriority="high"
+        decoding="async"
+        style={{ objectPosition: cadrage }}
+      />
+      <span className="banniere__voile" aria-hidden="true" />
+      {children}
+      {legende && <p className="banniere__legende">{legende}</p>}
+    </section>
+  );
+}
+
+export type PhotoGalerie = { photo: string; titre: string; legende: string; cadrage?: string };
+
+/**
+ * Galerie de photos légendées de public/photos (<photo>-640.webp et <photo>-1280.webp).
+ * Chaque vignette ouvre la photo en grand.
+ */
+export function Galerie({ photos, sombre }: { photos: PhotoGalerie[]; sombre?: boolean }) {
+  return (
+    <ul className={`galerie ${sombre ? "galerie--sombre" : ""}`}>
+      {photos.map((p) => (
+        <li key={p.photo}>
+          <figure className="pile" style={{ gap: 10 }}>
+            <a href={`/photos/${p.photo}-1280.webp`} target="_blank" rel="noopener" className="galerie__cadre" aria-label={`${p.titre} : ouvrir la photo en grand`}>
+              <img
+                src={`/photos/${p.photo}-640.webp`}
+                srcSet={`/photos/${p.photo}-640.webp 640w, /photos/${p.photo}-1280.webp 1280w`}
+                sizes="(min-width: 1120px) 400px, (min-width: 700px) 50vw, 100vw"
+                alt={p.legende}
+                loading="lazy"
+                decoding="async"
+                style={{ objectPosition: p.cadrage ?? "50% 50%" }}
+              />
+            </a>
+            <figcaption className="pile" style={{ gap: 4 }}>
+              <strong className="galerie__titre">{p.titre}</strong>
+              <span className="galerie__legende">{p.legende}</span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Carte « chiffre clé » : illustration, valeur animée, libellé, complément, source datée. */
-export function CarteChiffre({ chiffre, illustration = true }: { chiffre: Chiffre; illustration?: boolean }) {
+export function CarteChiffre({
+  chiffre,
+  illustration = true,
+  sourceCommune,
+}: {
+  chiffre: Chiffre;
+  illustration?: boolean;
+  /** Source déjà affichée au-dessus de la grille : la carte ne la répète pas. */
+  sourceCommune?: string;
+}) {
   const lang = useLang();
   const v = valeurChiffre(chiffre, lang);
   const illus = illustration ? illustrationChiffre(chiffre) : null;
@@ -77,6 +158,7 @@ export function CarteChiffre({ chiffre, illustration = true }: { chiffre: Chiffr
       </span>
       <span className="chiffre__libelle">{chiffre.libelle}</span>
       {chiffre.complement && <span className="chiffre__note">{chiffre.complement}</span>}
+      {sourceChiffre(chiffre, lang) !== sourceCommune && (
       <span className="chiffre__source">
         {chiffre.source_url ? (
           <a href={chiffre.source_url} target="_blank" rel="noopener">
@@ -86,6 +168,7 @@ export function CarteChiffre({ chiffre, illustration = true }: { chiffre: Chiffr
           sourceChiffre(chiffre, lang)
         )}
       </span>
+      )}
     </div>
   );
 }

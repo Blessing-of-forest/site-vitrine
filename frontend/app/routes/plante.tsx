@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import type { Route } from "./+types/plante";
-import { CarteChiffre, CarteGabon, IconeMarqueur, type PointGabon } from "~/components/Ui";
+import { Banniere, CarteChiffre, CarteGabon, IconeMarqueur, type PointGabon } from "~/components/Ui";
 import { chargerOuRepli, pageVide } from "~/lib/api.server";
 import { MENACES } from "~/lib/contenus";
 import { n2, nombre, sourceChiffre, valeurChiffre } from "~/lib/format";
@@ -104,9 +104,17 @@ export default function Plante({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
   const [selection, setSelection] = useState<string | null>(null);
   const v = d.pieds ? valeurChiffre(d.pieds, lang) : null;
+  // Source la plus fréquente des chiffres : affichée une fois au-dessus de la grille.
+  const sources = d.autres.map((c) => sourceChiffre(c, lang));
+  const sourceAutres = [...sources].sort((a, b) => sources.filter((s) => s === b).length - sources.filter((s) => s === a).length)[0];
   return (
     <>
-      <section className="sec sec--vert" style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
+      <Banniere
+        photo="banniere-plante"
+        alt="Jeunes plants d'iboga dans une plantation"
+        legende="Plantation d'iboga de l'association Opango Motsi, Saint-Martin, avril 2022"
+        style={{ paddingBlock: "clamp(56px,8vw,112px)" }}
+      >
         <div className="wrap pile" style={{ gap: 20 }}>
           <p className="kicker">L'iboga</p>
           <h1 className="h1" style={{ fontSize: "clamp(42px,6vw,88px)" }}>
@@ -116,7 +124,7 @@ export default function Plante({ loaderData: d }: Route.ComponentProps) {
             Domestiquer, replanter, tracer : BOTF réduit la pression sur les pieds sauvages avec les villages partenaires.
           </p>
         </div>
-      </section>
+      </Banniere>
 
       <section className="sec--court sec--papier">
         <div className="wrap grille" style={{ ["--min" as string]: "380px", gap: "clamp(28px,4vw,64px)", alignItems: "center" }}>
@@ -154,10 +162,13 @@ export default function Plante({ loaderData: d }: Route.ComponentProps) {
 
       {d.autres.length > 0 && (
         <section className="sec--vert" style={{ padding: "0 var(--gouttiere) clamp(48px,6vw,96px)", paddingTop: "clamp(48px,6vw,96px)" }}>
-          <div className="wrap mosaique">
-            {d.autres.map((c) => (
-              <CarteChiffre key={c.id} chiffre={c} />
-            ))}
+          <div className="wrap pile" style={{ gap: 16 }}>
+            {sourceAutres && <p className="mono" style={{ fontSize: 12, color: "var(--clair)" }}>{sourceAutres}</p>}
+            <div className="mosaique">
+              {d.autres.map((c) => (
+                <CarteChiffre key={c.id} chiffre={c} sourceCommune={sourceAutres} />
+              ))}
+            </div>
           </div>
         </section>
       )}

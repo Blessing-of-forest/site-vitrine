@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Form, useNavigation, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/vision";
+import { Banniere } from "~/components/Ui";
 import { api, chargerOuRepli, erreursChamps, pageVide } from "~/lib/api.server";
 import { ACTEURS } from "~/lib/contenus";
 import { CATEGORIES_SIGNATAIRE, date, n2 } from "~/lib/format";
@@ -51,6 +52,14 @@ const AVANT_APRES = [
   ["Des savoirs sont brevetés sans consentement.", "Les détenteurs des savoirs consentent et partagent les bénéfices."],
   ["Les communautés Bwete sont absentes des décisions.", "Elles siègent là où se décide l'avenir de l'iboga."],
   ["La plante est récoltée avant maturité.", "Les pieds domestiqués remplacent la cueillette sauvage."],
+];
+
+// Une photo par axe, dans l'ordre d'AVANT_APRES (photos du dossier « Vision et appel international » de BOTF).
+const PHOTOS_AXES = [
+  { alt: "Une planteuse d'iboga forme un cœur avec ses mains au milieu des plants", cadrage: "50% 35%" },
+  { alt: "Portrait d'une personne au visage peint, parée de colliers de cauris", cadrage: "50% 30%" },
+  { alt: "Un membre d'une communauté Bwete en forêt", cadrage: "50% 25%" },
+  { alt: "Jeune pied d'iboga au sol, en forêt", cadrage: "50% 50%" },
 ];
 
 function Erreur({ texte }: { texte?: string }) {
@@ -147,17 +156,33 @@ export default function Vision({ loaderData: d, actionData }: Route.ComponentPro
   const acteur = ACTEURS.find((a) => a.id === onglet)!;
   return (
     <>
-      <section className="sec sec--vert">
+      <Banniere photo="banniere-vision" alt="Fruits d'iboga sur un arbuste" legende="Fruits d'iboga, association Ebyeng Edzuameniene (A2E), septembre 2024" cadrage="50% 55%">
+        <div className="wrap pile" style={{ gap: 18 }}>
+          <p className="kicker">Vision et appel international</p>
+          <h1 className="h1" style={{ maxWidth: "14ch" }}>
+            Ce qui doit changer
+          </h1>
+          <p className="lead" style={{ maxWidth: "52ch" }}>
+            Quatre axes d'action pour que l'iboga reste une ressource protégée, et ses gardiens des partenaires à part entière.
+          </p>
+        </div>
+      </Banniere>
+
+      <section className="sec sec--vert" style={{ paddingTop: "clamp(32px,4vw,56px)" }}>
         <div className="wrap pile" style={{ gap: 36 }}>
-          <div className="pile" style={{ gap: 18 }}>
-            <p className="kicker">Vision et appel international</p>
-            <h1 className="h1" style={{ maxWidth: "14ch" }}>
-              Ce qui doit changer
-            </h1>
-          </div>
-          <div className="grille" style={{ ["--min" as string]: "300px", gap: 1, background: "rgba(243,239,228,.16)", border: "1px solid rgba(243,239,228,.16)" }}>
-            {AVANT_APRES.map(([avant, apres]) => (
-              <div key={avant} className="pile" style={{ background: "var(--foret)", padding: 22, gap: 6 }}>
+          <div className="grille" style={{ ["--min" as string]: "280px", gap: 1, background: "rgba(243,239,228,.16)", border: "1px solid rgba(243,239,228,.16)" }}>
+            {AVANT_APRES.map(([avant, apres], i) => (
+              <div key={avant} className="pile" style={{ background: "var(--foret)", gap: 6 }}>
+                <img
+                  src={`/photos/vision-${i + 1}-640.webp`}
+                  srcSet={`/photos/vision-${i + 1}-640.webp 640w, /photos/vision-${i + 1}-1280.webp 1280w`}
+                  sizes="(min-width: 1120px) 320px, (min-width: 700px) 50vw, 100vw"
+                  alt={PHOTOS_AXES[i].alt}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", objectPosition: PHOTOS_AXES[i].cadrage, display: "block" }}
+                />
+                <div className="pile" style={{ padding: 22, paddingTop: 16, gap: 6 }}>
                 <span className="mono" style={{ letterSpacing: ".14em", color: "var(--clair)" }}>
                   AUJOURD'HUI
                 </span>
@@ -168,6 +193,7 @@ export default function Vision({ loaderData: d, actionData }: Route.ComponentPro
                 <p className="serif" style={{ fontSize: 24, lineHeight: 1.25 }}>
                   {apres}
                 </p>
+                </div>
               </div>
             ))}
           </div>

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from modeltranslation.admin import TranslationAdmin
 
-from .models import Temoignage
+from .models import Declaration, Temoignage
 
 
 @admin.register(Temoignage)
@@ -18,3 +18,13 @@ class TemoignageAdmin(TranslationAdmin):
         ("Validation communautaire", {"fields": ("autorite_validation", "date_validation", "contenu_sacre", "accord_detenteurs_rite")}),
         ("Statut", {"fields": ("statut", "date_demande_retrait")}),
     )
+
+
+@admin.register(Declaration)
+class DeclarationAdmin(TranslationAdmin):
+    list_display = ("titre", "intervenant", "lieu", "date", "publie", "ordre")
+    list_editable = ("publie", "ordre")
+    list_filter = ("publie", "organisations")
+    search_fields = ("titre", "intervenant", "evenement")
+    prepopulated_fields = {"slug": ("titre",)}
+    autocomplete_fields = ("organisations",)

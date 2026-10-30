@@ -126,6 +126,9 @@ Documents repris de l'ancien site (importés avec l'option --medias) :
 - Planter l'iboga : guide pratique de conservation et de culture durable
 - Déclaration de BOTF-Gabon à la 50e session de l'IGC de l'OMPI
 - Déclaration de BOTF-Gabon à la 50e session de l'IGC de l'OMPI (version anglaise)
+- Cadres juridiques internationaux soutenant les peuples autochtones et les savoirs traditionnels : Année de publication à confirmer.
+- Cadres juridiques internationaux soutenant les peuples autochtones et les savoirs traditionnels (version anglaise) : Année de publication à confirmer.
+- Panorama mondial des brevets sur l'iboga et l'ibogaïne : Année de publication à confirmer.
 
 Rapport annuel 2023 (versions française et anglaise) : fichiers annoncés par BOTF, à ajouter dès réception.
 
@@ -133,6 +136,10 @@ Rapport annuel 2023 (versions française et anglaise) : fichiers annoncés par B
 
 Chaque revue de presse a une fiche (ce qui s'est passé, acteurs clés, pourquoi c'est important, implication pour le Gabon) rédigée par Durabilis après relecture de l'article : à relire avant publication. Les versions anglaises seront traduites une fois les fiches validées.
 
+- **The next ayahuasca? Gabon fights to protect sacred plant from US drug companies** (Revue de presse, 2026-10-18) : Fiche (acteurs, enjeu) rédigée par Durabilis d'après le résumé transmis par BOTF : à relire.
+- **De l'illégalité à la réglementation : comment Lee White dit avoir sécurisé la valorisation de l'iboga** (Revue de presse, 2026-10-21) : Fiche (acteurs, enjeu) rédigée par Durabilis d'après le résumé transmis par BOTF : à relire.
+- **Valorisation de l'iboga : le plaidoyer de Mapangou trouve un écho auprès d'Ambio Life Science** (Revue de presse, 2026-10-28) : Fiche (acteurs, enjeu) rédigée par Durabilis d'après le résumé transmis par BOTF : à relire.
+- **At Horizons 2026, Gabonese Civil Society Voices Call for Recognition and Protection of Iboga Heritage** (Revue de presse, 2026-10-17) : Fiche (acteurs, enjeu) rédigée par Durabilis d'après le résumé transmis par BOTF : à relire.
 - **Tribune : Iboga, 1 382 dépôts de brevets dans le monde, l'urgence d'une réponse gabonaise** (Revue de presse, 2026-08-05) : Texte alternatif de l'image raccourci à 250 caractères : à relire.
 - **Bwete Mombe : vers une structuration historique des praticiens au Gabon** (Revue de presse, 2026-08-02) : Texte alternatif de l'image raccourci à 250 caractères : à relire.
 - **The Telepathy Tapes, S2E43 : enquête sur l'ibogaïne (5e partie), « Avant que la forêt ne disparaisse »** (Revue de presse, 2026-07-31) : Fiche rédigée sans accès au contenu complet (vidéo ou site inaccessible) : à vérifier.
@@ -189,17 +196,30 @@ Contenus de l'ancienne page News non repris :
 
 ## Boutique musicale
 
-Catalogue repris de l'ancien site (prix, présentations, pochettes, extraits, liens GStore Media). Une œuvre ne peut être publiée qu'avec son prix, sa pochette et le fichier vendu.
+Catalogue repris de l'ancien site (prix, présentations, pochettes, extraits, liens GStore Media). Une œuvre ne peut être publiée qu'avec sa pochette et, sans lien d'achat externe, son prix et le fichier vendu.
 
 - Fichiers vendus, listes des morceaux et extraits : livrés par BOTF (Drive « Website refonte / Musique », 23/10/2026), déposés avec la commande importer_musique.
+- Liens d'achat « Easy Digital Downloads » : ils pointent vers l'ancien site (blessingsoftheforest.org) et cesseront de fonctionner quand le nouveau site le remplacera, sauf si l'ancienne boutique reste en ligne sur un sous-domaine.
+- Pagnes : 15 modèles du Drive « Produits artisanaux », présentés sans prix (« Bientôt disponibles à la vente »). Noms, artisanes et prix à compléter avant d'ouvrir la vente.
 
 - **Dindèndi** (artiste) : L'artiste souhaite-t-il toujours rester anonyme (pas de photo, nom de scène seulement) ?
 - **Tsenguengue (Steve Crespin Moussavou)** (artiste) : Instrument (mugongo) et rite (Bwete Missoko) déduits du titre de l'album et du lien GStore : à confirmer.
 - **Maître Mbaté / Abele Ngoma** (artiste) : Nom à afficher : « Maître Mbaté », « Abele Ngoma » ou les deux ? La pochette de l'ancien site s'appelle « Cover MBA OBAME Thierry ». Rite à préciser.
 - **Donatien Malamambwété « Kadi Yombo »** (artiste) : Rite à préciser.
 - **Yann Guignon (Missambo)** (artiste) : Courte présentation de l'artiste rédigée par Durabilis : à relire.
+- **Lord Ekomy Ndong** (artiste) : Projet annoncé « À venir » : présentation, visuels, extraits et liens de vente à fournir.
 - **Azi Pègna** (Dindèndi, 13 titre(s), 20,00 €) : Année de sortie (2024, d'après la pochette GStore et les fichiers du studio) à confirmer. L'« extrait » de l'ancien site était le premier morceau complet de Tsenguengue : remplacé par 30 s du premier morceau de l'album (importer_musique).
 - **Mungongo Na Bwete** (Tsenguengue (Steve Crespin Moussavou), 10 titre(s), 20,00 €) : L'« extrait » de l'ancien site était le premier morceau complet de Dindèndi : remplacé par 30 s du premier morceau de l'album (importer_musique). Année de sortie à préciser (2024 d'après les fichiers du studio).
 - **Nziriyang-Ntam / Ozeng-Ndzoghe / Iribenga-Nangoye** (Maître Mbaté / Abele Ngoma, 11 titre(s), 20,00 €) : Extrait : 30 s du premier morceau par défaut (importer_musique), à changer si BOTF préfère un autre passage. Les fichiers livrés comptent 10 titres, l'ancien site et la présentation en annoncent 11 : morceau manquant ou présentation à corriger ?
 - **Mikongo** (Donatien Malamambwété « Kadi Yombo », 11 titre(s), 20,00 €) : Extrait : 30 s du premier morceau par défaut (importer_musique). Ce morceau (Massimba) ne dure que 41 s : choisir un autre passage ?
-- **Ibogaïne Roots** (Yann Guignon (Missambo), 1 titre(s), 4,99 €) : Pochette à fournir (l'image intégrée au MP3, « Iboguardians » en 360×481, est trop petite). Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?
+- **Ibogaïne Roots** (Yann Guignon (Missambo), 1 titre(s), 4,99 €) : Pochette « Iboguardians » transmise par BOTF le 30/10/2026. Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?
+
+## La voix des communautés
+
+Document « Mise à jour BOTF » (page « La voix des communautés »), transmis le 30/10/2026. Résumés anglais fournis par BOTF ; traductions françaises de Durabilis, à relire.
+
+- **Paule-Prisca Ognigui Ebe: Before Ibogaine, There Was Eboghe (Horizons Conference 2026)** : à compléter : langues.
+- **Iboga Voices from Gabon** : à compléter : langues, date, intervenant.
+- **Master Moubeyi Bouale: Gabon's Voice at Psychedelic Science 2025** : rien à signaler.
+- **Discours de Maître Moubeyi Bouale à la commission du Kentucky** : à compléter : langues, date.
+- **Kassa Moussaou Mabongo: Protecting Gabon's Forests and Indigenous Heritage** : à compléter : langues, date.

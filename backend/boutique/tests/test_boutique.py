@@ -17,7 +17,7 @@ from django.core.files.storage import storages
 from django.utils import timezone
 
 from boutique import paiement
-from boutique.models import Achat, Artiste, Oeuvre, Piste
+from boutique.models import Achat, Artiste, Oeuvre, Piste, ProduitArtisanal
 from boutique.releve import bimestre, bimestres_recents, libelle, releve_csv
 from dons.models import Don
 
@@ -116,6 +116,38 @@ def test_oeuvre_publiee_sans_fichier_ni_prix_refusee_par_l_admin(album):
         oeuvre.full_clean()
 
     assert {"prix", "fichier", "pochette"} <= set(erreur.value.message_dict)
+
+
+@pytest.mark.django_db
+def test_oeuvre_vendue_ailleurs_publiable_sans_fichier_ni_prix_mais_pas_en_vente_sur_le_site(api, album):
+    oeuvre = Oeuvre.objects.create(
+        artiste=album.artiste, titre="Ailleurs", slug="ailleurs", pochette="boutique/pochettes/a.jpg",
+        lien_achat="https://boutique.exemple/ailleurs", publie=True, ordre=1,
+    )
+    oeuvre.clean()  # les validateurs de fichiers ouvriraient la pochette, absente ici
+
+    resultat = api.get("/api/boutique/oeuvres/ailleurs/").json()
+
+    assert resultat["en_vente"] is False
+    assert resultat["lien_achat"] == "https://boutique.exemple/ailleurs"
+
+
+@pytest.mark.django_db
+def test_produit_artisanal_ne_s_ouvre_a_la_vente_qu_avec_prix_et_lien(api):
+    produit = ProduitArtisanal(nom="Pagne n° 1", slug="pagne-1", photo="boutique/artisanat/p1.jpg", disponible=True)
+    with pytest.raises(ValidationError) as erreur:
+        produit.clean()
+    assert "disponible" in erreur.value.message_dict
+
+    produit.disponible = False
+    produit.publie = True
+    produit.save()
+    ProduitArtisanal.objects.create(nom="Brouillon", slug="brouillon", photo="boutique/artisanat/p2.jpg")
+
+    resultats = api.get("/api/boutique/artisanat/").json()
+
+    assert [p["slug"] for p in resultats] == ["pagne-1"]
+    assert resultats[0]["disponible"] is False
 
 
 @pytest.mark.django_db

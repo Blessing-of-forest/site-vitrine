@@ -26,6 +26,7 @@ CHAMPS = (
     ("projets.PhotoAssociation", "image"),
     ("boutique.Artiste", "photo"),
     ("boutique.Oeuvre", "pochette"),
+    ("boutique.ProduitArtisanal", "photo"),
 )
 
 

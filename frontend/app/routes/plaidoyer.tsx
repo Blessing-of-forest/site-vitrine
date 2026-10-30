@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import type { Route } from "./+types/plaidoyer";
+import { Banniere, Galerie, type PhotoGalerie } from "~/components/Ui";
 import { chargerOuRepli, pageVide } from "~/lib/api.server";
 import { CATEGORIES_DOCUMENT, dateJalon, LANGUES_DOCUMENT, n2, sourceChiffre, STATUTS_JALON, valeurChiffre } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
@@ -32,6 +33,46 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     documents: documents.results.filter((d) => ["position", "cadre_juridique", "etude"].includes(d.categorie)),
   };
 }
+
+// Galerie des rencontres (légendes transmises par BOTF, document « Mise à jour BOTF », 30/10/2026).
+const RENCONTRES: PhotoGalerie[] = [
+  {
+    photo: "plaidoyer-1",
+    titre: "Rencontre avec Ambio Life Sciences et le CESEC, octobre 2026",
+    legende:
+      "Jonathan Dickinson, directeur général d'Ambio Life Sciences, Yann Guignon, président de Blessings Of The Forest, et Guy Bertrand Mapangou, président du Conseil économique, social, environnemental et culturel (CESEC) du Gabon.",
+  },
+  {
+    photo: "plaidoyer-2",
+    titre: "Visite de la zone économique spéciale de Nkok, juillet 2026",
+    legende:
+      "Yann Guignon et Guy Bertrand Mapangou, président du CESEC, aux côtés des chercheurs américains Dr Joseph Peter Barsuglia et Tricia Eastman, lors de la visite d'une usine pharmaceutique.",
+    cadrage: "50% 35%",
+  },
+  {
+    photo: "plaidoyer-3",
+    titre: "Audience au CESEC du Gabon, juillet 2026",
+    legende: "Guy Bertrand Mapangou, Yann Guignon, Dr Joseph Peter Barsuglia et Tricia Eastman lors d'une rencontre avec le CESEC, facilitée par Blessings Of The Forest.",
+  },
+  {
+    photo: "plaidoyer-4",
+    titre: "Conférence d'Aspen, novembre 2025",
+    legende: "Yann Guignon, président de Blessings Of The Forest, lors de la conférence d'Aspen.",
+  },
+  {
+    photo: "plaidoyer-5",
+    titre: "Rencontre diplomatique à Aspen, novembre 2025",
+    legende:
+      "Maître Moubeyi Bouale, président de Maghanga Ma Nzambé, aux côtés de S.E. Noël Nelson Messone, ambassadeur du Gabon aux États-Unis.",
+    cadrage: "50% 25%",
+  },
+  {
+    photo: "plaidoyer-6",
+    titre: "Rencontre avec la Première dame du Gabon, août 2025",
+    legende: "Yann Guignon, président de Blessings Of The Forest, aux côtés de S.E. Zita Oligui Nguema, Première dame du Gabon, lors d'une audience.",
+    cadrage: "50% 30%",
+  },
+];
 
 const PAYS: Record<string, string> = { Boston: "États-Unis", Denver: "États-Unis", Aspen: "États-Unis", "New York": "États-Unis", Genève: "Suisse", Geneva: "Suisse" };
 
@@ -128,19 +169,22 @@ export default function Plaidoyer({ loaderData: d }: Route.ComponentProps) {
   ];
   return (
     <>
-      <section className="sec sec--vert">
-        <div className="wrap grille" style={{ ["--min" as string]: "420px", gap: 32, alignItems: "end" }}>
-          <div className="pile" style={{ gap: 22 }}>
-            <p className="kicker">Notre plaidoyer</p>
-            <h1 className="h1" style={{ maxWidth: "13ch" }}>
-              Faire de la protection de l'iboga une politique publique
-            </h1>
-          </div>
+      <Banniere
+        photo="banniere-plaidoyer"
+        alt="Yann Guignon et S.E. Zita Oligui Nguema se serrent la main"
+        legende="Yann Guignon, président de Blessings Of The Forest, aux côtés de S.E. Zita Oligui Nguema, Première dame du Gabon"
+        cadrage="70% 30%"
+      >
+        <div className="wrap pile" style={{ gap: 22 }}>
+          <p className="kicker">Notre plaidoyer</p>
+          <h1 className="h1" style={{ maxWidth: "13ch" }}>
+            Faire de la protection de l'iboga une politique publique
+          </h1>
           <p className="lead" style={{ maxWidth: "52ch" }}>
             BOTF agit auprès des institutions gabonaises et internationales pour que la plante, les savoirs et les droits des communautés Bwete soient reconnus et protégés par la loi.
           </p>
         </div>
-      </section>
+      </Banniere>
 
       <section className="sec sec--papier">
         <div className="wrap pile" style={{ gap: 32 }}>
@@ -158,6 +202,18 @@ export default function Plaidoyer({ loaderData: d }: Route.ComponentProps) {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="sec sec--papier" style={{ paddingTop: 0 }}>
+        <div className="wrap pile" style={{ gap: 28 }}>
+          <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
+            <h2 className="h2">Rencontres et partenaires</h2>
+            <p className="texte">
+              Institutions gabonaises, représentants diplomatiques, chercheurs et partenaires internationaux : BOTF porte la voix des communautés là où se prennent les décisions.
+            </p>
+          </div>
+          <Galerie photos={RENCONTRES} />
         </div>
       </section>
 

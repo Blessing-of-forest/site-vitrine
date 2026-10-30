@@ -6,7 +6,7 @@ from django.utils import timezone
 from modeltranslation.admin import TranslationAdmin
 
 from .emails import envoyer_lien
-from .models import Achat, Artiste, Oeuvre, Piste
+from .models import Achat, Artiste, Oeuvre, Piste, ProduitArtisanal
 from .releve import bimestres_recents, libelle, releve_csv
 
 PAYE = Q(achats__statut=Achat.Statut.PAYE)
@@ -39,7 +39,7 @@ class OeuvreAdmin(TranslationAdmin):
     inlines = (PisteInline,)
     fieldsets = (
         (None, {"fields": ("artiste", "titre", "slug", "type", "annee", "production", "description")}),
-        ("Vente", {"fields": ("prix", "pochette", "extrait", "fichier", "lien_gstore")}),
+        ("Vente", {"fields": ("prix", "pochette", "extrait", "fichier", "lien_gstore", "lien_achat")}),
         ("Publication", {"fields": ("publie", "ordre")}),
     )
 
@@ -53,6 +53,15 @@ class OeuvreAdmin(TranslationAdmin):
     @admin.display(description="recette (€)", ordering="total")
     def recette(self, oeuvre):
         return oeuvre.total or 0
+
+
+@admin.register(ProduitArtisanal)
+class ProduitArtisanalAdmin(TranslationAdmin):
+    list_display = ("nom", "artisan", "prix", "disponible", "publie", "ordre")
+    list_editable = ("disponible", "publie", "ordre")
+    list_filter = ("disponible", "publie")
+    search_fields = ("nom", "artisan")
+    prepopulated_fields = {"slug": ("nom",)}
 
 
 class BimestreFilter(admin.SimpleListFilter):

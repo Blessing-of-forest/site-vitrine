@@ -24,6 +24,96 @@
  },
  "actualites": [
   {
+   "slug": "the-next-ayahuasca-gabon-fights-to-protect-sacred-plant-from-us-drug-companies",
+   "type": "presse",
+   "titre_fr": "The next ayahuasca? Gabon fights to protect sacred plant from US drug companies",
+   "titre_en": "The next ayahuasca? Gabon fights to protect sacred plant from US drug companies",
+   "date_publication": "2026-10-18",
+   "langue_origine": "en",
+   "media_nom": "The Guardian",
+   "auteur": "Molly Helfend",
+   "lien_externe": "https://www.theguardian.com/environment/2026/oct/18/gabon-sacred-plant-said-to-cure-addiction-trauma-pharmaceutical-companies-iboga-root-aoe",
+   "themes": [
+    "international"
+   ],
+   "associations": [],
+   "a_valider": [
+    "Fiche (acteurs, enjeu) rédigée par Durabilis d'après le résumé transmis par BOTF : à relire."
+   ],
+   "resume_fr": "L'article examine l'intérêt grandissant de l'industrie pharmaceutique américaine pour l'ibogaïne et les enjeux qui en découlent pour le Gabon : préservation de la plante, protection des savoirs traditionnels et partage équitable des bénéfices.",
+   "acteurs_fr": "Industrie pharmaceutique américaine ; autorités et communautés gabonaises ; Molly Helfend, autrice de l'article.",
+   "enjeu_fr": "L'intérêt des laboratoires américains pour l'ibogaïne pose la question de la préservation de la plante, de la protection des savoirs traditionnels et du partage équitable des bénéfices."
+  },
+  {
+   "slug": "de-l-illegalite-a-la-reglementation-comment-lee-white-dit-avoir-securise-la-valorisation-de-l-iboga",
+   "type": "presse",
+   "titre_fr": "De l'illégalité à la réglementation : comment Lee White dit avoir sécurisé la valorisation de l'iboga",
+   "titre_en": "From illegality to regulation: how Lee White says he secured the development of iboga",
+   "date_publication": "2026-10-21",
+   "langue_origine": "fr",
+   "media_nom": "La Lettre verte",
+   "auteur": "Séraphin Lame",
+   "lien_externe": "https://lalettreverte.info/2026/10/21/de-lillegalite-a-la-reglementation-comment-lee-white-dit-avoir-securise-la-valorisation-de-liboga/",
+   "themes": [
+    "plaidoyer"
+   ],
+   "associations": [],
+   "a_valider": [
+    "Fiche (acteurs, enjeu) rédigée par Durabilis d'après le résumé transmis par BOTF : à relire."
+   ],
+   "resume_fr": "L'article revient sur les déclarations de Lee White concernant la première commercialisation légale d'iboga conforme au Protocole de Nagoya. Il soulève également la question des retombées économiques effectives pour le Gabon et les communautés détentrices des savoirs traditionnels.",
+   "acteurs_fr": "Lee White ; Séraphin Lame, auteur de l'article ; communautés détentrices des savoirs traditionnels.",
+   "enjeu_fr": "La première commercialisation légale d'iboga conforme au Protocole de Nagoya interroge sur les retombées économiques effectives pour le Gabon et pour les communautés."
+  },
+  {
+   "slug": "valorisation-de-l-iboga-le-plaidoyer-de-mapangou-trouve-un-echo-aupres-d-ambio-life-science",
+   "type": "presse",
+   "titre_fr": "Valorisation de l'iboga : le plaidoyer de Mapangou trouve un écho auprès d'Ambio Life Science",
+   "titre_en": "Iboga development: Mapangou's advocacy resonates with Ambio Life Science",
+   "date_publication": "2026-10-28",
+   "langue_origine": "fr",
+   "media_nom": "Gabonreview",
+   "auteur": "Tokyo Yabangoye",
+   "lien_externe": "https://www.gabonreview.com/valorisation-de-liboga-le-plaidoyer-de-mapangou-trouve-un-echo-aupres-dambio-life-science/",
+   "themes": [
+    "plaidoyer"
+   ],
+   "associations": [],
+   "a_valider": [
+    "Fiche (acteurs, enjeu) rédigée par Durabilis d'après le résumé transmis par BOTF : à relire."
+   ],
+   "resume_fr": "L'article relate la rencontre du 27 octobre entre Guy Bertrand Mapangou, président du CESEC, et Jonathan Dickinson, dirigeant d'Ambio Life Science. Les échanges portent sur une possible coopération avec les autorités gabonaises pour encadrer la valorisation de l'iboga, développer la recherche et préserver la souveraineté nationale sur cette ressource.",
+   "acteurs_fr": "Guy Bertrand Mapangou, président du CESEC ; Jonathan Dickinson, dirigeant d'Ambio Life Science ; autorités gabonaises.",
+   "enjeu_fr": "Une coopération possible pour encadrer la valorisation de l'iboga, développer la recherche et préserver la souveraineté nationale sur cette ressource.",
+   "image_url": "fichiers/actualites/rencontre-ambio-cesec-2026-10.jpg",
+   "texte_alternatif": "Jonathan Dickinson, Yann Guignon et Guy Bertrand Mapangou réunis au CESEC, octobre 2026"
+  },
+  {
+   "slug": "horizons-2026-perspectives-on-psychedelics-programme",
+   "type": "presse",
+   "titre_fr": "At Horizons 2026, Gabonese Civil Society Voices Call for Recognition and Protection of Iboga Heritage",
+   "titre_en": "At Horizons 2026, Gabonese Civil Society Voices Call for Recognition and Protection of Iboga Heritage",
+   "date_publication": "2026-10-17",
+   "langue_origine": "en",
+   "media_nom": "Horizons: Perspectives on Psychedelics",
+   "lien_externe": "https://horizonsconference.org/saturday/",
+   "themes": [
+    "international",
+    "plaidoyer"
+   ],
+   "associations": [
+    "yazo-communaute"
+   ],
+   "a_valider": [
+    "Fiche (acteurs, enjeu) rédigée par Durabilis d'après le résumé transmis par BOTF : à relire."
+   ],
+   "resume_fr": "La prise de parole de Paule-Prisca Ognigui Ebe a porté la perspective gabonaise sur l'intérêt croissant pour l'iboga et l'ibogaïne, en mettant en avant les communautés, le Bwiti et la protection du patrimoine culturel gabonais. Le programme officiel confirme son intervention lors de la session « Gabon, The Bwiti, Iboga… and America ».",
+   "acteurs_fr": "Paule-Prisca Ognigui Ebe, Y'Azo Communauté ; conférence Horizons: Perspectives on Psychedelics (New York).",
+   "enjeu_fr": "La perspective gabonaise portée dans un grand rendez-vous international : les communautés, le Bwiti et la protection du patrimoine culturel face à l'intérêt croissant pour l'iboga et l'ibogaïne.",
+   "image_url": "https://i.ytimg.com/vi/ELLpdhdQB1Y/maxresdefault.jpg",
+   "texte_alternatif": "Paule-Prisca Ognigui Ebe à la tribune de la conférence Horizons 2026, à New York"
+  },
+  {
    "carte": null,
    "slug": "horizons-2026-la-societe-civile-gabonaise-appelle-a-proteger-le-patrimoine-de-l-iboga",
    "type": "evenement",

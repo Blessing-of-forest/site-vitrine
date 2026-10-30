@@ -2,7 +2,9 @@ from rest_framework import serializers
 
 from core.serializers import ProvinceSerializer, RiteSerializer
 
-from .models import Temoignage
+from projets.models import Association
+
+from .models import Declaration, Temoignage
 
 
 class TemoignageSerializer(serializers.ModelSerializer):
@@ -39,3 +41,21 @@ class TemoignageSerializer(serializers.ModelSerializer):
 
     def get_verifie(self, obj) -> bool:
         return obj.statut == Temoignage.Statut.PUBLIE and obj.date_validation is not None
+
+
+class OrganisationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Association
+        fields = ("nom", "slug")
+
+
+class DeclarationSerializer(serializers.ModelSerializer):
+    organisations = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Declaration
+        fields = ("titre", "slug", "intervenant", "organisations", "resume", "lieu", "evenement", "date", "langues", "url_video", "url_video_fr")
+
+    def get_organisations(self, obj) -> list[dict]:
+        # Une organisation dont la fiche n'est pas publiée garde son nom, sans lien.
+        return [{"nom": a.nom, "slug": a.slug if a.publie else None} for a in obj.organisations.all()]

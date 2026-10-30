@@ -714,11 +714,9 @@ button.carte:hover {
 .logo:hover {
   color: var(--papier);
 }
-.logo__rond {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--orange);
+.logo__image {
+  width: 34px;
+  height: 55px;
   flex: 0 0 auto;
 }
 .logo__nom {
@@ -1305,23 +1303,39 @@ details.question p {
   background: var(--papier-2);
   color: var(--encre);
 }
+.partenaires {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 12px;
+}
 .partenaire {
+  height: 100%;
   min-height: 44px;
-  border: 1px dashed rgba(23, 32, 26, 0.3);
-  border-radius: 4px;
+  border: 1px solid rgba(23, 32, 26, 0.12);
+  border-radius: 6px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 8px;
   text-align: center;
-  padding: 6px 8px;
+  text-decoration: none;
+  padding: 12px 10px;
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.3;
   color: var(--gris);
   text-decoration: none;
 }
+.partenaire img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
 .partenaire:hover {
-  border-style: solid;
   border-color: var(--encre);
   color: var(--encre);
 }
@@ -1558,7 +1572,22 @@ details.question p {
   line-height: 1;
   color: var(--papier);
 }
+.recit-cadre__liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+}
+.recit-cadre__liens a {
+  color: var(--papier);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recit-cadre__liens a:hover {
+  color: var(--orange);
+}
 .recit-cadre__legende {
+  z-index: 1;
   position: absolute;
   left: 20px;
   right: 20px;
@@ -1584,13 +1613,10 @@ details.question p {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 30% 50%;
 }
+/* Taille et position calculées en JS (VideoFond) pour garder le sujet dans le cadre. */
 .video-fond__iframe {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-42%, -50%);
   border: 0;
   pointer-events: none;
   transition: opacity 1.2s ease;
@@ -1631,4 +1657,337 @@ details.question p {
 .credit-video:hover {
   color: var(--papier);
   text-decoration: underline;
+}
+
+/* ---------- Bandeau d'en-tête sur photo ---------- */
+.banniere {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.banniere__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.banniere__voile {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(27, 51, 19, 0.9) 0%, rgba(27, 51, 19, 0.66) 48%, rgba(27, 51, 19, 0.28) 100%),
+    linear-gradient(0deg, rgba(27, 51, 19, 0.55) 0%, rgba(27, 51, 19, 0) 45%);
+}
+.banniere__legende {
+  position: absolute;
+  right: var(--gouttiere);
+  bottom: 14px;
+  max-width: min(60ch, calc(100% - 2 * var(--gouttiere)));
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-align: right;
+  color: var(--clair);
+}
+.banniere__legende a {
+  color: var(--papier);
+}
+@media (max-width: 1119px) {
+  .banniere {
+    padding-bottom: 72px;
+  }
+  .banniere__voile {
+    background: rgba(27, 51, 19, 0.74);
+  }
+  .banniere__legende {
+    left: var(--gouttiere);
+    text-align: left;
+  }
+}
+
+/* ---------- Galerie de photos légendées ---------- */
+.galerie {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 340px)), 1fr));
+  gap: clamp(20px, 2.4vw, 32px) clamp(16px, 2vw, 24px);
+}
+.galerie__cadre {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--papier-2);
+}
+.galerie__cadre img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.galerie__cadre:hover img {
+  transform: scale(1.03);
+}
+.galerie__titre {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--encre);
+}
+.galerie__legende {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--gris);
+}
+.galerie--sombre .galerie__titre {
+  color: var(--papier);
+}
+.galerie--sombre .galerie__legende {
+  color: var(--clair-2);
+}
+.galerie--sombre .galerie__cadre {
+  background: var(--foret);
+}
+@media (prefers-reduced-motion: reduce) {
+  .galerie__cadre img {
+    transition: none;
+  }
+}
+
+/* ---------- Déclarations vidéo (La voix des communautés) ---------- */
+.declaration {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+  padding-top: clamp(24px, 3vw, 40px);
+  border-top: 1px solid rgba(23, 32, 26, 0.16);
+  scroll-margin-top: 140px;
+}
+.declaration .video {
+  border-radius: 6px;
+}
+.declaration__details {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.declaration__details div {
+  display: contents;
+}
+.declaration__details dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gris);
+  padding-top: 2px;
+}
+.declaration__details dd {
+  margin: 0;
+  color: var(--encre-2);
+}
+@media (max-width: 899px) {
+  .declaration {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Pastille de statut (rites, produits à venir) ---------- */
+.statut {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.statut--actif {
+  color: var(--vert);
+  background: rgba(53, 108, 36, 0.08);
+}
+.statut--en-cours {
+  color: #9a4510;
+  background: rgba(232, 116, 42, 0.12);
+}
+.statut--a-venir {
+  color: var(--gris);
+}
+.rites {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rite {
+  height: 100%;
+  padding: 18px;
+  gap: 10px;
+  min-height: 140px;
+  text-decoration: none;
+  color: var(--encre);
+}
+
+/* ---------- Boutique de goodies (Spreadshop intégré) ---------- */
+.goodies {
+  display: block;
+  width: 100%;
+  height: 1500px;
+  border: 1px solid rgba(23, 32, 26, 0.12);
+  border-radius: 6px;
+  background: #fff;
+}
+@media (max-width: 699px) {
+  .goodies {
+    height: 1800px;
+  }
+}
+
+/* ---------- Rayons de la boutique ---------- */
+.rayons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rayon {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(23, 32, 26, 0.14);
+  border-radius: 8px;
+  overflow: hidden;
+  color: var(--encre);
+  text-decoration: none;
+  background: var(--fond);
+  transition: border-color 0.2s ease;
+}
+.rayon img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+.rayon:hover {
+  border-color: var(--encre);
+  color: var(--encre);
+}
+
+/* ---------- À propos : histoire, membres d'honneur, bibliothèque ---------- */
+.histoire {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 0 clamp(16px, 2vw, 32px);
+}
+.histoire li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 0 18px;
+  border-top: 1px solid rgba(23, 32, 26, 0.18);
+}
+.histoire__annee {
+  font-size: 30px;
+  line-height: 1;
+  color: var(--vert);
+}
+.histoire p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--encre-2);
+}
+.membre-honneur {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.membre-honneur img {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+@media (max-width: 559px) {
+  .membre-honneur {
+    flex-direction: column;
+  }
+}
+.documents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.document {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 32, 26, 0.14);
+  background: var(--fond);
+  color: var(--encre);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.document:hover {
+  border-color: var(--encre);
+  color: var(--encre);
+  transform: translateY(-2px);
+}
+.document__resume {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--gris);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.document__pied {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  border-top: 1px solid rgba(23, 32, 26, 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .document:hover {
+    transform: none;
+  }
+}
+
+/* Bandeau d'accueil : sur mobile, une fenêtre au-dessus du texte laisse voir le visage de l'intervenante. */
+.accueil-hero__contenu {
+  padding: clamp(48px, 7vw, 112px) var(--gouttiere);
+}
+@media (max-width: 767px) {
+  .accueil-hero__contenu {
+    padding-top: min(300px, 38vh);
+  }
+  .video-fond__bouton {
+    top: 16px;
+    bottom: auto;
+  }
+  .accueil-hero__voile {
+    background: linear-gradient(180deg, rgba(27, 51, 19, 0.15) 0%, rgba(27, 51, 19, 0.2) 28%, rgba(27, 51, 19, 0.82) 46%, rgba(53, 108, 36, 0.96) 100%) !important;
+  }
 }

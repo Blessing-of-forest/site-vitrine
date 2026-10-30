@@ -67,6 +67,10 @@ class Oeuvre(Horodatage):
     lien_gstore = models.URLField(
         "lien GStore Media (FCFA)", blank=True, max_length=500, help_text="Achat au tarif solidaire depuis le Gabon."
     )
+    lien_achat = models.URLField(
+        "autre lien d'achat", blank=True, max_length=500,
+        help_text="Boutique externe (ancien site, plateforme de l'artiste) tant que le paiement en ligne du site n'est pas ouvert.",
+    )
     publie = models.BooleanField("publié", default=False)
     ordre = models.PositiveSmallIntegerField("ordre", default=0)
 
@@ -84,10 +88,12 @@ class Oeuvre(Horodatage):
         if not self.publie:
             return
         erreurs = {}
-        if not self.prix:
-            erreurs["prix"] = "Indiquer le prix avant de publier."
-        if not self.fichier:
-            erreurs["fichier"] = "Le fichier vendu est obligatoire pour publier : sans lui, l'acheteur ne recevrait rien."
+        # Une œuvre vendue ailleurs (GStore, autre boutique) peut être publiée sans le fichier ni le prix du site.
+        if not (self.lien_gstore or self.lien_achat):
+            if not self.prix:
+                erreurs["prix"] = "Indiquer le prix, ou un lien d'achat externe, avant de publier."
+            if not self.fichier:
+                erreurs["fichier"] = "Le fichier vendu est obligatoire pour publier sans lien externe : sans lui, l'acheteur ne recevrait rien."
         if not self.pochette:
             erreurs["pochette"] = "La pochette est obligatoire pour publier."
         if erreurs:
@@ -172,3 +178,35 @@ class Achat(Horodatage):
             and timezone.now() < self.expire_le
             and self.telechargements_restants > 0
         )
+
+
+class ProduitArtisanal(Horodatage):
+    """Produit artisanal (pagne, etc.) présenté en galerie ; le prix et la vente viendront plus tard."""
+
+    nom = models.CharField("nom", max_length=200)
+    slug = models.SlugField("identifiant", max_length=200, unique=True)
+    description = models.TextField("présentation", blank=True)
+    photo = models.ImageField("photo", upload_to="boutique/artisanat/", validators=valider.IMAGE)
+    texte_alternatif = models.CharField("texte alternatif", max_length=250, blank=True)
+    artisan = models.CharField("artisane ou artisan", max_length=200, blank=True)
+    prix = models.DecimalField("prix (€)", max_digits=7, decimal_places=2, null=True, blank=True)
+    disponible = models.BooleanField(
+        "disponible à la vente", default=False, help_text="Tant que la case est décochée, le site affiche « Bientôt disponible »."
+    )
+    lien_achat = models.URLField("lien d'achat", blank=True, max_length=500)
+    publie = models.BooleanField("publié", default=False)
+    ordre = models.PositiveSmallIntegerField("ordre", default=0)
+
+    objects = PubliableQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "produit artisanal"
+        verbose_name_plural = "produits artisanaux"
+        ordering = ["ordre", "nom"]
+
+    def __str__(self):
+        return self.nom
+
+    def clean(self):
+        if self.disponible and not (self.prix and self.lien_achat):
+            raise ValidationError({"disponible": "Indiquer le prix et le lien d'achat avant d'ouvrir la vente."})

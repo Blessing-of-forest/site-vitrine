@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 from core import validators as valider
-from core.models import Horodatage, Province, Rite
+from core.models import Horodatage, Province, PubliableQuerySet, Rite
 
 
 class TemoignageQuerySet(models.QuerySet):
@@ -96,3 +96,37 @@ class Temoignage(Horodatage):
                 erreurs["statut"] = "Une demande de retrait a été reçue : passer le statut à « Retiré »."
         if erreurs:
             raise ValidationError(erreurs)
+
+
+class Declaration(Horodatage):
+    """
+    Prise de parole publique d'un représentant des communautés (conférence, audition), déjà diffusée en vidéo.
+
+    Contrairement au témoignage recueilli par BOTF, la vidéo est publiée par son auteur ou par l'organisateur :
+    le site n'en reprend que le lien et un résumé.
+    """
+
+    titre = models.CharField("titre", max_length=250)
+    slug = models.SlugField("identifiant", max_length=250, unique=True)
+    intervenant = models.CharField("intervenant", max_length=250, help_text="Ex. Maître Moubeyi Bouale, président de Maghanga Ma Nzambé.")
+    organisations = models.ManyToManyField(
+        "projets.Association", verbose_name="organisations représentées", blank=True, related_name="declarations"
+    )
+    resume = models.TextField("résumé")
+    lieu = models.CharField("lieu", max_length=150, blank=True, help_text="Ex. New York, États-Unis.")
+    evenement = models.CharField("événement", max_length=250, blank=True, help_text="Ex. Psychedelic Science 2025.")
+    date = models.DateField("date", null=True, blank=True)
+    langues = models.CharField("langues parlées", max_length=150, blank=True, help_text="Ex. anglais, français.")
+    url_video = models.URLField("lien de la vidéo", max_length=500, help_text="YouTube de préférence : la vignette est reprise automatiquement.")
+    url_video_fr = models.URLField("lien de la version française", max_length=500, blank=True)
+    publie = models.BooleanField("publié", default=False)
+    ordre = models.PositiveSmallIntegerField("ordre", default=0)
+
+    objects = PubliableQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "déclaration"
+        ordering = ["ordre", "-date"]
+
+    def __str__(self):
+        return self.titre

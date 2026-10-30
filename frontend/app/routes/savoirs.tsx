@@ -3,7 +3,8 @@ import { Form, Link, useNavigation } from "react-router";
 
 import type { Route } from "./+types/savoirs";
 import { api, chargerOuRepli, erreursChamps, pageVide } from "~/lib/api.server";
-import { TEXTES_JURIDIQUES } from "~/lib/contenus";
+import { Banniere, BoutonPdf } from "~/components/Ui";
+import { PORTA_SOPHIA, TEXTES_JURIDIQUES } from "~/lib/contenus";
 import { EMAIL, sourceChiffre, valeurChiffre } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
@@ -16,17 +17,24 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [chiffres, rapports, cadres, positions] = await Promise.all([
+  const [chiffres, rapports, cadres, positions, etudes] = await Promise.all([
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "savoirs" } }),
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "rapports" } }),
     chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "cadre_juridique" } }),
     chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "position" } }),
+    chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "etude" } }),
   ]);
   const documents = [...cadres.results, ...positions.results];
+  const brevets = chiffres.find((c) => /brevet|patent|patente/i.test(c.libelle)) ?? null;
+  const bourses = rapports.find((c) => /bourse|scholar|beca/i.test(c.libelle)) ?? null;
   return {
-    brevets: chiffres.find((c) => /brevet|patent|patente/i.test(c.libelle)) ?? null,
-    bourses: rapports.find((c) => /bourse|scholar|beca/i.test(c.libelle)) ?? null,
-    textes: TEXTES_JURIDIQUES.map(({ motif, ...t }) => ({ ...t, pdf: documents.find((d) => motif.test(d.titre))?.fichier ?? null })),
+    brevets,
+    bourses,
+    // Une seule mention de source sous le bandeau quand les chiffres viennent du même rapport.
+    sources: [...new Set([brevets, bourses].filter((c): c is Chiffre => c !== null).map((c) => sourceChiffre(c, lang)))],
+    textes: TEXTES_JURIDIQUES.map(({ motif, ...t }) => ({ ...t, pdf: motif ? documents.find((d) => motif.test(d.titre))?.fichier ?? null : null })),
+    noteImcf: cadres.results.filter((d) => d.slug.startsWith("note-imcf")),
+    rapportBrevets: etudes.results.find((d) => /brevet|patent/i.test(d.titre)) ?? null,
   };
 }
 
@@ -152,7 +160,13 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
   const lang = useLang();
   return (
     <>
-      <section className="sec sec--vert" style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
+      <Banniere
+        photo="banniere-savoirs"
+        alt="Deux membres de la communauté A2E en prière dans la forêt"
+        legende="Anicet Angoué et Joseph Esso Nang, membres de la communauté A2E de Minkouala, moment de prière avant prélèvement de l'iboga"
+        cadrage="50% 40%"
+        style={{ paddingBlock: "clamp(56px,8vw,112px)" }}
+      >
         <div className="wrap pile" style={{ gap: 20 }}>
           <p className="kicker">L'iboga</p>
           <h1 className="h1" style={{ fontSize: "clamp(42px,6vw,88px)" }}>
@@ -162,16 +176,16 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
             Les savoirs liés à l'iboga appartiennent aux communautés qui les transmettent. BOTF veille à ce qu'ils ne soient ni captés ni brevetés sans consentement.
           </p>
         </div>
-      </section>
+      </Banniere>
 
       <section className="sec--court sec--papier">
         <div className="wrap pile" style={{ gap: 28 }}>
           <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
             <p className="kicker">01 · Cadres juridiques</p>
             <h2 className="h2">Les textes qui fondent la protection</h2>
-            <p className="texte">BOTF s'appuie sur trois niveaux de droit pour défendre les savoirs liés à l'iboga.</p>
+            <p className="texte">BOTF s'appuie sur le droit international et sur le droit gabonais pour défendre les savoirs liés à l'iboga.</p>
           </div>
-          <div className="grille" style={{ ["--min" as string]: "300px", gap: 12 }}>
+          <div className="grille" style={{ ["--min" as string]: "340px", gap: 12 }}>
             {d.textes.map((t) => (
               <article key={t.nom} data-reveal="1" className="carte pile" style={{ gap: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
@@ -182,7 +196,7 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
                     {t.date}
                   </span>
                 </div>
-                <h3 className="serif" style={{ fontSize: 27, fontWeight: 500, lineHeight: 1.1 }}>
+                <h3 className="serif" style={{ fontSize: 24, fontWeight: 500, lineHeight: 1.15 }}>
                   {t.nom}
                 </h3>
                 <p style={{ fontSize: 15, lineHeight: 1.55, color: "var(--encre-2)" }}>{t.objet}</p>
@@ -190,14 +204,49 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
                   <span style={{ fontSize: 13, fontWeight: 600 }}>Pour l'iboga</span>
                   <span style={{ fontSize: 14, lineHeight: 1.5, color: "var(--gris)" }}>{t.iboga}</span>
                 </div>
-                {t.pdf && (
-                  <a className="lien-simple" style={{ marginTop: "auto", color: "var(--encre)" }} href={t.pdf} target="_blank" rel="noopener">
-                    Lire le texte (PDF)
-                  </a>
+                {(t.liens.length > 0 || t.pdf) && (
+                  <div className="pile" style={{ marginTop: "auto", gap: 6 }}>
+                    {t.liens.map((l) => (
+                      <a key={l.url} className="lien-simple" style={{ color: "var(--encre)" }} href={l.url} target="_blank" rel="noopener">
+                        {l.texte} ↗
+                      </a>
+                    ))}
+                    {t.pdf && (
+                      <a className="lien-simple" style={{ color: "var(--encre)" }} href={t.pdf} target="_blank" rel="noopener">
+                        Lire le texte (PDF)
+                      </a>
+                    )}
+                  </div>
                 )}
               </article>
             ))}
           </div>
+          {d.noteImcf.length > 0 && (
+            <div className="carte grille" style={{ ["--min" as string]: "280px", gap: "16px 32px", alignItems: "center", background: "var(--papier-3)" }}>
+              <div className="pile" style={{ gap: 8 }}>
+                <span className="mono" style={{ letterSpacing: ".1em", color: "var(--vert)" }}>
+                  NOTE D'INFORMATION · FONDS IMCF
+                </span>
+                <strong className="serif" style={{ fontSize: 24, fontWeight: 500, lineHeight: 1.15 }}>
+                  Cadres juridiques internationaux soutenant les peuples autochtones et les savoirs traditionnels
+                </strong>
+                <span className="texte-doux">
+                  Analyse des quatre piliers présentés ci-dessus par l'
+                  <a href="https://imc.fund/" target="_blank" rel="noopener" style={{ color: "var(--encre)" }}>
+                    Indigenous Medicine Conservation Fund
+                  </a>
+                  .
+                </span>
+              </div>
+              <div className="rangee">
+                {d.noteImcf.map((n) => (
+                  <BoutonPdf key={n.slug} href={n.fichier} className="btn btn--encre btn--sm">
+                    {n.langue === "en" ? "Briefing note (EN, PDF)" : "Note en français (PDF)"}
+                  </BoutonPdf>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="grille" style={{ ["--min" as string]: "260px", gap: 1, background: "rgba(23,32,26,.2)", borderTop: "1px solid var(--encre)" }}>
             <div className="pile" style={{ background: "var(--fond)", padding: "20px 20px 20px 0", gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>
@@ -211,19 +260,26 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
               </strong>
               <span className="texte-doux">
                 {d.brevets ? `${valeurChiffre(d.brevets, lang).texte} ${d.brevets.libelle.toLowerCase()}. ` : "Surveillance des brevets déposés sur l'iboga et les savoirs associés. "}
-                {d.brevets && <span className="mono">{sourceChiffre(d.brevets, lang)}</span>}
+                Panorama mondial des brevets établi par{" "}
+                <a href={PORTA_SOPHIA} target="_blank" rel="noopener" style={{ color: "var(--encre)" }}>
+                  Porta Sophia
+                </a>{" "}
+                pour BOTF et le fonds IMCF.
               </span>
+              <BoutonPdf href={d.rapportBrevets?.fichier} className="lien-simple">
+                Lire le rapport sur les brevets (PDF, FR et EN)
+              </BoutonPdf>
             </div>
             <div className="pile" style={{ background: "var(--fond)", padding: 20, gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>
                 Bourses et soutien social
               </strong>
               <span className="texte-doux">
-                {d.bourses ? `${valeurChiffre(d.bourses, lang).texte} ${d.bourses.libelle.toLowerCase()}. ` : "Bourses scolaires et soutien aux familles des communautés partenaires. "}
-                {d.bourses && <span className="mono">{sourceChiffre(d.bourses, lang)}</span>}
+                {d.bourses ? `${valeurChiffre(d.bourses, lang).texte} ${d.bourses.libelle.toLowerCase()}.` : "Bourses scolaires et soutien aux familles des communautés partenaires."}
               </span>
             </div>
           </div>
+          {d.sources.length > 0 && <p className="source">{d.sources.join(" · ")}</p>}
         </div>
       </section>
 

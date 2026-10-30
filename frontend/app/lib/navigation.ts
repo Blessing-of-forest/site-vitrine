@@ -29,6 +29,11 @@ export const SOUS_PAGES: Partial<Record<Section, { id: SousPage; chemin: string 
     { id: "projets", chemin: "projets" },
     { id: "temoignages", chemin: "temoignages" },
   ],
+  boutique: [
+    { id: "musique", chemin: "boutique/musique" },
+    { id: "artisanat", chemin: "boutique/artisanat" },
+    { id: "goodies", chemin: "boutique/goodies" },
+  ],
   apropos: [
     { id: "apropos", chemin: "a-propos" },
     { id: "faq", chemin: "faq" },

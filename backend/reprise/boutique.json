@@ -1,7 +1,9 @@
 {
   "source": "https://blessingsoftheforest.org/traditional-gabonese-artists/ et /contemporary-music/ ; prix lus dans le catalogue Easy Digital Downloads (/edd-api/products/) le 22/10/2026.",
   "a_valider_commun": [
-    "Fichiers vendus, listes des morceaux et extraits : livrés par BOTF (Drive « Website refonte / Musique », 23/10/2026), déposés avec la commande importer_musique."
+    "Fichiers vendus, listes des morceaux et extraits : livrés par BOTF (Drive « Website refonte / Musique », 23/10/2026), déposés avec la commande importer_musique.",
+    "Liens d'achat « Easy Digital Downloads » : ils pointent vers l'ancien site (blessingsoftheforest.org) et cesseront de fonctionner quand le nouveau site le remplacera, sauf si l'ancienne boutique reste en ligne sur un sous-domaine.",
+    "Pagnes : 15 modèles du Drive « Produits artisanaux », présentés sans prix (« Bientôt disponibles à la vente »). Noms, artisanes et prix à compléter avant d'ouvrir la vente."
   ],
   "artistes": [
     {
@@ -69,6 +71,19 @@
       "a_valider": [
         "Courte présentation de l'artiste rédigée par Durabilis : à relire."
       ]
+    },
+    {
+      "slug": "lord-ekomy-ndong",
+      "nom": "Lord Ekomy Ndong",
+      "genre": "contemporain",
+      "instrument_fr": "",
+      "instrument_en": "",
+      "rite": null,
+      "biographie_fr": "",
+      "biographie_en": "",
+      "a_valider": [
+        "Projet annoncé « À venir » : présentation, visuels, extraits et liens de vente à fournir."
+      ]
     }
   ],
   "oeuvres": [
@@ -88,7 +103,8 @@
       "description_en": "Dindèndi's debut album, fully funded by BOTF: 13 tracks of sacred Bwete Dissumba music. A gift from BOTF to the artist and to everyone who wishes to support this ancestral music and help end the disregard for the rights of Gabonese traditional artists, whose music has circulated online for free for far too long. All proceeds go to the artist.",
       "a_valider": [
         "Année de sortie (2024, d'après la pochette GStore et les fichiers du studio) à confirmer. L'« extrait » de l'ancien site était le premier morceau complet de Tsenguengue : remplacé par 30 s du premier morceau de l'album (importer_musique)."
-      ]
+      ],
+      "lien_achat": "https://blessingsoftheforest.org/?edd_action=add_to_cart&download_id=3732&redirect=checkout"
     },
     {
       "slug": "mungongo-na-bwete",
@@ -106,7 +122,8 @@
       "description_en": "An original 10-track traditional album celebrating Gabonese heritage and ancestral rhythms. All proceeds go to the artist.",
       "a_valider": [
         "L'« extrait » de l'ancien site était le premier morceau complet de Dindèndi : remplacé par 30 s du premier morceau de l'album (importer_musique). Année de sortie à préciser (2024 d'après les fichiers du studio)."
-      ]
+      ],
+      "lien_achat": "https://blessingsoftheforest.org/?edd_action=add_to_cart&download_id=3735&redirect=checkout"
     },
     {
       "slug": "nziriyang-ntam",
@@ -125,7 +142,8 @@
       "a_valider": [
         "Extrait : 30 s du premier morceau par défaut (importer_musique), à changer si BOTF préfère un autre passage.",
         "Les fichiers livrés comptent 10 titres, l'ancien site et la présentation en annoncent 11 : morceau manquant ou présentation à corriger ?"
-      ]
+      ],
+      "lien_achat": "https://blessingsoftheforest.org/?edd_action=add_to_cart&download_id=5135&redirect=checkout"
     },
     {
       "slug": "mikongo",
@@ -143,7 +161,8 @@
       "description_en": "With Mikongo, 11 powerful tracks, Donatien Malamambwété offers a deep immersion into the soundscape of Gabonese tradition: a voice shaped by years of devoted practice, a mugongo whose tension, breath and resonance open pathways to spirituality, and a repertoire that honours the masters and elders who guided him. Supported by BOTF and produced with Ozavino Production Studio. All proceeds go to the artist.",
       "a_valider": [
         "Extrait : 30 s du premier morceau par défaut (importer_musique). Ce morceau (Massimba) ne dure que 41 s : choisir un autre passage ?"
-      ]
+      ],
+      "lien_achat": "https://blessingsoftheforest.org/?edd_action=add_to_cart&download_id=5224&redirect=checkout"
     },
     {
       "slug": "ibogaine-roots",
@@ -155,14 +174,152 @@
       "annee": 2026,
       "production": "",
       "lien_gstore": "",
-      "pochette": "",
+      "pochette": "fichiers/pochette-ibogaine-roots.jpg",
       "extrait": "https://blessingsoftheforest.org/wp-content/uploads/2026/06/Ibogaine_Roots_Extrait30s_Remastered_Yann_Guignon_Missambo_01_01.mp3",
       "description_fr": "Ibogaïne Roots est un projet musical original de Yann Guignon (Missambo), président de BOTF. À travers la musique, il invite à une idée simple mais essentielle : l'avenir de l'iboga doit inclure le respect des peuples et des communautés qui protègent ce patrimoine depuis des générations.",
       "description_en": "Ibogaïne Roots is an original music project by Yann Guignon (Missambo), President of BOTF. Through music, it invites listeners to reflect on a simple but essential idea: the future of iboga must include respect for the people and communities who have protected this heritage for generations.",
       "a_valider": [
-        "Pochette à fournir (l'image intégrée au MP3, « Iboguardians » en 360×481, est trop petite). Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?"
-      ]
+        "Pochette « Iboguardians » transmise par BOTF le 30/10/2026. Les recettes de ce titre reviennent-elles aussi entièrement à l'artiste ?"
+      ],
+      "lien_achat": "https://blessingsoftheforest.org/?edd_action=add_to_cart&download_id=6030&redirect=checkout"
     }
   ],
-  "reponses_botf": "Réponses de BOTF du 22/10/2026 : prix confirmés (20 € l'album, 4,99 € le titre) ; vente à l'album uniquement, pas de titre individuel ; lien GStore Media conservé pour Dindèndi et Tsenguengue, Maître Mbaté et Malamambwété n'y sont pas référencés ; relevés de reversement tous les deux mois."
+  "reponses_botf": "Réponses de BOTF du 22/10/2026 : prix confirmés (20 € l'album, 4,99 € le titre) ; vente à l'album uniquement, pas de titre individuel ; lien GStore Media conservé pour Dindèndi et Tsenguengue, Maître Mbaté et Malamambwété n'y sont pas référencés ; relevés de reversement tous les deux mois.",
+  "artisanat": [
+    {
+      "slug": "pagne-01-r",
+      "nom_fr": "Pagne n° 1, doublure rouge",
+      "nom_en": "Loincloth no. 1, red lining",
+      "photo": "fichiers/pagnes/pagne-p01r.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure rouge",
+      "texte_alternatif_en": "Folded printed loincloth with a red lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-02-n",
+      "nom_fr": "Pagne n° 2, doublure noire",
+      "nom_en": "Loincloth no. 2, black lining",
+      "photo": "fichiers/pagnes/pagne-p02n.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure noire",
+      "texte_alternatif_en": "Folded printed loincloth with a black lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-03-r",
+      "nom_fr": "Pagne n° 3, doublure rouge",
+      "nom_en": "Loincloth no. 3, red lining",
+      "photo": "fichiers/pagnes/pagne-p03r.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure rouge",
+      "texte_alternatif_en": "Folded printed loincloth with a red lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-04-n",
+      "nom_fr": "Pagne n° 4, doublure noire",
+      "nom_en": "Loincloth no. 4, black lining",
+      "photo": "fichiers/pagnes/pagne-p04n.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure noire",
+      "texte_alternatif_en": "Folded printed loincloth with a black lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-05-r",
+      "nom_fr": "Pagne n° 5, doublure rouge",
+      "nom_en": "Loincloth no. 5, red lining",
+      "photo": "fichiers/pagnes/pagne-p05r.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure rouge",
+      "texte_alternatif_en": "Folded printed loincloth with a red lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-06-n",
+      "nom_fr": "Pagne n° 6, doublure noire",
+      "nom_en": "Loincloth no. 6, black lining",
+      "photo": "fichiers/pagnes/pagne-p06n.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure noire",
+      "texte_alternatif_en": "Folded printed loincloth with a black lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-06-r",
+      "nom_fr": "Pagne n° 6, doublure rouge",
+      "nom_en": "Loincloth no. 6, red lining",
+      "photo": "fichiers/pagnes/pagne-p06r.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure rouge",
+      "texte_alternatif_en": "Folded printed loincloth with a red lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-07-r",
+      "nom_fr": "Pagne n° 7, doublure rouge",
+      "nom_en": "Loincloth no. 7, red lining",
+      "photo": "fichiers/pagnes/pagne-p07r.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure rouge",
+      "texte_alternatif_en": "Folded printed loincloth with a red lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-08-n",
+      "nom_fr": "Pagne n° 8, doublure noire",
+      "nom_en": "Loincloth no. 8, black lining",
+      "photo": "fichiers/pagnes/pagne-p08n.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure noire",
+      "texte_alternatif_en": "Folded printed loincloth with a black lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-09-n",
+      "nom_fr": "Pagne n° 9, doublure noire",
+      "nom_en": "Loincloth no. 9, black lining",
+      "photo": "fichiers/pagnes/pagne-p09n.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure noire",
+      "texte_alternatif_en": "Folded printed loincloth with a black lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-10-r",
+      "nom_fr": "Pagne n° 10, doublure rouge",
+      "nom_en": "Loincloth no. 10, red lining",
+      "photo": "fichiers/pagnes/pagne-p10r.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure rouge",
+      "texte_alternatif_en": "Folded printed loincloth with a red lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-11-n",
+      "nom_fr": "Pagne n° 11, doublure noire",
+      "nom_en": "Loincloth no. 11, black lining",
+      "photo": "fichiers/pagnes/pagne-p11n.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure noire",
+      "texte_alternatif_en": "Folded printed loincloth with a black lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-12-n",
+      "nom_fr": "Pagne n° 12, doublure noire",
+      "nom_en": "Loincloth no. 12, black lining",
+      "photo": "fichiers/pagnes/pagne-p12n.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure noire",
+      "texte_alternatif_en": "Folded printed loincloth with a black lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-13-r",
+      "nom_fr": "Pagne n° 13, doublure rouge",
+      "nom_en": "Loincloth no. 13, red lining",
+      "photo": "fichiers/pagnes/pagne-p13r.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure rouge",
+      "texte_alternatif_en": "Folded printed loincloth with a red lining",
+      "artisan": ""
+    },
+    {
+      "slug": "pagne-14-r",
+      "nom_fr": "Pagne n° 14, doublure rouge",
+      "nom_en": "Loincloth no. 14, red lining",
+      "photo": "fichiers/pagnes/pagne-p14r.jpg",
+      "texte_alternatif_fr": "Pagne imprimé plié, bordé d'une doublure rouge",
+      "texte_alternatif_en": "Folded printed loincloth with a red lining",
+      "artisan": ""
+    }
+  ]
 }

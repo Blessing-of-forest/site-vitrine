@@ -5,7 +5,7 @@ from core.images import VariantesImageField
 from core.serializers import RiteSerializer
 
 from .emails import lien_telechargement
-from .models import Achat, Artiste, Oeuvre, Piste
+from .models import Achat, Artiste, Oeuvre, Piste, ProduitArtisanal
 
 
 class PisteSerializer(serializers.ModelSerializer):
@@ -30,7 +30,7 @@ class OeuvreSerializer(serializers.ModelSerializer):
         model = Oeuvre
         fields = (
             "titre", "slug", "type", "artiste", "description", "pochette", "pochette_variantes", "prix", "en_vente", "extrait",
-            "production", "annee", "lien_gstore", "pistes",
+            "production", "annee", "lien_gstore", "lien_achat", "pistes",
         )
 
 
@@ -40,7 +40,7 @@ class OeuvreResumeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Oeuvre
-        fields = ("titre", "slug", "type", "pochette", "pochette_variantes", "prix", "en_vente", "extrait", "annee", "lien_gstore")
+        fields = ("titre", "slug", "type", "pochette", "pochette_variantes", "prix", "en_vente", "extrait", "annee", "lien_gstore", "lien_achat")
 
 
 class ArtisteSerializer(serializers.ModelSerializer):
@@ -51,6 +51,14 @@ class ArtisteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Artiste
         fields = ("nom", "slug", "genre", "instrument", "rite", "biographie", "photo", "photo_variantes", "oeuvres")
+
+
+class ProduitArtisanalSerializer(serializers.ModelSerializer):
+    photo_variantes = VariantesImageField(source="photo")
+
+    class Meta:
+        model = ProduitArtisanal
+        fields = ("nom", "slug", "description", "photo", "photo_variantes", "texte_alternatif", "artisan", "prix", "disponible", "lien_achat")
 
 
 class AchatSerializer(serializers.ModelSerializer):

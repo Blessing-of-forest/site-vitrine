@@ -1,8 +1,8 @@
 import django_filters
 from rest_framework import viewsets
 
-from .models import Temoignage
-from .serializers import TemoignageSerializer
+from .models import Declaration, Temoignage
+from .serializers import DeclarationSerializer, TemoignageSerializer
 
 
 class TemoignageFilter(django_filters.FilterSet):
@@ -21,3 +21,11 @@ class TemoignageViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = TemoignageSerializer
     lookup_field = "slug"
     filterset_class = TemoignageFilter
+
+
+class DeclarationViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Declaration.objects.publies().prefetch_related("organisations")
+    serializer_class = DeclarationSerializer
+    lookup_field = "slug"
+    filterset_fields = ("organisations__slug",)
+    pagination_class = None

@@ -1,20 +1,40 @@
 // Vidéo YouTube en fond de bandeau, muette et en boucle, sans contrôles.
-// Bas débit d'abord : la vignette s'affiche tout de suite ; la vidéo n'est chargée que sur un écran
-// d'au moins 768 px, avec une bonne connexion, sans économie de données ni mouvements réduits.
+// Bas débit d'abord : la vignette s'affiche tout de suite ; la vidéo n'est chargée qu'avec une bonne
+// connexion, sans économie de données ni mouvements réduits.
 // Un bouton permet de l'arrêter (WCAG 2.2.2 : tout ce qui bouge plus de 5 s doit pouvoir s'arrêter).
 
 import { useEffect, useRef, useState } from "react";
 
 type Connexion = { saveData?: boolean; effectiveType?: string };
+type Point = { x: number; y: number };
+type Cadre = { width: number; height: number; left: number; top: number };
 
 function videoPermise() {
   const connexion = (navigator as Navigator & { connection?: Connexion }).connection;
   if (connexion?.saveData || ["slow-2g", "2g", "3g"].includes(connexion?.effectiveType ?? "")) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  return window.matchMedia("(min-width: 768px)").matches;
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function VideoFond({ id, titre, debut = 0 }: { id: string; titre: string; debut?: number }) {
+/**
+ * Recadre une image 16/9 pour remplir le bandeau (comme object-fit: cover), agrandie de `zoom`,
+ * en amenant le sujet au centre sur mobile et à droite du texte sur grand écran, sans laisser de vide.
+ */
+function cadrer(largeur: number, hauteur: number, sujet: Point, zoom: number): Cadre {
+  const width = Math.max(largeur, (hauteur * 16) / 9) * zoom;
+  const height = (width * 9) / 16;
+  const etroit = largeur < 768;
+  // Sur mobile, le texte occupe le bas du bandeau : le sujet est placé dans la fenêtre laissée libre en haut.
+  const cible = { x: largeur * (etroit ? 0.5 : 0.68), y: etroit ? Math.min(150, hauteur * 0.18) : hauteur * 0.42 };
+  const borner = (v: number, min: number) => Math.min(0, Math.max(min, v));
+  return {
+    width,
+    height,
+    left: borner(cible.x - sujet.x * width, largeur - width),
+    top: borner(cible.y - sujet.y * height, hauteur - height),
+  };
+}
+
+export function VideoFond({ id, titre, debut = 0, sujet = { x: 0.5, y: 0.4 } }: { id: string; titre: string; debut?: number; sujet?: Point }) {
   const cadre = useRef<HTMLDivElement>(null);
   const [lecture, setLecture] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -22,15 +42,12 @@ export function VideoFond({ id, titre, debut = 0 }: { id: string; titre: string;
 
   useEffect(() => setLecture(videoPermise()), []);
 
-  // Remplit le bandeau quelle que soit sa forme (comme object-fit: cover), agrandie pour rogner les
-  // bords où YouTube affiche titre et logo, et pour décaler le sujet vers la droite, loin du texte.
   useEffect(() => {
     const el = cadre.current;
     if (!el) return;
     const ajuster = () => {
       const { width, height } = el.getBoundingClientRect();
-      const largeur = Math.max(width, (height * 16) / 9) * 1.3;
-      setTaille({ largeur, hauteur: (largeur * 9) / 16 });
+      setTaille({ largeur: width, hauteur: height });
     };
     ajuster();
     const o = new ResizeObserver(ajuster);
@@ -45,26 +62,32 @@ export function VideoFond({ id, titre, debut = 0 }: { id: string; titre: string;
     return () => clearTimeout(minuteur);
   }, [lecture]);
 
+  const mesure = taille.largeur > 0;
+  // Le lecteur est agrandi de 30 % pour rogner les bords où YouTube affiche titre et logo.
+  const lecteur = mesure ? cadrer(taille.largeur, taille.hauteur, sujet, 1.3) : null;
+  const poster = mesure ? cadrer(taille.largeur, taille.hauteur, sujet, 1) : null;
   const parametres = `autoplay=1&mute=1&start=${debut}&loop=1&playlist=${id}&controls=0&disablekb=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0&fs=0`;
   return (
     <>
       <div ref={cadre} className="video-fond" aria-hidden="true">
+        {/* Vignettes au format 16/9 (mq, maxres) : les autres tailles de YouTube ont des bandes noires. */}
         <img
-          src={`https://i.ytimg.com/vi/${id}/sddefault.jpg`}
-          srcSet={`https://i.ytimg.com/vi/${id}/hqdefault.jpg 480w, https://i.ytimg.com/vi/${id}/sddefault.jpg 640w, https://i.ytimg.com/vi/${id}/maxresdefault.jpg 1280w`}
-          sizes="100vw"
+          src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
+          srcSet={`https://i.ytimg.com/vi/${id}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${id}/maxresdefault.jpg 1280w`}
+          sizes={poster ? `${Math.round(poster.width)}px` : "100vw"}
           alt=""
           className="video-fond__poster"
           fetchPriority="high"
+          style={poster ? { ...poster, right: "auto", bottom: "auto", objectFit: "fill" } : { objectPosition: `${sujet.x * 100}% ${sujet.y * 100}%` }}
         />
-        {lecture && taille.largeur > 0 && (
+        {lecture && lecteur && (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${id}?${parametres}`}
             title={titre}
             tabIndex={-1}
             allow="autoplay; encrypted-media"
             className="video-fond__iframe"
-            style={{ width: taille.largeur, height: taille.hauteur, opacity: visible ? 1 : 0 }}
+            style={{ ...lecteur, opacity: visible ? 1 : 0 }}
           />
         )}
       </div>

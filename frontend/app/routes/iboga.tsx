@@ -1,8 +1,9 @@
 import { Link } from "react-router";
 
 import type { Route } from "./+types/iboga";
-import { CadrePhoto, Terme } from "~/components/Ui";
+import { Banniere, CadrePhoto, Terme } from "~/components/Ui";
 import { chargerOuRepli } from "~/lib/api.server";
+import { DECRET_0239 } from "~/lib/contenus";
 import { n2 } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
@@ -16,6 +17,16 @@ export const meta: Route.MetaFunction = () => [
 export async function loader({ request, params }: Route.LoaderArgs) {
   return { rites: await chargerOuRepli<Referentiel[]>(request, params.lang as Lang, "rites/", []) };
 }
+
+// Les cinq traditions Bwete et leur statut (document « Mise à jour BOTF », 30/10/2026). `slug` relie
+// la tradition au rite de l'API pour filtrer les associations ; Benga/Myènè n'a pas encore de rite en base.
+const RITES = [
+  { nom: "Missoko", slug: "bwete-missoko", statut: "Depuis 2023", etat: "actif" },
+  { nom: "Dissumba", slug: "bwete-dissumba", statut: "En cours · 2026", etat: "en-cours" },
+  { nom: "Babongo", slug: "babongo", statut: "À venir", etat: "a-venir" },
+  { nom: "Benga/Myènè", slug: "", statut: "À venir", etat: "a-venir" },
+  { nom: "Fang", slug: "mimbiri-ziliang", statut: "À venir", etat: "a-venir" },
+];
 
 const CHAPITRES = ["La plante", "Le Bwete", "Initiation et transmission", "Les traditions", "Le rôle des Nzimbets", "Iboga ou ibogaïne ?"];
 
@@ -37,7 +48,7 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
   const lang = useLang();
   return (
     <>
-      <section className="sec sec--vert">
+      <Banniere photo="banniere-iboga" alt="Fruits d'iboga sur un arbuste" legende="Fruits d'iboga, association Ebyeng Edzuameniene (A2E), juin 2024" cadrage="50% 45%">
         <div className="wrap pile" style={{ gap: 22 }}>
           <p className="kicker">Récit · 12 min de lecture</p>
           <h1 className="h1" style={{ maxWidth: "14ch" }}>
@@ -45,7 +56,7 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
           </h1>
           <p className="lead">Une plante, une tradition spirituelle, des communautés qui en assurent la garde depuis des générations. Survolez les termes soulignés pour leur définition.</p>
         </div>
-      </section>
+      </Banniere>
       <section className="sec--court sec--papier">
         <div className="wrap" style={{ display: "flex", gap: "clamp(32px,5vw,80px)", alignItems: "flex-start" }}>
           <nav aria-label="Chapitres" className="desk pile" style={{ flex: "0 0 230px", position: "sticky", top: 140, borderTop: "1px solid var(--encre)" }}>
@@ -73,13 +84,18 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
                     src="/photos/iboga-plantation-960.webp"
                     srcSet="/photos/iboga-plantation-640.webp 640w, /photos/iboga-plantation-960.webp 960w, /photos/iboga-plantation-1280.webp 1280w"
                     sizes="(min-width: 1120px) 760px, 100vw"
-                    alt="Jeunes pieds d'iboga plantés en sous-bois, à l'ombre des grands arbres"
+                    alt="Claude Maganga Moussadji dans une plantation d'iboga de l'association CACUM, à Mandilou"
                     loading="lazy"
                     decoding="async"
                     style={{ objectPosition: "50% 60%" }}
                   />
                 </CadrePhoto>
-                <figcaption className="source">Jeunes pieds d'iboga plantés en sous-bois, à l'ombre des grands arbres</figcaption>
+                <figcaption className="source">
+                  Claude Maganga Moussadji lors du suivi des plantations d'iboga de l'association CACUM à Mandilou, en 2025.{" "}
+                  <Link to={lien(lang, "projets/cacum")} style={{ color: "var(--encre)" }}>
+                    Fiche de l'association CACUM →
+                  </Link>
+                </figcaption>
               </figure>
             </Chapitre>
             <Chapitre n={1} titre="Une tradition vivante">
@@ -95,26 +111,70 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
                 personnes et des lieux qui les portent. BOTF ne décrit pas le contenu des rites et n'en publie aucune image.
               </p>
             </Chapitre>
-            <Chapitre n={3} titre="Plusieurs rites, une même plante">
-              {loaderData.rites.length > 0 ? (
-                <div className="grille" style={{ ["--min" as string]: "200px", gap: 12 }}>
-                  {loaderData.rites.map((r) => (
-                    <Link key={r.slug} to={lien(lang, `projets?rite=${r.slug}`)} className="carte pile" style={{ padding: 18, gap: 8, minHeight: 130 }}>
-                      <strong className="serif" style={{ fontSize: 24, fontWeight: 500 }}>
+            <Chapitre n={3} titre="Plusieurs rites Bwete, une même plante">
+              <p>Missoko, Dissumba, Babongo, Benga/Myènè, Fang : chaque tradition garde ses lieux, ses savoirs et ses gardiens.</p>
+              <ul className="grille rites" style={{ ["--min" as string]: "132px", gap: 10 }}>
+                {RITES.map((r) => {
+                  const rite = loaderData.rites.find((x) => x.slug === r.slug);
+                  const contenu = (
+                    <>
+                      <strong className="serif" style={{ fontSize: 24, fontWeight: 500, lineHeight: 1.1 }}>
                         {r.nom}
                       </strong>
-                      <span style={{ marginTop: "auto", fontSize: 14, fontWeight: 600 }}>Associations liées →</span>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p>Missoko, Dissumba, Babongo, Benga/Myènè, Fang : chaque tradition garde ses lieux, ses savoirs et ses gardiens.</p>
-              )}
+                      <span className={`statut statut--${r.etat}`}>{r.statut}</span>
+                      {rite && <span style={{ marginTop: "auto", fontSize: 14, fontWeight: 600 }}>Associations liées →</span>}
+                    </>
+                  );
+                  return (
+                    <li key={r.nom}>
+                      {rite ? (
+                        <Link to={lien(lang, `projets?rite=${rite.slug}`)} className="carte pile rite">
+                          {contenu}
+                        </Link>
+                      ) : (
+                        <div className="carte pile rite">{contenu}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </Chapitre>
             <Chapitre n={4} titre="Les gardiens des savoirs">
               <p>
-                Les{" "}
-                <Terme definition="[Définition à valider avec les communautés]">Nzimbets</Terme> [Texte à rédiger avec les Nzimbets et les communautés concernées.]
+                L'iboga constitue avant tout un patrimoine culturel et spirituel gabonais, et non une simple molécule destinée à être brevetée. Les intérêts pharmaceutiques ont
+                multiplié les brevets portant sur des traitements à base d'ibogaïne, souvent sans contrepartie ni consentement des gardiens traditionnels de ces savoirs. Les
+                analyses disponibles soulignent notamment que les connaissances traditionnelles gabonaises restent insuffisamment protégées par le droit de la propriété
+                intellectuelle.
+              </p>
+              <figure className="pile" style={{ gap: 8 }}>
+                <CadrePhoto legende="" ratio="4/3" style={{ padding: 0 }}>
+                  <img
+                    src="/photos/iboga-nzimbets-1086.webp"
+                    srcSet="/photos/iboga-nzimbets-640.webp 640w, /photos/iboga-nzimbets-1086.webp 1086w"
+                    sizes="(min-width: 1120px) 760px, 100vw"
+                    alt="Un membre de la communauté Y'Azo devant une case"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </CadrePhoto>
+                <figcaption className="source">Photo d’un membre de la communauté Y’Azo par Yann Guignon Missambo</figcaption>
+              </figure>
+              <p>
+                Un modèle collaboratif entre science moderne et savoirs endogènes est ainsi défendu, fondé sur le partage équitable des ressources et la reconnaissance des
+                communautés détentrices de ces connaissances. La guérison ne saurait se réduire à une extraction clinique : elle s'inscrit également dans les rituels, les pratiques
+                traditionnelles et la transmission intergénérationnelle. Les chercheurs et décideurs internationaux sont appelés à considérer les gardiens de ces savoirs comme des
+                partenaires de premier rang.
+              </p>
+              <p>
+                Ce plaidoyer trouve aujourd'hui un appui juridique avec le{" "}
+                <a href={DECRET_0239} target="_blank" rel="noopener" style={{ color: "var(--encre)" }}>
+                  décret n° 0239 du 22 mai 2026
+                </a>
+                , qui soumet l'accès à l'iboga et aux savoirs associés à une autorisation préalable et à un partage des avantages, dans le cadre du{" "}
+                <Terme definition="Accord international de 2010 sur l'accès aux ressources génétiques et le partage juste et équitable des avantages découlant de leur utilisation.">
+                  Protocole de Nagoya
+                </Terme>
+                . L'enjeu n'est donc plus seulement de consulter les communautés, mais de garantir que leur consentement soit effectivement recueilli et vérifié.
               </p>
             </Chapitre>
             <Chapitre n={5} titre="Iboga ou ibogaïne ?">

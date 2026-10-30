@@ -7,7 +7,7 @@ from chiffres.views import ChiffreCleViewSet
 from plaidoyer.views import JalonViewSet
 from projets.views import AssociationViewSet
 from ressources.views import DocumentViewSet
-from temoignages.views import TemoignageViewSet
+from temoignages.views import DeclarationViewSet, TemoignageViewSet
 
 from . import views
 from .webhook_stripe import webhook_stripe
@@ -22,6 +22,7 @@ router.register("jalons", JalonViewSet)
 router.register("associations", AssociationViewSet)
 router.register("actualites", ActualiteViewSet)
 router.register("temoignages", TemoignageViewSet)
+router.register("declarations", DeclarationViewSet)
 router.register("documents", DocumentViewSet)
 router.register("charte/signataires", SignataireViewSet, basename="signataire")
 

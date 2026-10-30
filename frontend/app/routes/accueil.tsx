@@ -23,7 +23,7 @@ export function meta({ params }: Route.MetaArgs) {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [chiffres, jalons, evenements, actualites, associations, carte, documents] = await Promise.all([
+  const [chiffres, jalons, evenements, actualites, associations, carte, documents, guides] = await Promise.all([
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", []),
     chargerOuRepli<Jalon[]>(request, lang, "jalons/", []),
     chargerOuRepli<Page<Actualite>>(request, lang, "actualites/", pageVide(), { query: { type: "evenement", a_venir: true } }),
@@ -31,6 +31,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     chargerOuRepli<AssociationResume[]>(request, lang, "associations/", []),
     chargerOuRepli<Carte>(request, lang, "associations/carte/", { type: "FeatureCollection", features: [] }),
     chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide()),
+    chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "guide" } }),
   ]);
 
   // Les chiffres de la rubrique « Accueil » d'abord, puis l'ancrage terrain, rubrique par rubrique.
@@ -51,6 +52,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     decret,
     fichierDecret,
     rapport,
+    guide: guides.results[0]?.fichier ?? null,
     evenement: evenements.results[0] ?? null,
     derniere: actualites.results[0] ?? null,
     nbAssociations: assos.length,
@@ -71,7 +73,11 @@ const SCENES = [
     titre: "Un arbuste du sous-bois, lent à grandir",
     texte:
       "Tabernanthe iboga pousse dans le sous-bois des forêts d'Afrique centrale. Sa racine est au cœur des traditions Bwete. Un pied met plusieurs années à atteindre sa maturité : chaque pied arraché trop tôt est une perte durable.",
-    legende: "Plantation d'un jeune pied d'iboga avec les villageois",
+    legende: "Delphine Angue Minko et une jeune fille, plantation de jeunes plants d'iboga, association Ebyeng Edzuameniene (A2E)",
+    liens: [
+      { texte: "Guide de plantation", vers: "guide" },
+      { texte: "Fiche A2E", vers: "projets/ebyeng-edzuameniene" },
+    ],
     photo: "recit-plante",
     cadrage: "42% 60%",
     points: [],
@@ -81,7 +87,11 @@ const SCENES = [
     titre: "Des gardiens, des rites, une transmission",
     texte:
       "Le Bwete est une tradition spirituelle et initiatique transmise de génération en génération au Gabon. Missoko, Dissumba, Babongo, Benga/Myènè, Fang : chaque tradition garde ses lieux, ses savoirs et ses gardiens.",
-    legende: "Communautés Bwete réunies devant un temple",
+    legende: "Maître Moubeyi Bouale, représentant l'ONG Maghanga Ma Nzambé, déclaration à Psychedelic Science 2025",
+    liens: [
+      { texte: "Voir la déclaration", vers: "temoignages#maitre-moubeyi-bouale-psychedelic-science-2025" },
+      { texte: "Fiche Maghanga Ma Nzambé", vers: "projets/maghanga-ma-nzambe" },
+    ],
     photo: "recit-communautes",
     cadrage: "50% 55%",
     points: [],
@@ -90,7 +100,8 @@ const SCENES = [
     k: "03 · Les menaces",
     titre: "Une plante convoitée, des droits ignorés",
     texte: "La demande étrangère pèse sur la ressource et sur les savoirs qui l'entourent.",
-    legende: "Un pied d'iboga en fruits, à hauteur d'enfant",
+    legende: "Arbuste d'iboga portant des fruits, à hauteur d'un jeune garçon",
+    liens: [],
     photo: "recit-menaces",
     cadrage: "38% 50%",
     points: [
@@ -104,7 +115,8 @@ const SCENES = [
     titre: "Porter la voix des communautés là où se prennent les décisions",
     texte:
       "BOTF défend l'iboga, les savoirs traditionnels et les droits des communautés Bwete auprès des institutions gabonaises et internationales. Le décret n°0239 du 22 mai 2026 fait de l'iboga un patrimoine stratégique national.",
-    legende: "Un représentant des communautés gabonaises en conférence internationale",
+    legende: "Plaidoyer de Maître Moubeyi Bouale, président de Maghanga Ma Nzambé, conférence d'Aspen, novembre 2025",
+    liens: [],
     photo: "recit-plaidoyer",
     cadrage: "50% 25%",
     points: [],
@@ -115,6 +127,8 @@ const SCENES = [
 // Vidéo de fond du bandeau d'accueil (YouTube) : intervention à la conférence Horizons 2026,
 // lue à partir de 12 s, après le générique dont le texte gênerait la lecture du titre.
 const VIDEO_BANDEAU = "ELLpdhdQB1Y";
+// Visage de l'intervenante dans l'image (proportions de la largeur et de la hauteur), gardé visible sur mobile.
+const VISAGE = { x: 0.58, y: 0.3 };
 
 const PORTES = [
   { qui: "Institutions gabonaises", quoi: "Le décret, les notes de position, les Assises nationales.", vers: "plaidoyer" },
@@ -128,6 +142,32 @@ const PORTES = [
 
 function LienInterneOuPdf({ href, pdf, ...reste }: { href: string; pdf: boolean; className: string; style: React.CSSProperties; children: React.ReactNode }) {
   return pdf ? <a href={href} target="_blank" rel="noopener" {...reste} /> : <Link to={href} {...reste} />;
+}
+
+/** Légende d'une scène, avec ses liens (fiche de l'association, guide, déclaration). */
+function LegendeScene({ scene, guide }: { scene: (typeof SCENES)[number]; guide: string | null }) {
+  const lang = useLang();
+  const liens = scene.liens.filter((l) => l.vers !== "guide" || guide);
+  return (
+    <figcaption className="recit-cadre__legende">
+      {scene.legende}
+      {liens.length > 0 && (
+        <span className="recit-cadre__liens">
+          {liens.map((l) =>
+            l.vers === "guide" ? (
+              <a key={l.vers} href={guide!} target="_blank" rel="noopener">
+                {l.texte} (PDF)
+              </a>
+            ) : (
+              <Link key={l.vers} to={lien(lang, l.vers)}>
+                {l.texte} →
+              </Link>
+            ),
+          )}
+        </span>
+      )}
+    </figcaption>
+  );
 }
 
 function PhotoRecit({ scene, visible, tailles, chargement }: { scene: (typeof SCENES)[number]; visible: boolean; tailles: string; chargement: "eager" | "lazy" }) {
@@ -146,7 +186,7 @@ function PhotoRecit({ scene, visible, tailles, chargement }: { scene: (typeof SC
   );
 }
 
-function Recit() {
+function Recit({ guide }: { guide: string | null }) {
   const [etape, setEtape] = useState(0);
   const conteneur = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -180,7 +220,7 @@ function Recit() {
                 {n2(etape)}
                 <span style={{ fontSize: 24, color: "var(--clair)" }}> / 04</span>
               </span>
-              <figcaption className="recit-cadre__legende">{scene.legende}</figcaption>
+              <LegendeScene scene={scene} guide={guide} />
             </figure>
           </div>
         </div>
@@ -190,7 +230,7 @@ function Recit() {
               <figure className="recit-cadre mob" style={{ aspectRatio: "4/3" }}>
                 <PhotoRecit scene={s} visible tailles="100vw" chargement="lazy" />
                 <span className="recit-cadre__voile" aria-hidden="true" />
-                <figcaption className="recit-cadre__legende">{s.legende}</figcaption>
+                <LegendeScene scene={s} guide={guide} />
               </figure>
               <p className="kicker">{s.k}</p>
               <h2 className="h2" style={{ lineHeight: 1.08 }}>
@@ -263,8 +303,8 @@ export default function Accueil({ loaderData: d }: Route.ComponentProps) {
   return (
     <>
       <section className="sec--vert" style={{ position: "relative", minHeight: "clamp(600px,58vw,780px)", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
-        <VideoFond id={VIDEO_BANDEAU} debut={12} titre="Before Ibogaine, There Was Eboghe : Paule-Prisca Ognigui Ebe, conférence Horizons 2026" />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,rgba(27,51,19,.8) 0%,rgba(27,51,19,.45) 45%,rgba(27,51,19,.1) 75%),linear-gradient(180deg,rgba(53,108,36,.25) 0%,rgba(53,108,36,.35) 50%,rgba(53,108,36,.95) 92%)" }} />
+        <VideoFond id={VIDEO_BANDEAU} debut={12} sujet={VISAGE} titre="Before Ibogaine, There Was Eboghe : Paule-Prisca Ognigui Ebe, conférence Horizons 2026" />
+        <div className="accueil-hero__voile" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,rgba(27,51,19,.8) 0%,rgba(27,51,19,.45) 45%,rgba(27,51,19,.1) 75%),linear-gradient(180deg,rgba(53,108,36,.25) 0%,rgba(53,108,36,.35) 50%,rgba(53,108,36,.95) 92%)" }} />
         <a
           className="mono desk credit-video"
           href={`https://www.youtube.com/watch?v=${VIDEO_BANDEAU}`}
@@ -273,7 +313,7 @@ export default function Accueil({ loaderData: d }: Route.ComponentProps) {
         >
           VIDÉO : PAULE-PRISCA OGNIGUI EBE, CONFÉRENCE HORIZONS 2026 ↗
         </a>
-        <div className="pile" style={{ position: "relative", width: "100%", maxWidth: 1280, margin: "0 auto", padding: "clamp(48px,7vw,112px) var(--gouttiere)", gap: 28 }}>
+        <div className="pile accueil-hero__contenu" style={{ position: "relative", width: "100%", maxWidth: 1280, margin: "0 auto", gap: 28 }}>
           <p className="kicker" style={{ letterSpacing: ".16em", color: "var(--vert-pale)" }}>
             ONG gabonaise de plaidoyer · Iboga · Savoirs · Droits
           </p>
@@ -297,7 +337,7 @@ export default function Accueil({ loaderData: d }: Route.ComponentProps) {
         </div>
       </section>
 
-      <Recit />
+      <Recit guide={d.guide} />
 
       <section className="sec sec--olive">
         <div data-reveal="1" className="wrap grille" style={{ ["--min" as string]: "380px", gap: "clamp(24px,4vw,64px)", alignItems: "end", borderTop: "3px solid var(--encre)", paddingTop: 28 }}>
@@ -341,7 +381,7 @@ export default function Accueil({ loaderData: d }: Route.ComponentProps) {
             </div>
             <div className="mosaique">
               {d.mosaique.map((c) => (
-                <CarteChiffre key={c.id} chiffre={c} />
+                <CarteChiffre key={c.id} chiffre={c} sourceCommune={sourceMosaique} />
               ))}
               <LienInterneOuPdf
                 href={d.rapport ? d.rapport.fichier : lien(lang, "a-propos#ressources")}
@@ -417,7 +457,6 @@ export default function Accueil({ loaderData: d }: Route.ComponentProps) {
                   .filter(Boolean)
                   .join(", ")}
               </span>
-              {d.villages && <span className="mono" style={{ color: "var(--clair)" }}>Villages : {sourceChiffre(d.villages, lang).replace(/^Source : /, "")}</span>}
               <span style={{ marginTop: "auto", fontWeight: 600 }}>Explorer la carte →</span>
             </div>
             <CarteGabon points={d.points} fond="#1B3313" label="" style={{ flex: "1 1 180px", maxHeight: 300, width: "auto" }} />
@@ -451,18 +490,34 @@ export default function Accueil({ loaderData: d }: Route.ComponentProps) {
 
       <Video />
 
-      <section className="sec--papier" style={{ padding: "40px var(--gouttiere)" }}>
-        <div className="wrap" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px 28px" }}>
-          <span className="mono" style={{ letterSpacing: ".12em", color: "var(--gris)" }}>
+      <section className="sec--papier" style={{ padding: "clamp(40px,5vw,72px) var(--gouttiere)" }}>
+        <div className="wrap pile" style={{ gap: 20 }}>
+          <h2 className="mono" style={{ fontSize: 12, fontWeight: 400, letterSpacing: ".12em", color: "var(--gris)" }}>
             ILS NOUS ACCOMPAGNENT
-          </span>
-          <div className="grille" style={{ flex: 1, ["--min" as string]: "130px", gap: 12 }}>
-            {PARTENAIRES.map((p) => (
-              <a key={p.nom} href={p.url} target="_blank" rel="noopener" className="partenaire">
-                {p.nom}
-              </a>
-            ))}
-          </div>
+          </h2>
+          <ul className="partenaires">
+            {PARTENAIRES.map((p) => {
+              const contenu = (
+                <>
+                  <img src={`/partenaires/${p.logo}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" />
+                  <span>{p.nom}</span>
+                </>
+              );
+              return (
+                <li key={p.nom}>
+                  {p.interne ? (
+                    <Link to={lien(lang, p.interne)} className="partenaire">
+                      {contenu}
+                    </Link>
+                  ) : (
+                    <a href={p.url} target="_blank" rel="noopener" className="partenaire">
+                      {contenu}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
     </>

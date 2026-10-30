@@ -6,6 +6,7 @@ from . import views
 router = DefaultRouter()
 router.register("artistes", views.ArtisteViewSet)
 router.register("oeuvres", views.OeuvreViewSet)
+router.register("artisanat", views.ProduitArtisanalViewSet)
 
 urlpatterns = [
     path("achats/", views.CreerAchatView.as_view(), name="creer-achat"),

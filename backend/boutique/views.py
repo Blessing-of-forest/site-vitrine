@@ -17,8 +17,8 @@ from rest_framework.throttling import ScopedRateThrottle, SimpleRateThrottle
 from rest_framework.views import APIView
 
 from . import paiement
-from .models import Achat, Artiste, Oeuvre
-from .serializers import AchatSerializer, ArtisteSerializer, OeuvreSerializer, SuiviAchatSerializer
+from .models import Achat, Artiste, Oeuvre, ProduitArtisanal
+from .serializers import AchatSerializer, ArtisteSerializer, OeuvreSerializer, ProduitArtisanalSerializer, SuiviAchatSerializer
 
 journal = logging.getLogger(__name__)
 
@@ -47,6 +47,13 @@ class OeuvreViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = OeuvreSerializer
     lookup_field = "slug"
     filterset_class = OeuvreFilter
+    pagination_class = None
+
+
+class ProduitArtisanalViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = ProduitArtisanal.objects.publies()
+    serializer_class = ProduitArtisanalSerializer
+    lookup_field = "slug"
     pagination_class = None
 
 

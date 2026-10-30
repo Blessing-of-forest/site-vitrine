@@ -117,8 +117,8 @@ export default function PageOeuvre({ loaderData: d, actionData }: Route.Componen
   return (
     <section className="sec--papier" style={{ padding: "clamp(32px,4vw,56px) var(--gouttiere) clamp(56px,8vw,120px)" }}>
       <div className="wrap pile" style={{ gap: 28 }}>
-        <Link to={lien(lang, "boutique")} className="retour">
-          ← Toute la boutique
+        <Link to={lien(lang, "boutique/musique")} className="retour">
+          ← Produits musicaux
         </Link>
         <div className="grille" style={{ ["--min" as string]: "380px", gap: "clamp(24px,4vw,56px)", alignItems: "start" }}>
           <div className="pile" style={{ gap: 16 }}>
@@ -146,10 +146,16 @@ export default function PageOeuvre({ loaderData: d, actionData }: Route.Componen
             {o.description && <Paragraphes texte={o.description} className="texte" />}
             {o.en_vente && o.prix ? (
               <Achat oeuvre={o} erreursServeur={actionData?.erreurs ?? {}} />
+            ) : o.lien_achat ? (
+              <a className="btn btn--orange" style={{ alignSelf: "flex-start" }} href={o.lien_achat} target="_blank" rel="noopener">
+                Acheter en ligne{o.prix ? ` · ${prix(o.prix, lang)}` : ""} ↗
+              </a>
             ) : (
-              <p className="pastille pastille--mono pastille--contour" style={{ alignSelf: "flex-start" }}>
-                Bientôt disponible
-              </p>
+              !o.lien_gstore && (
+                <p className="pastille pastille--mono pastille--contour" style={{ alignSelf: "flex-start" }}>
+                  Bientôt disponible
+                </p>
+              )
             )}
             {o.lien_gstore && (
               <a className="btn btn--contour" style={{ alignSelf: "flex-start" }} href={o.lien_gstore} target="_blank" rel="noopener">

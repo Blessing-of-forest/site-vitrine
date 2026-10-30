@@ -73,7 +73,7 @@ function Entete({ ouvrirMenu, ouvrirAgir }: { ouvrirMenu: () => void; ouvrirAgir
       <header className="entete">
         <div className="entete__barre">
           <Link to={lien(lang)} className="logo" aria-label={t.accueil}>
-            <span aria-hidden="true" className="logo__rond" />
+            <img className="logo__image" src="/logo/botf-blanc-120.webp" srcSet="/logo/botf-blanc-120.webp 1x, /logo/botf-blanc-320.webp 2.6x" width={34} height={55} alt="" />
             <span style={{ minWidth: 0 }}>
               <span className="logo__nom">Blessings of the Forest</span>
               <span className="logo__sous">BOTF · GABON</span>
@@ -216,6 +216,7 @@ function Pied({ contact }: { contact: string }) {
     <footer className="pied">
       <div className="wrap grille" style={{ ["--min" as string]: "220px", gap: 40 }}>
         <div className="pile" style={{ gap: 14 }}>
+          <img src="/logo/botf-blanc-320.webp" width={98} height={160} alt="Blessings of the Forest" loading="lazy" style={{ alignSelf: "flex-start" }} />
           <p className="serif" style={{ fontSize: 26, lineHeight: 1.15, color: "var(--papier)" }}>
             {t.devise}
           </p>

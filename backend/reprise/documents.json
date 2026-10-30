@@ -104,5 +104,58 @@
    "international",
    "biopiraterie"
   ]
+ },
+ {
+  "slug": "note-imcf-cadres-juridiques-internationaux-fr",
+  "a_valider": [
+   "Année de publication à confirmer."
+  ],
+  "categorie": "cadre_juridique",
+  "annee": 2026,
+  "langue": "fr",
+  "titre_fr": "Cadres juridiques internationaux soutenant les peuples autochtones et les savoirs traditionnels",
+  "titre_en": "International legal frameworks supporting Indigenous Peoples and traditional knowledge (French version)",
+  "resume_fr": "Note d'information du fonds IMCF : Déclaration des Nations unies sur les droits des peuples autochtones (UNDRIP), Convention sur la diversité biologique et Protocole de Nagoya, traité de l'OMPI (2024), lois sur les droits de la nature.",
+  "resume_en": "IMCF briefing note: UN Declaration on the Rights of Indigenous Peoples (UNDRIP), Convention on Biological Diversity and Nagoya Protocol, WIPO Treaty (2024), Rights of Nature laws.",
+  "fichier_url": "fichiers/Note_IMCF_Cadres-juridiques-internationaux_FR.pdf",
+  "themes": [
+   "international",
+   "plaidoyer"
+  ]
+ },
+ {
+  "slug": "note-imcf-cadres-juridiques-internationaux-en",
+  "a_valider": [
+   "Année de publication à confirmer."
+  ],
+  "categorie": "cadre_juridique",
+  "annee": 2026,
+  "langue": "en",
+  "titre_fr": "Cadres juridiques internationaux soutenant les peuples autochtones et les savoirs traditionnels (version anglaise)",
+  "titre_en": "International Legal Frameworks Supporting Indigenous Peoples and Traditional Knowledge",
+  "resume_fr": "Version anglaise de la note d'information du fonds IMCF sur les cadres juridiques internationaux.",
+  "resume_en": "IMCF briefing note on the international legal frameworks supporting Indigenous Peoples and traditional knowledge.",
+  "fichier_url": "fichiers/IMCF_Briefing-Note_International-Legal-Frameworks_EN.pdf",
+  "themes": [
+   "international",
+   "plaidoyer"
+  ]
+ },
+ {
+  "slug": "rapport-porta-sophia-brevets-iboga",
+  "a_valider": [
+   "Année de publication à confirmer."
+  ],
+  "categorie": "etude",
+  "annee": 2026,
+  "langue": "multi",
+  "titre_fr": "Panorama mondial des brevets sur l'iboga et l'ibogaïne",
+  "titre_en": "Global patent landscape on iboga and ibogaine",
+  "resume_fr": "Rapport d'analyse bilingue (français et anglais) réalisé par Porta Sophia pour BOTF et le fonds IMCF : identification, classement et évaluation des brevets déposés dans le monde sur l'iboga et l'ibogaïne.",
+  "resume_en": "Bilingual (French and English) analytical report prepared by Porta Sophia for BOTF and the IMC Fund: identification, classification and assessment of iboga and ibogaine patents filed worldwide.",
+  "fichier_url": "fichiers/Rapport_Porta-Sophia_Brevets-iboga_FR-EN.pdf",
+  "themes": [
+   "plaidoyer"
+  ]
  }
 ]

@@ -6,7 +6,8 @@ import "./app.css";
 import { estLangue, textes } from "./lib/i18n";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  { rel: "icon", href: "/favicon.png", type: "image/png" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
   { rel: "preload", href: "/fonts/newsreader-normal-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
   { rel: "preload", href: "/fonts/public-sans-normal-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];

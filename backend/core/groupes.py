@@ -18,6 +18,8 @@ GROUPES = {
         "boutique.artiste": TOUT,
         "boutique.oeuvre": TOUT,
         "boutique.piste": TOUT,
+        "boutique.produitartisanal": TOUT,
+        "temoignages.declaration": TOUT,
         "core.province": TOUT,
         "core.rite": TOUT,
         "core.domaine": TOUT,

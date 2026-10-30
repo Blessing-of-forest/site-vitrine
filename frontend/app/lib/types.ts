@@ -187,6 +187,8 @@ export type OeuvreResume = {
   extrait: string | null;
   annee: number | null;
   lien_gstore: string;
+  /** Boutique externe (ancien site, plateforme de l'artiste). */
+  lien_achat: string;
 };
 
 export type Oeuvre = OeuvreResume & {
@@ -215,4 +217,32 @@ export type SuiviAchat = {
   telechargement_url: string | null;
   expire_le: string | null;
   telechargements_restants: number | null;
+};
+
+export type ProduitArtisanal = {
+  nom: string;
+  slug: string;
+  description: string;
+  photo: string;
+  photo_variantes: Variantes;
+  texte_alternatif: string;
+  artisan: string;
+  prix: string | null;
+  disponible: boolean;
+  lien_achat: string;
+};
+
+export type Declaration = {
+  titre: string;
+  slug: string;
+  intervenant: string;
+  /** slug vide quand la fiche de l'organisation n'est pas publiée. */
+  organisations: { nom: string; slug: string | null }[];
+  resume: string;
+  lieu: string;
+  evenement: string;
+  date: string | null;
+  langues: string;
+  url_video: string;
+  url_video_fr: string;
 };

@@ -10,6 +10,7 @@ from chiffres.models import ChiffreCle
 from core.management.commands.importer_reprise import meme_source
 from plaidoyer.models import Jalon
 from projets.models import Association
+from temoignages.models import Declaration
 
 
 @pytest.fixture
@@ -20,12 +21,13 @@ def reprise(db):
 
 def test_reprise_importe_tout_non_publie(reprise):
     assert Association.objects.count() == 12
-    assert Actualite.objects.count() == 75
+    assert Actualite.objects.count() == 79
     assert ChiffreCle.objects.count() == 19
     assert Jalon.objects.count() == 5
-    assert Artiste.objects.count() == 5
+    assert Artiste.objects.count() == 6
     assert Oeuvre.objects.count() == 5
-    for modele in (Association, Actualite, ChiffreCle, Jalon, Artiste, Oeuvre):
+    assert Declaration.objects.count() == 5
+    for modele in (Association, Actualite, ChiffreCle, Jalon, Artiste, Oeuvre, Declaration):
         assert not modele.objects.publies().exists()
 
 
@@ -35,7 +37,7 @@ def test_reprise_relancee_ne_cree_pas_de_doublon_ni_n_ecrase_les_corrections(rep
     call_command("importer_reprise", verbosity=0)
 
     assert Association.objects.count() == 12
-    assert Actualite.objects.count() == 75
+    assert Actualite.objects.count() == 79
     assert Association.objects.get(slug="cacum").village == "Mandilou (corrigé)"
 
 
@@ -67,6 +69,9 @@ def test_reprise_integre_les_reponses_de_botf(reprise):
     assert not presse.filter(acteurs_fr="").exists() and not presse.filter(enjeu_fr="").exists()
     assert Actualite.objects.get(slug__startswith="communique-addictions").contenu_fr
     assert Association.objects.get(slug="issika-okolassi").rites.filter(slug="bwete-missoko").exists()
+    assert set(Declaration.objects.get(slug="iboga-voices-from-gabon").organisations.values_list("slug", flat=True)) == {
+        "yazo-communaute", "maghanga-ma-nzambe"
+    }
     mission = Jalon.objects.get(date_jalon="2026-10-17")
     assert mission.statut == Jalon.Statut.ATTEINT
     assert mission.actualite.date_debut is not None

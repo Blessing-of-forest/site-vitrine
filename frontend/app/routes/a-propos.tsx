@@ -2,7 +2,7 @@ import { Link, useRouteLoaderData } from "react-router";
 
 import type { Route } from "./+types/a-propos";
 import { chargerOuRepli, pageVide } from "~/lib/api.server";
-import { EQUIPE } from "~/lib/contenus";
+import { EQUIPE, HISTOIRE, MEMBRES_HONNEUR } from "~/lib/contenus";
 import { CATEGORIES_DOCUMENT, LANGUES_DOCUMENT } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
@@ -49,8 +49,60 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
           <p className="lead" style={{ color: "var(--clair-2)" }}>
             Blessings of the Forest est une ONG gabonaise de plaidoyer pour l'iboga, les savoirs traditionnels et les droits des communautés Bwete.
           </p>
+          <nav aria-label="Sur cette page" className="rangee" style={{ gap: 8 }}>
+            <a className="btn btn--orange" href="#ressources">
+              Rapports et ressources
+            </a>
+            {[
+              ["#histoire", "Notre histoire"],
+              ["#membres-honneur", "Membres d'honneur"],
+              ["#equipe", "Équipe"],
+            ].map(([href, texte]) => (
+              <a key={href} className="btn btn--contour-clair" href={href}>
+                {texte}
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
+      <section id="ressources" className="sec sec--papier2" style={{ scrollMarginTop: 120 }}>
+        <div className="wrap pile" style={{ gap: 28 }}>
+          <div className="entete-sec">
+            <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
+              <p className="kicker">Bibliothèque</p>
+              <h2 className="h2">Rapports et ressources</h2>
+              <p className="texte">
+                Rapports d'activité, études, notes de position, guides et textes juridiques : des documents publics pour les chercheurs, les partenaires institutionnels, les
+                journalistes et toutes les parties prenantes.
+              </p>
+            </div>
+            <span className="mono" style={{ color: "var(--gris)" }}>
+              {documents.length} document{documents.length > 1 ? "s" : ""} · PDF
+            </span>
+          </div>
+          {documents.length === 0 && <p className="vide">Les documents seront publiés ici.</p>}
+          <ul className="grille grille--fill documents" style={{ ["--min" as string]: "300px", gap: 16 }}>
+            {documents.map((doc) => (
+              <li key={doc.id}>
+                <a href={doc.fichier} target="_blank" rel="noopener" className="document">
+                  <span className="mono" style={{ letterSpacing: ".08em", color: "var(--vert)" }}>
+                    {CATEGORIES_DOCUMENT[doc.categorie].toUpperCase()} · {doc.annee}
+                  </span>
+                  <strong className="serif" style={{ fontSize: 22, fontWeight: 500, lineHeight: 1.2 }}>
+                    {doc.titre}
+                  </strong>
+                  {doc.resume && <span className="document__resume">{doc.resume}</span>}
+                  <span className="document__pied">
+                    <span>{LANGUES_DOCUMENT[doc.langue]}</span>
+                    <span style={{ fontWeight: 600 }}>Télécharger (PDF) ↓</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className="sec--court sec--papier">
         <div className="wrap pile" style={{ gap: "clamp(48px,6vw,88px)" }}>
           <Section titre="Mission et gouvernance">
@@ -71,49 +123,76 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
             </div>
           </Section>
 
+          <div className="pile" style={{ gap: 24 }}>
+            <h2 id="histoire" className="h2" style={{ fontSize: "clamp(30px,3.2vw,46px)", scrollMarginTop: 140 }}>
+              Notre histoire
+            </h2>
+            <p className="texte" style={{ maxWidth: "62ch" }}>
+              Blessings of the Forest est né du parcours de Yann Guignon, consultant franco-gabonais en médiation interculturelle et développement durable, et de rencontres avec
+              les gardiens de la tradition gabonaise. L'organisation repose sur deux structures : Blessings of the Forest CIC au Royaume-Uni, chargée de la levée de fonds et de la
+              gestion des projets, et l'ONG Blessings of the Forest Gabon, qui les met en œuvre avec les associations villageoises et les administrations.
+            </p>
+            <ol className="histoire">
+              {HISTOIRE.map((h) => (
+                <li key={h.annee}>
+                  <span className="serif histoire__annee">{h.annee}</span>
+                  <p>{h.texte}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="pile" style={{ gap: 24 }}>
+            <div className="pile" style={{ gap: 8 }}>
+              <h2 id="membres-honneur" className="h2" style={{ fontSize: "clamp(30px,3.2vw,46px)", scrollMarginTop: 140 }}>
+                Membres d'honneur
+              </h2>
+              <p className="texte-doux">Les esprits fondateurs de BOTF.</p>
+            </div>
+            <div className="grille" style={{ ["--min" as string]: "340px", gap: 24 }}>
+              {MEMBRES_HONNEUR.map((m) => (
+                <article key={m.nom} className="carte membre-honneur">
+                  <img src={`/equipe/${m.photo}.webp`} alt={`Portrait de ${m.nom}`} width={160} height={160} loading="lazy" decoding="async" />
+                  <div className="pile" style={{ gap: 10 }}>
+                    <div className="pile" style={{ gap: 2 }}>
+                      <strong className="serif" style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.1 }}>
+                        {m.nom}
+                      </strong>
+                      <span className="mono" style={{ color: "var(--gris)" }}>
+                        {m.dates}
+                      </span>
+                    </div>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{m.role}</span>
+                    {m.texte.map((p) => (
+                      <p key={p.slice(0, 20)} style={{ fontSize: 15, lineHeight: 1.6, color: "var(--encre-2)" }}>
+                        {p}
+                      </p>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
           <div className="pile" style={{ gap: 20 }}>
-            <h2 className="h2" style={{ fontSize: "clamp(30px,3.2vw,46px)" }}>
+            <h2 id="equipe" className="h2" style={{ fontSize: "clamp(30px,3.2vw,46px)", scrollMarginTop: 140 }}>
               Équipe
             </h2>
             <div className="grille grille--fill" style={{ ["--min" as string]: "200px", gap: 16 }}>
               {EQUIPE.map((m) => (
                 <div key={m.nom} className="pile" style={{ gap: 8 }}>
-                  <div role="img" aria-label={`Portrait de ${m.nom} à fournir`} className="cadre-photo" style={{ aspectRatio: "1", justifyContent: "center", alignItems: "center" }}>
-                    <span className="serif" style={{ fontSize: 40, color: "var(--gris)", textTransform: "none", fontFamily: "var(--serif)" }}>
-                      {m.nom
-                        .replace(/^Me /, "")
-                        .split(/[\s-]+/)
-                        .slice(0, 2)
-                        .map((x) => x[0])
-                        .join("")}
-                    </span>
-                  </div>
+                  <img
+                    src={`/equipe/${m.photo}.webp`}
+                    alt={`Portrait de ${m.nom}`}
+                    width={480}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ width: "100%", height: "auto", aspectRatio: "1", objectFit: "cover", borderRadius: 6, background: "var(--papier-2)" }}
+                  />
                   <strong style={{ fontSize: 16, fontWeight: 600 }}>{m.nom}</strong>
                   <span style={{ fontSize: 14, color: "var(--gris)" }}>{m.role}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div id="ressources" className="grille" style={{ ["--min" as string]: "360px", gap: 32, scrollMarginTop: 140 }}>
-            <div className="pile" style={{ gap: 14 }}>
-              <h2 className="h2" style={{ fontSize: "clamp(30px,3.2vw,46px)" }}>
-                Rapports et ressources
-              </h2>
-              <p style={{ fontSize: 16, lineHeight: 1.6, color: "var(--encre-2)" }}>Documents publics, kit presse et contacts médias.</p>
-            </div>
-            <div className="pile liste-filets">
-              {documents.length === 0 && <p className="vide">Les documents seront publiés ici.</p>}
-              {documents.map((doc) => (
-                <a key={doc.id} href={doc.fichier} target="_blank" rel="noopener" className="ressource">
-                  <span className="pile" style={{ gap: 3 }}>
-                    <strong style={{ fontSize: 16, fontWeight: 600 }}>{doc.titre}</strong>
-                    <span className="mono" style={{ color: "var(--gris)" }}>
-                      PDF · {CATEGORIES_DOCUMENT[doc.categorie].toUpperCase()} · {doc.annee} · {LANGUES_DOCUMENT[doc.langue]}
-                    </span>
-                  </span>
-                  <span aria-hidden="true">↓</span>
-                </a>
               ))}
             </div>
           </div>

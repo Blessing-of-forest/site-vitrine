@@ -98,8 +98,38 @@ export function urlIntegration(url: string, options = ""): string | null {
  * Vidéo hébergée ailleurs, chargée seulement au clic (bas débit) : en attendant, sa vignette, son titre
  * et un grand bouton de lecture montrent clairement qu'il y a une vidéo à regarder.
  */
-export function VideoDistante({ url, titre, options = "", mention = "Vidéo · chargement au clic" }: { url: string; titre: string; options?: string; mention?: string }) {
+export function VideoDistante({
+  url,
+  titre,
+  options = "",
+  mention = "Vidéo · chargement au clic",
+  compacte,
+}: {
+  url: string;
+  titre: string;
+  options?: string;
+  mention?: string;
+  /** Vignette et bouton de lecture seuls, le titre étant affiché à côté (cartes). */
+  compacte?: boolean;
+}) {
   const [ouverte, setOuverte] = useState(false);
+  const vignette = useRef<HTMLImageElement>(null);
+  const yt0 = idYoutube(url);
+  // Certaines vidéos n'ont pas de vignette haute définition : YouTube renvoie alors une image grise
+  // de 120 px de large, remplacée par la vignette standard.
+  useEffect(() => {
+    const img = vignette.current;
+    if (!img || !yt0) return;
+    const verifier = () => {
+      if (img.naturalWidth > 0 && img.naturalWidth <= 120) {
+        img.srcset = "";
+        img.src = `https://i.ytimg.com/vi/${yt0}/hqdefault.jpg`;
+      }
+    };
+    if (img.complete) verifier();
+    img.addEventListener("load", verifier);
+    return () => img.removeEventListener("load", verifier);
+  }, [yt0, ouverte]);
   const integration = urlIntegration(url, options);
   const yt = idYoutube(url);
   if (!integration)
@@ -116,9 +146,10 @@ export function VideoDistante({ url, titre, options = "", mention = "Vidéo · c
         <button type="button" className="video__apercu" onClick={() => setOuverte(true)} aria-label={`Lire la vidéo : ${titre}`}>
           {yt && (
             <img
+              ref={vignette}
               src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`}
               srcSet={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg 480w, https://i.ytimg.com/vi/${yt}/sddefault.jpg 640w, https://i.ytimg.com/vi/${yt}/maxresdefault.jpg 1280w`}
-              sizes="(max-width: 1280px) 100vw, 1280px"
+              sizes={compacte ? "(min-width: 1120px) 600px, 100vw" : "(max-width: 1280px) 100vw, 1280px"}
               alt=""
               loading="lazy"
               decoding="async"
@@ -128,12 +159,14 @@ export function VideoDistante({ url, titre, options = "", mention = "Vidéo · c
           <span className="video__lecture" aria-hidden="true">
             ▶
           </span>
-          <span className="video__legende">
-            <span className="mono" style={{ letterSpacing: ".1em", textTransform: "uppercase" }}>
-              {mention}
+          {!compacte && (
+            <span className="video__legende">
+              <span className="mono" style={{ letterSpacing: ".1em", textTransform: "uppercase" }}>
+                {mention}
+              </span>
+              <span className="serif video__titre">{titre}</span>
             </span>
-            <span className="serif video__titre">{titre}</span>
-          </span>
+          )}
         </button>
       )}
     </div>
