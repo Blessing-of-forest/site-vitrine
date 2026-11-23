@@ -1,31 +1,23 @@
-// Page de test interne : accessible à l'équipe connectée à /gestion, hors menus et non indexée.
-// Après le feu vert du juriste : ouvrir la route, passer apercuInterne à false et ajouter les liens.
-
-import { redirect } from "react-router";
-
 import type { Route } from "./+types/carte-brevets";
 import { CarteBrevets } from "~/components/carte-brevets/CarteBrevets";
-import { sessionGestionValide } from "~/lib/api.server";
-
-const CHEMIN = "/fr/interne/carte-brevets";
-const ENTETES = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
+import { useTextes } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Aperçu non public · Dépôts de brevets mentionnant l'iboga" },
-  { name: "robots", content: "noindex, nofollow" },
+  { title: "Carte des brevets · Blessings of the Forest" },
+  {
+    name: "description",
+    content: "Carte des demandes et brevets mentionnant l'iboga relevés par Porta Sophia pour Blessings of the Forest et l'Indigenous Medicine Conservation Fund.",
+  },
 ];
 
-export const headers: Route.HeadersFunction = () => ENTETES;
-
-export async function loader({ request, params }: Route.LoaderArgs) {
-  if (!(await sessionGestionValide(request))) {
-    throw redirect(`/gestion?suite=${encodeURIComponent(CHEMIN)}`, { headers: ENTETES });
-  }
-  // Le module et ses textes juridiques n'existent qu'en français pour l'instant.
-  if (params.lang !== "fr") throw redirect(CHEMIN, { headers: ENTETES });
-  return null;
-}
-
 export default function PageCarteBrevets() {
-  return <CarteBrevets />;
+  const t = useTextes();
+  return (
+    <>
+      {t.carteEnFrancais && (
+        <p style={{ margin: 0, padding: "10px var(--gouttiere)", background: "var(--foret)", color: "var(--papier)", fontSize: 14 }}>{t.carteEnFrancais}</p>
+      )}
+      <CarteBrevets />
+    </>
+  );
 }

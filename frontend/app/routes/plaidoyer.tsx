@@ -7,7 +7,7 @@ import { LienContenu, Sections, useContenu } from "~/contenus/rendu";
 import type { DocContenu, Element, ImageContenu } from "~/contenus/types";
 import { chargerContenu, chargerOuRepli, pageVide } from "~/lib/api.server";
 import { CATEGORIES_DOCUMENT, dateJalon, LANGUES_DOCUMENT, n2, sourceChiffre, STATUTS_JALON, valeurChiffre } from "~/lib/format";
-import { useLang } from "~/lib/i18n";
+import { useLang, useTextes } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
 import type { Chiffre, Document, Jalon, Lang, Page } from "~/lib/types";
 
@@ -118,6 +118,7 @@ function Frise({ jalons, titre }: { jalons: (Jalon & { fichier: string | null })
 
 export default function Plaidoyer({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
+  const t = useTextes();
   const c = useContenu("plaidoyer", d.contenu as DocContenu);
   const { banniere, axes, rencontres, frise, chantiers: textesChantiers, international, documents } = c.s;
   const chantiers = d.jalons.filter((j) => j.statut !== "atteint");
@@ -272,6 +273,10 @@ export default function Plaidoyer({ loaderData: d }: Route.ComponentProps) {
           <h2 className="h2">{documents.titre}</h2>
           {d.documents.length > 0 ? (
             <div className="grille" style={{ ["--min" as string]: "280px", gap: 12 }}>
+              <Link to={lien(lang, "plaidoyer/brevets")} className="carte" style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", padding: 20, minHeight: 96 }}>
+                <strong style={{ fontSize: 16, fontWeight: 600 }}>{t.explorerCarte}</strong>
+                <span aria-hidden="true">→</span>
+              </Link>
               {d.documents.map((doc) => (
                 <a key={doc.id} href={doc.fichier} target="_blank" rel="noopener" className="carte" style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", padding: 20, minHeight: 96 }}>
                   <span className="pile" style={{ gap: 6 }}>

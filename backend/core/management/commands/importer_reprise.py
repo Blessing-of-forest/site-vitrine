@@ -175,9 +175,6 @@ class Command(BaseCommand):
     def importer_documents(self):
         documents = {}
         for d in lire("documents.json"):
-            # Diffusion suspendue (avis juridique attendu) : ni création, ni copie du PDF dans les médias publics.
-            if d.get("diffusion_bloquee"):
-                continue
             objet = Document.objects.filter(slug=d["slug"]).first()
             if objet is not None and not self.maj:
                 self.compter("Documents", False, False)

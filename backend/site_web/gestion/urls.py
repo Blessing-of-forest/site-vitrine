@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import SimpleRouter
 
-from . import auth, carte_brevets, comptes, vues
+from . import auth, comptes, vues
 
 routeur = SimpleRouter()
 routeur.register("medias", vues.MediaVueEnsemble, basename="gestion-media")
@@ -16,7 +16,6 @@ urlpatterns = [
     path("menu/", vues.schema_menu, name="gestion-menu"),
     path("tableau-de-bord/", vues.tableau_de_bord, name="gestion-tableau-de-bord"),
     path("groupes/", comptes.groupes, name="gestion-groupes"),
-    path("carte-brevets/", carte_brevets.carte_brevets, name="gestion-carte-brevets"),
     path("contenus/", vues.liste_contenus, name="gestion-contenus"),
     path("contenus/<slug:cle>/", vues.contenu, name="gestion-contenu"),
     path("contenus/<slug:cle>/publier/", vues.publier, name="gestion-publier"),

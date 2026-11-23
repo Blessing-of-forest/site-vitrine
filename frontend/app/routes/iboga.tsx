@@ -6,7 +6,7 @@ import { ImageContenu, LienContenu, TexteMd, useContenu } from "~/contenus/rendu
 import type { DocContenu, Element } from "~/contenus/types";
 import { chargerContenu, chargerOuRepli } from "~/lib/api.server";
 import { n2 } from "~/lib/format";
-import { useLang } from "~/lib/i18n";
+import { useLang, useTextes } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
 import type { Lang, Referentiel } from "~/lib/types";
 
@@ -28,6 +28,7 @@ type Rite = Element & { nom: string; statut: string; etat: string; slug: string 
 
 export default function Iboga({ loaderData }: Route.ComponentProps) {
   const lang = useLang();
+  const t = useTextes();
   const c = useContenu("iboga", loaderData.contenu as DocContenu);
   const { banniere, suite } = c.s;
   const chapitres = c.ordre.filter((id) => CHAPITRES.has(id));
@@ -85,6 +86,9 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
     nzimbets: (v) => (
       <>
         <TexteMd texte={v.texte} simple />
+        <Link to={lien(lang, "plaidoyer/brevets")} className="lien-simple" style={{ alignSelf: "flex-start" }}>
+          {t.explorerCarte} →
+        </Link>
         {v.photo?.url && (
           <figure className="pile" style={{ gap: 8 }}>
             <CadrePhoto legende="" ratio="4/3" style={{ padding: 0 }}>

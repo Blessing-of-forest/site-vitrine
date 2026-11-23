@@ -112,24 +112,6 @@ export async function chargerContenu(request: Request, lang: Lang, cle: string):
   }
 }
 
-/** Vrai si le visiteur a une session valide sur l'interface de gestion. En cas de doute, l'accès est refusé. */
-export async function sessionGestionValide(request: Request): Promise<boolean> {
-  const cookie = request.headers.get("cookie");
-  if (!cookie) return false;
-  try {
-    const reponse = await fetch(`${API_URL}/api/gestion/session/`, {
-      headers: { Accept: "application/json", Cookie: cookie },
-      signal: AbortSignal.timeout(DELAI_MS),
-    });
-    if (!reponse.ok) return false;
-    const corps = (await reponse.json()) as { connecte?: boolean };
-    return corps.connecte === true;
-  } catch (erreur) {
-    console.error("Vérification de la session de gestion impossible", erreur);
-    return false;
-  }
-}
-
 /** Messages d'erreur de validation de DRF ({champ: [messages]}) aplatis en {champ: message}. */
 export function erreursChamps(erreur: unknown): Record<string, string> {
   if (!(erreur instanceof ApiError)) return { detail: "Le service est momentanément indisponible. Merci de réessayer." };

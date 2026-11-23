@@ -17,9 +17,6 @@ const ICONES: Record<string, string> = {
   referentiels: "☰",
 };
 
-// Pages internes vers lesquelles revenir après connexion (liste fermée : pas de redirection libre).
-const RETOURS_AUTORISES = new Set(["/fr/interne/carte-brevets"]);
-
 function Connexion({ apres, doubleAuth }: { apres: (s: Session) => void; doubleAuth: boolean }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -73,7 +70,7 @@ export default function GabaritGestion() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [menuOuvert, setMenuOuvert] = useState(false);
   const { notifier, rendu: notifications } = useNotifications();
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
 
   const rafraichir = useCallback(async () => {
     try {
@@ -105,14 +102,7 @@ export default function GabaritGestion() {
     );
   }
   if (!session) return <div className="g g-connexion" style={{ display: "flex", color: "#e6ece4" }}>Chargement…</div>;
-  if (!session.connecte) {
-    const suite = new URLSearchParams(search).get("suite");
-    const apres = (s: Session) => {
-      if (s.connecte && suite && RETOURS_AUTORISES.has(suite)) window.location.assign(suite);
-      else void rafraichir();
-    };
-    return <Connexion doubleAuth={session.double_auth} apres={apres} />;
-  }
+  if (!session.connecte) return <Connexion doubleAuth={session.double_auth} apres={() => void rafraichir()} />;
 
   const utilisateur = session.utilisateur!;
   const peut = (permission: string) => utilisateur.administrateur || utilisateur.permissions.includes(permission);
@@ -161,8 +151,7 @@ export default function GabaritGestion() {
             </>
           )}
           {peut("site_web.view_media") && lienMenu("/gestion/medias", "Médiathèque", "▣")}
-          {/* Page interne, non publique tant que le juriste ne l'a pas validée. */}
-          <a href="/fr/interne/carte-brevets" target="_blank" rel="noopener">
+          <a href="/fr/plaidoyer/brevets" target="_blank" rel="noopener">
             <span className="g-menu__icone" aria-hidden="true">
               ◎
             </span>

@@ -1,11 +1,10 @@
-// Carte des dépôts de brevets : réservée à l'équipe connectée jusqu'à la validation du juriste.
-// Les données ne sont jamais dans le bundle : elles viennent d'une route de l'API de gestion.
+// Carte des dépôts de brevets. Module et données sont chargés à la demande, pour ne pas alourdir le site.
 
 import { useEffect, useRef, useState } from "react";
 
 import "./carte-brevets.css";
 
-const DONNEES = "/api/gestion/carte-brevets/";
+const DONNEES = "/api/carte-brevets/";
 
 export function CarteBrevets() {
   const racine = useRef<HTMLDivElement>(null);
@@ -17,12 +16,12 @@ export function CarteBrevets() {
 
     (async () => {
       try {
-        const reponse = await fetch(DONNEES, { credentials: "same-origin", cache: "no-store" });
+        const reponse = await fetch(DONNEES);
         if (!reponse.ok) throw new Error(String(reponse.status));
         // Import dynamique : le module manipule le document et ne doit pas s'exécuter côté serveur.
         const [data, { mountCarteBrevets }] = await Promise.all([reponse.json(), import("./carte-brevets.js")]);
         if (annule || !racine.current) return;
-        demonter = mountCarteBrevets(racine.current, { data, apercuInterne: true });
+        demonter = mountCarteBrevets(racine.current, { data, apercuInterne: false });
         setEtat("pret");
       } catch {
         if (!annule) setEtat("erreur");
@@ -42,8 +41,8 @@ export function CarteBrevets() {
           {etat === "chargement" ? "Chargement de la carte…" : "La carte n'a pas pu être chargée."}
         </p>
       )}
-      {/* Ce conteneur est géré par le module : ne pas y placer d'enfants React. */}
-      <div ref={racine} />
+      {/* Ce conteneur est géré par le module, dont les textes sont en français : pas d'enfants React. */}
+      <div ref={racine} lang="fr" />
     </>
   );
 }

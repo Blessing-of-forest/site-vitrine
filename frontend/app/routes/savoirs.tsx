@@ -7,7 +7,7 @@ import { Banniere, BoutonPdf } from "~/components/Ui";
 import { LienContenu, lignes, Sections, TexteMd, useContenu } from "~/contenus/rendu";
 import type { DocContenu, Element, LienContenu as LienContenuType } from "~/contenus/types";
 import { EMAIL, sourceChiffre, valeurChiffre } from "~/lib/format";
-import { useLang } from "~/lib/i18n";
+import { useLang, useTextes } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
 import type { Chiffre, Document, Lang, Page } from "~/lib/types";
 
@@ -160,6 +160,7 @@ type TexteJuridique = Element & { niveau: string; date: string; nom: string; obj
 
 export default function Savoirs({ loaderData: d, actionData }: Route.ComponentProps) {
   const lang = useLang();
+  const t = useTextes();
   const c = useContenu("savoirs", d.contenu as DocContenu);
   const { banniere, cadres, actions, signalement, suite } = c.s;
   const rendus = {
@@ -262,6 +263,9 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
               <BoutonPdf href={d.rapportBrevets?.fichier} className="lien-simple">
                 {actions.brevets_rapport}
               </BoutonPdf>
+              <Link to={lien(lang, "plaidoyer/brevets")} className="lien-simple">
+                {t.explorerCarte} →
+              </Link>
             </div>
             <div className="pile" style={{ background: "var(--fond)", padding: 20, gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>

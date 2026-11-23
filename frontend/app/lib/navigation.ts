@@ -25,6 +25,7 @@ export const SOUS_PAGES: Partial<Record<Section, { id: SousPage; chemin: string 
   plaidoyer: [
     { id: "plaidoyer", chemin: "plaidoyer" },
     { id: "vision", chemin: "plaidoyer/vision" },
+    { id: "brevets", chemin: "plaidoyer/brevets" },
   ],
   projets: [
     { id: "projets", chemin: "projets" },

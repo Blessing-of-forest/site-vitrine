@@ -7,24 +7,10 @@ from django.core.management import call_command
 from actualites.models import Actualite
 from boutique.models import Artiste, Oeuvre
 from chiffres.models import ChiffreCle
-from core.management.commands import importer_reprise
 from core.management.commands.importer_reprise import meme_source
 from plaidoyer.models import Jalon
 from projets.models import Association
-from ressources.models import Document
 from temoignages.models import Declaration
-
-
-@pytest.mark.django_db
-def test_document_a_diffusion_bloquee_jamais_importe(monkeypatch):
-    commande = importer_reprise.Command()
-    commande.maj = commande.medias = True
-    monkeypatch.setattr(commande, "telecharger", lambda url: pytest.fail("Le PDF bloqué ne doit pas être copié"))
-    blocs = [d for d in importer_reprise.lire("documents.json") if d.get("diffusion_bloquee")]
-    assert [d["slug"] for d in blocs] == ["rapport-porta-sophia-brevets-iboga"]
-    monkeypatch.setattr(importer_reprise, "lire", lambda nom: blocs)
-    assert commande.importer_documents() == {}
-    assert not Document.objects.filter(slug="rapport-porta-sophia-brevets-iboga").exists()
 
 
 @pytest.fixture
