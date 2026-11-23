@@ -4,10 +4,13 @@ import type { Route } from "./+types/temoignages";
 import { VideoDistante } from "~/components/Lecteur";
 import { Pagination } from "~/components/Pagination";
 import { CadrePhoto } from "~/components/Ui";
-import { chargerOuRepli, pageVide } from "~/lib/api.server";
+import { chargerContenu, chargerOuRepli, pageVide } from "~/lib/api.server";
 import { date } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
+import { LienContenu, Paragraphes as ParagraphesContenu, useContenu } from "~/contenus/rendu";
+import type { DocContenu } from "~/contenus/types";
+
 import type { Declaration, Lang, Page, Referentiel, Temoignage } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => [
@@ -19,7 +22,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
   const url = new URL(request.url);
   const filtres = { province: url.searchParams.get("province"), rite: url.searchParams.get("rite"), langue: url.searchParams.get("langue"), page: url.searchParams.get("page") };
-  const [declarations, temoignages, tous, provinces, rites] = await Promise.all([
+  const [contenu, declarations, temoignages, tous, provinces, rites] = await Promise.all([
+    chargerContenu(request, lang, "temoignages"),
     chargerOuRepli<Declaration[]>(request, lang, "declarations/", []),
     chargerOuRepli<Page<Temoignage>>(request, lang, "temoignages/", pageVide(), { query: filtres }),
     chargerOuRepli<Page<Temoignage>>(request, lang, "temoignages/", pageVide()),
@@ -27,46 +31,44 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     chargerOuRepli<Referentiel[]>(request, lang, "rites/", []),
   ]);
   const langues = [...new Set(tous.results.map((t) => t.langue_origine))].sort();
-  return { declarations, temoignages, nbTemoignages: tous.count, provinces, rites, langues, filtres };
+  return { contenu, declarations, temoignages, nbTemoignages: tous.count, provinces, rites, langues, filtres };
 }
 
 export default function Temoignages({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
   const soumettre = useSubmit();
   const { results, count } = d.temoignages;
+  const c = useContenu("temoignages", d.contenu as DocContenu);
+  const { declarations: textes, recueillis } = c.s;
   return (
     <>
     <section className="sec--papier" style={{ padding: "clamp(48px,7vw,104px) var(--gouttiere)" }}>
       <div className="wrap pile" style={{ gap: 28 }}>
         <div className="pile" style={{ gap: 14, maxWidth: 760 }}>
-          <p className="kicker">Déclarations vidéo</p>
-          <h1 className="h1 h1--page">La voix des communautés</h1>
-          <p style={{ fontSize: 18, lineHeight: 1.6, color: "var(--encre-2)" }}>
-            Représentants des communautés gabonaises, praticiens traditionnels et acteurs engagés dans la préservation du patrimoine culturel lié à l'iboga prennent la parole.
-          </p>
+          <p className="kicker">{textes.kicker}</p>
+          <h1 className="h1 h1--page">{textes.titre}</h1>
+          <p style={{ fontSize: 18, lineHeight: 1.6, color: "var(--encre-2)" }}>{textes.texte}</p>
         </div>
         {d.declarations.length === 0 ? (
           <p className="vide">Les déclarations seront publiées ici.</p>
         ) : (
           <div className="pile" style={{ gap: "clamp(28px,4vw,48px)" }}>
             {d.declarations.map((x) => (
-              <CarteDeclaration key={x.slug} declaration={x} />
+              <CarteDeclaration key={x.slug} declaration={x} voir={textes.voir} versionFr={textes.version_fr} />
             ))}
           </div>
         )}
-        <a href="https://www.youtube.com/@blessingsoftheforest/videos" target="_blank" rel="noopener" className="lien-simple" style={{ color: "var(--encre)", alignSelf: "flex-start" }}>
-          Toutes les vidéos sur la chaîne YouTube de BOTF ↗
-        </a>
+        <LienContenu valeur={textes.chaine} className="lien-simple" style={{ color: "var(--encre)", alignSelf: "flex-start" }} />
       </div>
     </section>
 
-    {d.nbTemoignages > 0 && (
+    {d.nbTemoignages > 0 && c.visible("recueillis") && (
     <section className="sec--papier" style={{ padding: "0 var(--gouttiere) clamp(48px,7vw,104px)" }}>
       <div className="wrap pile" style={{ gap: 28, borderTop: "1px solid var(--encre)", paddingTop: "clamp(32px,4vw,56px)" }}>
         <div className="pile" style={{ gap: 14, maxWidth: 760 }}>
-          <p className="kicker">Témoignages · Version originale et traduction</p>
-          <h2 className="h2">Témoignages recueillis par BOTF</h2>
-          <p style={{ fontSize: 18, lineHeight: 1.6, color: "var(--encre-2)" }}>Chaque témoignage est recueilli avec consentement, publié dans sa langue d'origine, traduit et vérifié.</p>
+          <p className="kicker">{recueillis.kicker}</p>
+          <h2 className="h2">{recueillis.titre}</h2>
+          <p style={{ fontSize: 18, lineHeight: 1.6, color: "var(--encre-2)" }}>{recueillis.texte}</p>
         </div>
         <Form method="get" preventScrollReset className="filtres filtres--clair" onChange={(e) => soumettre(e.currentTarget, { preventScrollReset: true, replace: true })}>
           <label>
@@ -150,7 +152,7 @@ export default function Temoignages({ loaderData: d }: Route.ComponentProps) {
   );
 }
 
-function CarteDeclaration({ declaration: x }: { declaration: Declaration }) {
+function CarteDeclaration({ declaration: x, voir, versionFr }: { declaration: Declaration; voir: string; versionFr: string }) {
   const lang = useLang();
   const details = [
     ["Lieu", x.lieu],
@@ -195,11 +197,11 @@ function CarteDeclaration({ declaration: x }: { declaration: Declaration }) {
         )}
         <div className="rangee" style={{ marginTop: 4 }}>
           <a className="btn btn--encre btn--sm" href={x.url_video} target="_blank" rel="noopener">
-            Voir la déclaration ↗
+            {voir}
           </a>
           {x.url_video_fr && (
             <a className="btn btn--contour btn--sm" href={x.url_video_fr} target="_blank" rel="noopener">
-              Version française ↗
+              {versionFr}
             </a>
           )}
         </div>

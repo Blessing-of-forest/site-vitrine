@@ -699,7 +699,7 @@ button.carte:hover {
   align-items: center;
   gap: 20px;
   padding: 0 clamp(16px, 3.4vw, 48px);
-  min-height: 68px;
+  min-height: 88px;
 }
 .logo {
   min-width: 0;
@@ -715,9 +715,39 @@ button.carte:hover {
   color: var(--papier);
 }
 .logo__image {
-  width: 34px;
-  height: 55px;
+  width: 46px;
+  height: 75px;
   flex: 0 0 auto;
+}
+@media (max-width: 699px) {
+  .entete__barre {
+    min-height: 76px;
+  }
+  .logo__image {
+    width: 38px;
+    height: 62px;
+  }
+}
+@media (max-width: 420px) {
+  .entete__barre {
+    gap: 12px;
+  }
+  .logo__nom {
+    font-size: 15px;
+  }
+}
+/* Logo déposé dans la médiathèque : hauteur fixe, largeur selon ses proportions. */
+.logo__image--libre {
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+}
+.pied__logo {
+  align-self: flex-start;
+  width: auto;
+  max-width: 180px;
+  height: 160px;
+  object-fit: contain;
 }
 .logo__nom {
   font-family: var(--serif);
@@ -1990,4 +2020,50 @@ details.question p {
   .accueil-hero__voile {
     background: linear-gradient(180deg, rgba(27, 51, 19, 0.15) 0%, rgba(27, 51, 19, 0.2) 28%, rgba(27, 51, 19, 0.82) 46%, rgba(53, 108, 36, 0.96) 100%) !important;
   }
+}
+
+/* Lien discret vers l'interface de gestion (pied de page). */
+.pied__bas .pied__gestion {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  opacity: 0.45;
+  color: var(--clair);
+}
+.pied__bas .pied__gestion:hover,
+.pied__bas .pied__gestion:focus-visible {
+  opacity: 1;
+  color: var(--papier);
+}
+
+/* Rites et connaissances associés : liste de noms. */
+.rites-associes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 0 clamp(16px, 2vw, 32px);
+  border-top: 1px solid var(--encre);
+}
+.rites-associes li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--filet);
+}
+.rites-associes__nom {
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--encre);
+}
+.rites-associes__variantes {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--gris);
 }

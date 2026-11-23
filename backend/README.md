@@ -125,6 +125,17 @@ python manage.py importer_reprise --rapport reprise/A_VALIDER.md
 - `reprise/A_VALIDER.md` liste, contenu par contenu, ce que BOTF doit confirmer ou fournir.
 - Les textes des associations sont en Markdown (titres `###`, listes, gras), à rendre côté front.
 
+## Interface de gestion (/gestion)
+
+L'équipe gère tout le site depuis `/gestion` sur le site public, une interface sur le modèle de WordPress : tableau de bord, pages, apparence, médiathèque, actualités, projets, boutique, contacts, dons, comptes de l'équipe. L'admin Django reste disponible en secours à `ADMIN_URL`.
+
+- **API** : `/api/gestion/` (application `site_web`), réservée aux membres de l'équipe (`is_staff`) connectés avec le mot de passe et, quand `ADMIN_DOUBLE_AUTH` est actif, le code de l'application d'authentification. Mêmes protections que l'admin : blocage après 5 erreurs, jeton CSRF, session de 8 heures.
+- **Une seule configuration** : colonnes, recherche, filtres, sections des formulaires, champs en lecture seule, tableaux liés, actions groupées et droits de chaque modèle sont lus dans les `ModelAdmin` existants (`site_web/gestion/registre.py`). Pour ajouter un modèle à l'interface : l'enregistrer dans l'admin, puis l'ajouter à `MENU` (ou `ENFANTS` pour un tableau lié).
+- **Contenus des pages et apparence** : modèle `Contenu`, un document JSON par page avec la version publiée, le brouillon et les 30 dernières versions (`Revision`). La structure des pages et les textes d'origine sont décrits côté front (`frontend/app/contenus/registre/`) : l'API ne garde que ce que l'équipe a modifié. Lecture publique : `GET /api/contenus/<page>/` (`?apercu=1` renvoie le brouillon à l'équipe connectée).
+- **Médiathèque** : modèle `Media` (JPG, PNG, WebP, PDF ; jamais de SVG), avec versions WebP allégées pour les images.
+- **Comptes** : les administrateurs principaux créent les comptes, choisissent les rôles (groupes « Rédaction », « Trésorerie ») et activent la double authentification (QR code et codes de secours affichés une seule fois). Le premier compte se crée en ligne de commande : `python manage.py createsuperuser`, puis `python manage.py activer_double_auth <identifiant>`.
+- **Nginx** : le site et l'API doivent être servis sous la même adresse. `/api/` et `/media/` vont à Django, le reste au serveur Node du front. Si le domaine du site diffère de celui reçu par Django, l'ajouter à `CSRF_TRUSTED_ORIGINS`.
+
 ## Tests
 
 ```bash

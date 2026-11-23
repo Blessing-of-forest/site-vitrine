@@ -112,6 +112,7 @@ class Piste(models.Model):
 
     class Meta:
         verbose_name = "morceau"
+        verbose_name_plural = "morceaux"
         ordering = ["numero"]
         constraints = [models.UniqueConstraint(fields=("oeuvre", "numero"), name="piste_numero_unique")]
 

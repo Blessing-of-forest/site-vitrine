@@ -3,7 +3,9 @@ import { Link } from "react-router";
 import type { Route } from "./+types/boutique-musique";
 import { LecteurAudio } from "~/components/Lecteur";
 import { Banniere, CadrePhoto, Image } from "~/components/Ui";
-import { charger } from "~/lib/api.server";
+import { Sections, useContenu } from "~/contenus/rendu";
+import type { DocContenu } from "~/contenus/types";
+import { charger, chargerContenu } from "~/lib/api.server";
 import { prix } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
@@ -16,11 +18,12 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [artistes, oeuvres] = await Promise.all([
+  const [contenu, artistes, oeuvres] = await Promise.all([
+    chargerContenu(request, lang, "boutique-musique"),
     charger<Artiste[]>(request, lang, "boutique/artistes/"),
     charger<Oeuvre[]>(request, lang, "boutique/oeuvres/", { query: { genre: "traditionnel" } }),
   ]);
-  return { traditionnelles: oeuvres, modernes: artistes.filter((a) => a.genre === "contemporain") };
+  return { contenu, traditionnelles: oeuvres, modernes: artistes.filter((a) => a.genre === "contemporain") };
 }
 
 /**
@@ -63,26 +66,29 @@ function Pochette({ oeuvre }: { oeuvre: OeuvreResume }) {
 
 export default function BoutiqueMusique({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
-  return (
-    <>
-      <Banniere photo="banniere-musique" alt="Visuel du projet musical Missambo" legende="Visuel du projet Missambo, Yann Guignon" cadrage="50% 50%" style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
+  const c = useContenu("boutique-musique", d.contenu as DocContenu);
+  const { banniere, traditionnelles, modernes } = c.s;
+  const rendus = {
+    banniere: () => (
+      <Banniere image={banniere.photo} alt={banniere.photo?.alt ?? ""} legende={banniere.legende} cadrage={banniere.cadrage} style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
         <div className="wrap pile" style={{ gap: 20 }}>
-          <p className="kicker">Boutique</p>
+          <p className="kicker">{banniere.kicker}</p>
           <h1 className="h1" style={{ fontSize: "clamp(42px,6vw,88px)" }}>
-            Produits musicaux
+            {banniere.titre}
           </h1>
           <p className="lead" style={{ color: "var(--clair-2)" }}>
-            Musiques traditionnelles et modernes d'artistes gabonais, produites avec BOTF. Écoutez un extrait, puis achetez l'album sur la plateforme de votre choix.
+            {banniere.texte}
           </p>
         </div>
       </Banniere>
-
+    ),
+    traditionnelles: () => (
       <section className="sec sec--papier">
         <div className="wrap pile" style={{ gap: 28 }}>
           <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
-            <p className="kicker">A · Musiques traditionnelles</p>
-            <h2 className="h2">Les projets traditionnels</h2>
-            <p className="texte">Albums enregistrés avec des maîtres de la musique traditionnelle gabonaise. Les recettes de la musique reviennent entièrement aux artistes.</p>
+            <p className="kicker">{traditionnelles.kicker}</p>
+            <h2 className="h2">{traditionnelles.titre}</h2>
+            <p className="texte">{traditionnelles.texte}</p>
           </div>
           {d.traditionnelles.length === 0 && <p className="vide">Les albums seront bientôt disponibles.</p>}
           <div className="grille grille--fill" style={{ ["--min" as string]: "250px", gap: "32px 24px" }}>
@@ -108,12 +114,13 @@ export default function BoutiqueMusique({ loaderData: d }: Route.ComponentProps)
           </div>
         </div>
       </section>
-
+    ),
+    modernes: () => (
       <section className="sec sec--papier2">
         <div className="wrap pile" style={{ gap: 28 }}>
           <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
-            <p className="kicker">B · Musiques modernes</p>
-            <h2 className="h2">Les projets modernes</h2>
+            <p className="kicker">{modernes.kicker}</p>
+            <h2 className="h2">{modernes.titre}</h2>
           </div>
           {d.modernes.length === 0 && <p className="vide">Les projets modernes seront bientôt présentés.</p>}
           <div className="pile" style={{ gap: "clamp(32px,4vw,56px)" }}>
@@ -131,7 +138,7 @@ export default function BoutiqueMusique({ loaderData: d }: Route.ComponentProps)
                       <span className="statut statut--a-venir" style={{ alignSelf: "flex-start" }}>
                         À venir
                       </span>
-                      <span className="texte-doux">Présentation, extraits et liens de vente bientôt disponibles.</span>
+                      <span className="texte-doux">{modernes.a_venir}</span>
                     </div>
                   ) : (
                     <div className="grille grille--fill" style={{ ["--min" as string]: "250px", gap: "32px 24px" }}>
@@ -153,7 +160,11 @@ export default function BoutiqueMusique({ loaderData: d }: Route.ComponentProps)
           </div>
         </div>
       </section>
-
+    ),
+  };
+  return (
+    <>
+      <Sections page={c} rendus={rendus} />
       <section className="sec--papier" style={{ padding: "40px var(--gouttiere)" }}>
         <div className="wrap rangee">
           <Link className="btn btn--contour" to={lien(lang, "boutique/artisanat")}>

@@ -3,11 +3,14 @@ import { Link, type ShouldRevalidateFunctionArgs, useSearchParams } from "react-
 
 import type { Route } from "./+types/projets";
 import { CarteGabon, IconeMarqueur, Image, type PointGabon } from "~/components/Ui";
-import { charger, chargerOuRepli } from "~/lib/api.server";
+import { charger, chargerContenu, chargerOuRepli } from "~/lib/api.server";
 import { MARQUEURS } from "~/lib/format";
 import { projeter } from "~/lib/gabon";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
+import { LienContenu, Paragraphes as ParagraphesContenu, useContenu } from "~/contenus/rendu";
+import type { DocContenu } from "~/contenus/types";
+
 import type { AssociationResume, Carte, Lang, Referentiel, TypeMarqueur } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => [
@@ -17,7 +20,8 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [associations, carte, provinces, domaines, rites] = await Promise.all([
+  const [contenu, associations, carte, provinces, domaines, rites] = await Promise.all([
+    chargerContenu(request, lang, "projets"),
     charger<AssociationResume[]>(request, lang, "associations/"),
     chargerOuRepli<Carte>(request, lang, "associations/carte/", { type: "FeatureCollection", features: [] }),
     chargerOuRepli<Referentiel[]>(request, lang, "provinces/", []),
@@ -25,7 +29,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     chargerOuRepli<Referentiel[]>(request, lang, "rites/", []),
   ]);
   const positions = Object.fromEntries(carte.features.map((f) => [f.properties.slug, projeter(...f.geometry.coordinates)]));
-  return { associations: associations.map((a) => ({ ...a, position: positions[a.slug] ?? null })), provinces, domaines, rites };
+  return { contenu, associations: associations.map((a) => ({ ...a, position: positions[a.slug] ?? null })), provinces, domaines, rites };
 }
 
 // Les filtres ne changent que l'affichage : inutile de réinterroger l'API.
@@ -45,6 +49,7 @@ const NOTES: Record<TypeMarqueur, string> = {
 
 export default function Projets({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
+  const entete = useContenu("projets", d.contenu as DocContenu).s.entete;
   const [params, setParams] = useSearchParams();
   const [selection, setSelection] = useState<string | null>(null);
   const [survol, setSurvol] = useState<string | null>(null);
@@ -93,14 +98,18 @@ export default function Projets({ loaderData: d }: Route.ComponentProps) {
       <div className="pile" style={{ maxWidth: 1320, margin: "0 auto", gap: 24 }}>
         <div className="entete-sec">
           <div className="pile" style={{ gap: 12 }}>
-            <p className="kicker">Annuaire · {new Set(d.associations.map((a) => a.province?.slug).filter(Boolean)).size} provinces</p>
+            <p className="kicker">
+              {entete.kicker} · {new Set(d.associations.map((a) => a.province?.slug).filter(Boolean)).size} provinces
+            </p>
             <h1 className="h1" style={{ fontSize: "clamp(38px,4.8vw,72px)" }}>
-              Projets et associations
+              {entete.titre}
             </h1>
           </div>
-          <p style={{ fontSize: 15, lineHeight: 1.5, color: "var(--clair)", maxWidth: "46ch" }}>
-            Les localisations sont publiées à l'échelle du village seulement, arrondies à environ un kilomètre. Celles des temples restent volontairement approximatives.
-          </p>
+          {entete.texte && (
+            <p style={{ fontSize: 15, lineHeight: 1.5, color: "var(--clair)", maxWidth: "46ch" }}>
+              {entete.texte}
+            </p>
+          )}
         </div>
 
         <div className="filtres filtres--sombre">

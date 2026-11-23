@@ -81,6 +81,29 @@ Tous les contenus repris sont importés **non publiés**. Pour chacun, vérifier
 - Ancienne page : https://blessingsoftheforest.org/yazo-communaute/
 - Logo de l'association à fournir (facultatif).
 
+### Bwete Mombe
+
+- Province : Moyen-Ogooué, Bilandzambi (Lambaréné)
+- Position : ancienne carte
+- Ancienne page : 
+- Position : même village que Y'Azo Communauté (Bilandzambi), point décalé d'environ 3 km pour rester distinct sur la carte.
+- Photos reprises de la galerie de Y'Azo Communauté, en attendant des photos propres à la fédération. Logo à fournir.
+
+### Space for Giants
+
+- Province : Estuaire, Libreville
+- Position : ancienne carte
+- Ancienne page : https://www.spaceforgiants.org/
+- Position : bureau de Space for Giants Gabon à Libreville (lien Google Maps transmis par BOTF).
+
+### Conservation Justice
+
+- Province : Estuaire, Libreville
+- Position : ancienne carte
+- Ancienne page : http://www.conservation-justice.org/fr/
+- Position : adresse du lien Google Maps transmis par BOTF (« Cabinet Nkea & Associés », Libreville) : à confirmer comme adresse de Conservation Justice.
+- Photos de petite taille (460 px environ) : en fournir de plus grandes si possible.
+
 Photos : l'accord de droit à l'image signé entre BOTF et chaque association les couvre toutes ; elles sont importées visibles, avec pour légende le nom de l'association et son village. Les positions sont arrondies à environ 1 km sur le site.
 
 ## Chiffres clés
@@ -93,11 +116,10 @@ Source commune : rapport d'activité BOTF de janvier 2025 à septembre 2026 (con
 - Villageois formés et équipés : 280
 - Activités génératrices de revenus : 27
 - Villages accompagnés : 56
-- Gabonais impactés : +10000
+- Traditionalistes gabonais impactés : +12500
 - Participants à la tournée nationale : 910
 - Conférences internationales : 4
 - Brevets surveillés : 1382
-- Pratiquants bwete mobilisés : ≈600
 - Temples réunis en coalition nationale : 155
 - Temples et bâtiments construits ou rénovés : 40
 - Veillées du rite Dissumba : 4

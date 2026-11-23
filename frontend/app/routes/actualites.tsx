@@ -3,10 +3,13 @@ import { Link, useSearchParams } from "react-router";
 import type { Route } from "./+types/actualites";
 import { Pagination } from "~/components/Pagination";
 import { Image } from "~/components/Ui";
-import { chargerOuRepli, pageVide } from "~/lib/api.server";
+import { chargerContenu, chargerOuRepli, pageVide } from "~/lib/api.server";
 import { date, TYPES_ACTUALITE } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
+import { LienContenu, Paragraphes as ParagraphesContenu, useContenu } from "~/contenus/rendu";
+import type { DocContenu } from "~/contenus/types";
+
 import type { Actualite, Lang, Page, Referentiel, TypeActualite } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => [
@@ -21,13 +24,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const theme = url.searchParams.get("theme") ?? "";
   const page = url.searchParams.get("page") ?? "";
   const avecAgenda = !page && (!type || type === "evenement");
-  const [actualites, agenda, themes] = await Promise.all([
+  const [contenu, actualites, agenda, themes] = await Promise.all([
+    chargerContenu(request, lang, "actualites"),
     chargerOuRepli<Page<Actualite>>(request, lang, "actualites/", pageVide(), { query: { type, theme, page } }),
     avecAgenda ? chargerOuRepli<Page<Actualite>>(request, lang, "actualites/", pageVide(), { query: { a_venir: true, theme } }) : Promise.resolve(pageVide<Actualite>()),
     chargerOuRepli<Referentiel[]>(request, lang, "themes/", []),
   ]);
   const aVenir = new Set(agenda.results.map((a) => a.slug));
-  return { aVenir: agenda.results, liste: { ...actualites, results: actualites.results.filter((a) => !aVenir.has(a.slug)) }, themes };
+  return { contenu, aVenir: agenda.results, liste: { ...actualites, results: actualites.results.filter((a) => !aVenir.has(a.slug)) }, themes };
 }
 
 const TYPES: TypeActualite[] = ["presse", "evenement", "production", "actualite"];
@@ -35,6 +39,7 @@ const TYPES: TypeActualite[] = ["presse", "evenement", "production", "actualite"
 export default function Actualites({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
   const [params] = useSearchParams();
+  const entete = useContenu("actualites", d.contenu as DocContenu).s.entete;
   const type = params.get("type") ?? "";
   const theme = params.get("theme") ?? "";
   const vers = (cle: "type" | "theme", valeur: string) => {
@@ -49,7 +54,12 @@ export default function Actualites({ loaderData: d }: Route.ComponentProps) {
   return (
     <section className="sec--papier" style={{ padding: "clamp(48px,7vw,104px) var(--gouttiere)" }}>
       <div className="wrap pile" style={{ gap: 24 }}>
-        <h1 className="h1 h1--page">Actualités</h1>
+        <h1 className="h1 h1--page">{entete.titre}</h1>
+        {entete.texte && (
+          <div className="pile" style={{ gap: 10, maxWidth: 760, fontSize: 18, lineHeight: 1.6, color: "var(--encre-2)" }}>
+            <ParagraphesContenu texte={entete.texte} />
+          </div>
+        )}
         <div role="group" aria-label="Type" className="rangee" style={{ gap: 8 }}>
           {["", ...TYPES].map((x) => (
             <Link key={x} to={vers("type", x)} preventScrollReset className="puce" aria-current={type === x ? "true" : undefined}>

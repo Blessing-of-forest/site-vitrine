@@ -3,10 +3,13 @@ import { Form, Link, redirect, useNavigation, useSearchParams } from "react-rout
 
 import type { Route } from "./+types/agir";
 import { CarteChiffre } from "~/components/Ui";
-import { api, chargerOuRepli, erreursChamps } from "~/lib/api.server";
+import { api, chargerContenu, chargerOuRepli, erreursChamps } from "~/lib/api.server";
 import { EMAIL, nombre } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
+import { LienContenu, Paragraphes as ParagraphesContenu, useContenu } from "~/contenus/rendu";
+import type { DocContenu } from "~/contenus/types";
+
 import type { Chiffre, ConfigurationDons, Lang } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => [
@@ -16,11 +19,12 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [configuration, chiffres] = await Promise.all([
+  const [contenu, configuration, chiffres] = await Promise.all([
+    chargerContenu(request, lang, "agir"),
     chargerOuRepli<ConfigurationDons | null>(request, lang, "dons/configuration/", null),
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "projets" } }),
   ]);
-  return { configuration, villages: chiffres.find((c) => /villag|aldea/i.test(c.libelle)) ?? null };
+  return { contenu, configuration, villages: chiffres.find((c) => /villag|aldea/i.test(c.libelle)) ?? null };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -290,19 +294,20 @@ export default function Agir({ loaderData: d, actionData }: Route.ComponentProps
   const lang = useLang();
   const [params, setParams] = useSearchParams();
   const onglet = params.get("onglet") === "partenaire" ? "partenaire" : "don";
+  const { entete, don, partenaire } = useContenu("agir", d.contenu as DocContenu).s;
   return (
     <section className="sec--papier" style={{ padding: "clamp(48px,7vw,104px) var(--gouttiere)" }}>
       <div className="pile" style={{ maxWidth: 1100, margin: "0 auto", gap: 28 }}>
         <div className="pile" style={{ gap: 14 }}>
-          <p className="kicker">Agir</p>
-          <h1 className="h1 h1--page">Soutenir la protection de l'iboga</h1>
+          <p className="kicker">{entete.kicker}</p>
+          <h1 className="h1 h1--page">{entete.titre}</h1>
         </div>
         {params.get("annule") && <p className="erreur-bloc" style={{ color: "var(--encre)", background: "var(--papier-2)" }}>Paiement annulé : aucun montant n'a été prélevé.</p>}
         <div role="tablist" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {(
             [
-              ["don", "Soutenir"],
-              ["partenaire", "Devenir partenaire"],
+              ["don", entete.onglet_don],
+              ["partenaire", entete.onglet_partenaire],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -327,11 +332,9 @@ export default function Agir({ loaderData: d, actionData }: Route.ComponentProps
             )}
             <div className="pile" style={{ gap: 16 }}>
               <h2 className="serif" style={{ fontSize: 30, fontWeight: 400, lineHeight: 1.1 }}>
-                Votre don finance le plaidoyer et le terrain
+                {don.titre}
               </h2>
-              <p style={{ fontSize: 16, lineHeight: 1.6, color: "var(--encre-2)" }}>
-                Priorités 2026 : tenue des Assises nationales, création de la Fédération nationale Bwete Mombe, mission officielle aux États-Unis, poursuite des pépinières et des bourses.
-              </p>
+              <ParagraphesContenu texte={don.texte} style={{ fontSize: 16, lineHeight: 1.6, color: "var(--encre-2)" }} />
               {d.villages && (
                 <div className="sur-sombre" style={{ borderRadius: 6, overflow: "hidden" }}>
                   <CarteChiffre chiffre={d.villages} illustration={false} />
@@ -344,14 +347,10 @@ export default function Agir({ loaderData: d, actionData }: Route.ComponentProps
             <FormulairePartenaire resultat={actionData} />
             <div className="pile" style={{ gap: 14 }}>
               <h2 className="serif" style={{ fontSize: 30, fontWeight: 400, lineHeight: 1.1 }}>
-                Devenir partenaire
+                {partenaire.titre}
               </h2>
-              <p style={{ fontSize: 16, lineHeight: 1.6, color: "var(--encre-2)" }}>
-                Institutions, ONG, fondations, recherche et médias : construisons des partenariats qui respectent l'origine gabonaise des savoirs.
-              </p>
-              <Link className="btn btn--contour btn--sm" style={{ alignSelf: "flex-start" }} to={lien(lang, "plaidoyer/vision#charte")}>
-                Signer d'abord la charte →
-              </Link>
+              <ParagraphesContenu texte={partenaire.texte} style={{ fontSize: 16, lineHeight: 1.6, color: "var(--encre-2)" }} />
+              <LienContenu valeur={partenaire.bouton} className="btn btn--contour btn--sm" style={{ alignSelf: "flex-start" }} />
             </div>
           </div>
         )}

@@ -4,17 +4,11 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
 
 import { FormulaireNewsletter } from "~/components/Newsletter";
+import { SiteContexte } from "~/contenus/contexte";
+import { adresse, ImageContenu } from "~/contenus/rendu";
+import { useApparence } from "~/contenus/site";
 import { LANGUES, useLang, useTextes } from "~/lib/i18n";
 import { cheminSansLangue, lien, SECTIONS, sectionCourante, SOUS_PAGES, sousPageActive } from "~/lib/navigation";
-
-export const RESEAUX = [
-  { nom: "Facebook", url: "https://www.facebook.com/BlessingsOfTheForest" },
-  { nom: "Facebook · IboGuardians", url: "https://www.facebook.com/groups/iboga/" },
-  { nom: "Instagram", url: "https://www.instagram.com/blessingsoftheforest/" },
-  { nom: "TikTok", url: "https://www.tiktok.com/@botfgabon" },
-  { nom: "YouTube", url: "https://www.youtube.com/@blessingsoftheforest" },
-  { nom: "LinkedIn", url: "https://www.linkedin.com/company/blessings-of-the-forest-gabon/" },
-];
 
 const AgirContexte = createContext<{ ouvrir: () => void }>({ ouvrir: () => {} });
 export const useAgir = () => useContext(AgirContexte);
@@ -62,21 +56,30 @@ function Entete({ ouvrirMenu, ouvrirAgir }: { ouvrirMenu: () => void; ouvrirAgir
   const chemin = cheminSansLangue(useLocation().pathname);
   const section = sectionCourante(chemin);
   const sous = section ? SOUS_PAGES[section] : undefined;
+  const a = useApparence();
+  const contexte = useContext(SiteContexte);
+  const versBandeau = adresse(a.bandeau?.lien, lang) ?? lien(lang, "faq");
   return (
     <>
-      <Link className="bandeau" to={lien(lang, "faq")}>
-        <span>{t.bandeau}</span>
-        <span aria-hidden="true" style={{ fontWeight: 400 }}>
-          · FAQ →
-        </span>
-      </Link>
+      {(contexte?.visible("bandeau") ?? true) && (
+        <Link className="bandeau" to={versBandeau}>
+          <span>{t.bandeau}</span>
+          <span aria-hidden="true" style={{ fontWeight: 400 }}>
+            {versBandeau.endsWith("/faq") ? " · FAQ →" : " →"}
+          </span>
+        </Link>
+      )}
       <header className="entete">
         <div className="entete__barre">
           <Link to={lien(lang)} className="logo" aria-label={t.accueil}>
-            <img className="logo__image" src="/logo/botf-blanc-120.webp" srcSet="/logo/botf-blanc-120.webp 1x, /logo/botf-blanc-320.webp 2.6x" width={34} height={55} alt="" />
+            {a.identite?.logo?.url === "/logo/botf-blanc-320.webp" ? (
+              <img className="logo__image" src="/logo/botf-blanc-120.webp" srcSet="/logo/botf-blanc-120.webp 1x, /logo/botf-blanc-320.webp 2.6x" width={46} height={75} alt="" />
+            ) : (
+              <ImageContenu image={a.identite?.logo} alt="" className="logo__image logo__image--libre" prioritaire />
+            )}
             <span style={{ minWidth: 0 }}>
-              <span className="logo__nom">Blessings of the Forest</span>
-              <span className="logo__sous">BOTF · GABON</span>
+              <span className="logo__nom">{a.identite?.nom}</span>
+              {a.identite?.sous_titre && <span className="logo__sous">{a.identite.sous_titre}</span>}
             </span>
           </Link>
           <nav aria-label={t.navPrincipale} className="nav-principale desk">
@@ -211,12 +214,15 @@ function PanneauAgir({ fermer }: { fermer: () => void }) {
 function Pied({ contact }: { contact: string }) {
   const lang = useLang();
   const t = useTextes();
+  const a = useApparence();
   const { ouvrir } = useAgir();
+  const pied = a.pied ?? {};
+  const reseaux = (pied.reseaux ?? []) as { _id: string; nom: string; url: string }[];
   return (
     <footer className="pied">
       <div className="wrap grille" style={{ ["--min" as string]: "220px", gap: 40 }}>
         <div className="pile" style={{ gap: 14 }}>
-          <img src="/logo/botf-blanc-320.webp" width={98} height={160} alt="Blessings of the Forest" loading="lazy" style={{ alignSelf: "flex-start" }} />
+          <ImageContenu image={a.identite?.logo} alt={a.identite?.nom} className="pied__logo" />
           <p className="serif" style={{ fontSize: 26, lineHeight: 1.15, color: "var(--papier)" }}>
             {t.devise}
           </p>
@@ -228,16 +234,15 @@ function Pied({ contact }: { contact: string }) {
           <p className="mono" style={{ letterSpacing: ".12em" }}>
             {t.contact.toUpperCase()}
           </p>
-          <p>
-            <strong style={{ color: "var(--papier)", fontWeight: 600 }}>Royaume-Uni</strong>
-            <br />
-            Blessings Of The Forest C.I.C, The Wain House, Stretfordbury, Leominster, Herefordshire, HR6 0LP
-          </p>
-          <p>
-            <strong style={{ color: "var(--papier)", fontWeight: 600 }}>Gabon</strong>
-            <br />
-            ONG Blessings Of The Forest Gabon, B.P. 1122, Résidence Jeanne et Blanche, Quartier Louis, Libreville
-          </p>
+          {[1, 2].map((n) =>
+            pied[`adresse_${n}`] ? (
+              <p key={n}>
+                <strong style={{ color: "var(--papier)", fontWeight: 600 }}>{pied[`adresse_${n}_titre`]}</strong>
+                <br />
+                {pied[`adresse_${n}`]}
+              </p>
+            ) : null,
+          )}
           <p>
             <a href={`mailto:${contact}`}>{contact}</a>
           </p>
@@ -246,11 +251,13 @@ function Pied({ contact }: { contact: string }) {
           <p className="mono" style={{ letterSpacing: ".12em" }}>
             {t.reseaux.toUpperCase()}
           </p>
-          {RESEAUX.map((r) => (
-            <a key={r.url} href={r.url} rel="noopener" target="_blank">
-              {r.nom}
-            </a>
-          ))}
+          {reseaux
+            .filter((r) => adresse(r.url, lang))
+            .map((r) => (
+              <a key={r._id} href={adresse(r.url, lang)!} rel="noopener" target="_blank">
+                {r.nom}
+              </a>
+            ))}
           <p className="mono" style={{ letterSpacing: ".12em", marginTop: 12 }}>
             {t.rubriques.toUpperCase()}
           </p>
@@ -264,11 +271,20 @@ function Pied({ contact }: { contact: string }) {
         </div>
       </div>
       <div className="pied__bas">
-        <span>© {new Date().getFullYear()} Blessings of the Forest</span>
+        <span>
+          © {new Date().getFullYear()} {a.identite?.nom}
+        </span>
         <Link to={lien(lang, "a-propos#mentions")}>{t.mentions}</Link>
         <Link to={lien(lang, "a-propos#confidentialite")}>{t.confidentialite}</Link>
         <Link to={lien(lang, "a-propos#accessibilite")}>{t.accessibilite}</Link>
-        <Link to={lien(lang, "faq")}>{t.bandeau}</Link>
+        {pied.lien_bas?.libelle && adresse(pied.lien_bas.url, lang) && <Link to={adresse(pied.lien_bas.url, lang)!}>{pied.lien_bas.libelle}</Link>}
+        {/* Accès discret à l'interface de gestion, pour l'équipe. */}
+        <a href="/gestion" className="pied__gestion" aria-label="Espace d'administration" title="Espace d'administration" rel="nofollow">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+        </a>
       </div>
     </footer>
   );

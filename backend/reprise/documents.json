@@ -143,8 +143,10 @@
  },
  {
   "slug": "rapport-porta-sophia-brevets-iboga",
+  "diffusion_bloquee": true,
   "a_valider": [
-   "Année de publication à confirmer."
+   "Année de publication à confirmer.",
+   "Diffusion bloquée jusqu'à l'avis du juriste."
   ],
   "categorie": "etude",
   "annee": 2026,

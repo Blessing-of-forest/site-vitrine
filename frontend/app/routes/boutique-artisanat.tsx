@@ -1,9 +1,12 @@
 import { Link } from "react-router";
 
 import type { Route } from "./+types/boutique-artisanat";
+import { idYoutube } from "~/components/Lecteur";
 import { Image } from "~/components/Ui";
 import { VideoFond } from "~/components/VideoFond";
-import { chargerOuRepli } from "~/lib/api.server";
+import { Paragraphes, Sections, TexteMd, useContenu } from "~/contenus/rendu";
+import type { DocContenu, Element } from "~/contenus/types";
+import { chargerContenu, chargerOuRepli } from "~/lib/api.server";
 import { prix } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
@@ -15,125 +18,109 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  return { produits: await chargerOuRepli<ProduitArtisanal[]>(request, params.lang as Lang, "boutique/artisanat/", []) };
+  const lang = params.lang as Lang;
+  const [contenu, produits] = await Promise.all([
+    chargerContenu(request, lang, "boutique-artisanat"),
+    chargerOuRepli<ProduitArtisanal[]>(request, lang, "boutique/artisanat/", []),
+  ]);
+  return { contenu, produits };
 }
-
-// Bandeau : reportage vidéo sur la confection des pagnes, lu à partir de 3 min 10 s.
-const VIDEO = "UXbjCr5JYyY";
-
-const MOTIFS = [
-  ["Les feuilles", "Elles symbolisent la médecine et les propriétés thérapeutiques."],
-  ["La lune", "Un symbole majeur dans le Bwiti."],
-  ["Le soleil", "Un motif qui évoque la lumière et l'énergie spirituelle."],
-  ["La queue d'oiseau", "Un motif complexe et figuratif."],
-];
 
 export default function BoutiqueArtisanat({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
+  const c = useContenu("boutique-artisanat", d.contenu as DocContenu);
+  const { banniere, histoire, symbolique, galerie } = c.s;
   const enVente = d.produits.some((p) => p.disponible);
-  return (
-    <>
+  const video = idYoutube(String(banniere.video ?? "")) ?? (/^[\w-]{11}$/.test(String(banniere.video ?? "")) ? String(banniere.video) : null);
+  const debut = Number(banniere.debut) || 0;
+  const rendus = {
+    banniere: () => (
       <section className="sec--vert" style={{ position: "relative", minHeight: "clamp(460px,44vw,620px)", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
-        <VideoFond id={VIDEO} debut={190} titre="Confection des pagnes traditionnels au Gabon" />
+        {video && <VideoFond id={video} debut={debut} titre={banniere.credit || banniere.titre} />}
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,rgba(27,51,19,.85) 0%,rgba(27,51,19,.5) 50%,rgba(27,51,19,.15) 85%),linear-gradient(0deg,rgba(27,51,19,.7) 0%,rgba(27,51,19,0) 55%)" }} />
-        <a className="mono desk credit-video" href={`https://www.youtube.com/watch?v=${VIDEO}&t=190s`} target="_blank" rel="noopener">
-          VIDÉO : LA CONFECTION DES PAGNES ↗
-        </a>
+        {video && banniere.credit && (
+          <a className="mono desk credit-video" href={`https://www.youtube.com/watch?v=${video}${debut ? `&t=${debut}s` : ""}`} target="_blank" rel="noopener">
+            {String(banniere.credit).toUpperCase()} ↗
+          </a>
+        )}
         <div className="wrap pile" style={{ position: "relative", width: "100%", padding: "clamp(48px,7vw,96px) var(--gouttiere)", gap: 20 }}>
-          <p className="kicker">Boutique</p>
+          <p className="kicker">{banniere.kicker}</p>
           <h1 className="h1" style={{ fontSize: "clamp(42px,6vw,88px)" }}>
-            Produits artisanaux
+            {banniere.titre}
           </h1>
           <p className="lead" style={{ color: "var(--clair-2)", maxWidth: "52ch" }}>
-            Le pagne traditionnel ne se réduit pas à une simple pièce d'étoffe : au Gabon, il est un support d'expression culturelle, spirituelle et identitaire.
+            {banniere.texte}
           </p>
         </div>
       </section>
-
+    ),
+    histoire: () => (
       <section className="sec sec--papier">
         <div className="wrap grille" style={{ ["--min" as string]: "320px", gap: "clamp(32px,5vw,72px)", alignItems: "start" }}>
-          <div className="pile" style={{ gap: 14 }}>
-            <p className="kicker">01 · Histoire</p>
-            <h2 className="h2">De la fibre végétale aux textiles modernes</h2>
-            <p className="texte">
-              Avant l'introduction du tissu wax contemporain au Gabon, les coutumes imposaient l'usage exclusif de matériaux d'origine végétale ou animale pour confectionner
-              les vêtements. Les habits traditionnels étaient façonnés avec soin à partir de feuilles de raphia tissées à la main.
-            </p>
-            <p className="texte">
-              Avec le temps et l'arrivée de nouvelles étoffes, la fabrication des pagnes a conservé ses méthodes artisanales et la transmission de ses codes visuels.
-            </p>
-          </div>
-          <div className="pile" style={{ gap: 14 }}>
-            <p className="kicker">02 · Savoir-faire</p>
-            <h2 className="h2">Artisanat et autonomie des femmes</h2>
-            <p className="texte">
-              Des artisanes, à l'image d'Habibetu Condo (nom de baptême Nando), sélectionnent leurs étoffes au marché de Baseline avant de les façonner et de les ajuster en
-              atelier.
-            </p>
-            <p className="texte">
-              Grâce à des initiatives soutenues par Blessings Of The Forest et le village d'Abando, la fabrication des pagnes est une activité génératrice de revenus. Ces
-              programmes permettent aux femmes d'acquérir divers savoir-faire artisanaux (confection de tissus traditionnels, tricot de chapeaux), renforçant leur autonomie tout
-              en préservant l'héritage culturel.
-            </p>
-          </div>
+          {(["histoire", "savoir"] as const).map((bloc) => (
+            <div key={bloc} className="pile texte" style={{ gap: 14 }}>
+              <p className="kicker">{histoire[`${bloc}_kicker`]}</p>
+              <h2 className="h2">{histoire[`${bloc}_titre`]}</h2>
+              <TexteMd texte={histoire[`${bloc}_texte`]} simple />
+            </div>
+          ))}
         </div>
       </section>
-
+    ),
+    symbolique: () => (
       <section className="sec sec--vert">
         <div className="wrap pile" style={{ gap: 28 }}>
           <div className="pile" style={{ gap: 14, maxWidth: 760 }}>
-            <p className="kicker">03 · Symbolique</p>
-            <h2 className="h2">Symbolisme spirituel et tradition Bwiti</h2>
-            <p className="texte">
-              Dans la confection du pagne traditionnel, le choix des motifs et des couleurs n'est jamais le fruit du hasard. Chaque élément graphique porte une charge symbolique
-              liée aux croyances et aux rites locaux, en particulier dans la tradition Bwiti.
-            </p>
+            <p className="kicker">{symbolique.kicker}</p>
+            <h2 className="h2">{symbolique.titre}</h2>
+            <Paragraphes texte={symbolique.texte} className="texte" />
           </div>
           <div className="grille" style={{ ["--min" as string]: "220px", gap: 1, background: "rgba(243,239,228,.16)", border: "1px solid rgba(243,239,228,.16)" }}>
-            {MOTIFS.map(([titre, texte]) => (
-              <div key={titre} className="pile" style={{ background: "var(--foret)", padding: 22, gap: 8 }}>
-                <span className="mono" style={{ letterSpacing: ".14em", color: "var(--clair)" }}>
-                  MOTIF SACRÉ
+            {(symbolique.motifs as (Element & { titre: string; texte: string })[]).map((m) => (
+              <div key={m._id} className="pile" style={{ background: "var(--foret)", padding: 22, gap: 8 }}>
+                <span className="mono" style={{ letterSpacing: ".14em", color: "var(--clair)", textTransform: "uppercase" }}>
+                  {symbolique.motif_etiquette}
                 </span>
                 <strong className="serif" style={{ fontSize: 24, fontWeight: 500 }}>
-                  {titre}
+                  {m.titre}
                 </strong>
-                <span style={{ fontSize: 15, lineHeight: 1.55, color: "var(--clair-2)" }}>{texte}</span>
+                <span style={{ fontSize: 15, lineHeight: 1.55, color: "var(--clair-2)" }}>{m.texte}</span>
               </div>
             ))}
           </div>
           <div className="grille" style={{ ["--min" as string]: "300px", gap: 24 }}>
             <div className="pile" style={{ gap: 10 }}>
               <div style={{ display: "flex", gap: 6 }} aria-hidden="true">
-                {["#b3261e", "#f3efe4", "#111"].map((c) => (
-                  <span key={c} style={{ width: 28, height: 28, borderRadius: "50%", background: c, border: "1px solid rgba(243,239,228,.5)" }} />
+                {["#b3261e", "#f3efe4", "#111"].map((couleur) => (
+                  <span key={couleur} style={{ width: 28, height: 28, borderRadius: "50%", background: couleur, border: "1px solid rgba(243,239,228,.5)" }} />
                 ))}
               </div>
               <strong className="serif" style={{ fontSize: 24, fontWeight: 500 }}>
-                La triade sacrée
+                {symbolique.triade_titre}
               </strong>
-              <p className="texte">Une combinaison visuelle marquante réunit le rouge, le blanc et le noir, couleurs fondamentales de la tradition.</p>
+              <p className="texte">{symbolique.triade_texte}</p>
             </div>
             <div className="pile" style={{ gap: 10 }}>
               <strong className="serif" style={{ fontSize: 24, fontWeight: 500 }}>
-                L'identité nationale
+                {symbolique.identite_titre}
               </strong>
-              <p className="texte">Ces couleurs traditionnelles sont parfois associées aux teintes du drapeau gabonais, liant ainsi le patrimoine spirituel à l'identité nationale.</p>
+              <p className="texte">{symbolique.identite_texte}</p>
             </div>
           </div>
         </div>
       </section>
-
+    ),
+    galerie: () => (
       <section className="sec sec--papier">
         <div className="wrap pile" style={{ gap: 28 }}>
           <div className="entete-sec">
             <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
-              <p className="kicker">Galerie</p>
-              <h2 className="h2">Les pagnes</h2>
+              <p className="kicker">{galerie.kicker}</p>
+              <h2 className="h2">{galerie.titre}</h2>
             </div>
-            {!enVente && <span className="statut statut--en-cours">Bientôt disponibles à la vente</span>}
+            {!enVente && galerie.mention && <span className="statut statut--en-cours">{galerie.mention}</span>}
           </div>
-          {d.produits.length === 0 && <p className="vide">La galerie des pagnes sera bientôt en ligne.</p>}
+          {d.produits.length === 0 && <p className="vide">{galerie.vide}</p>}
           <ul className="galerie" style={{ ["--min" as string]: "220px" }}>
             {d.produits.map((p) => (
               <li key={p.slug} className="pile" style={{ gap: 10 }}>
@@ -150,14 +137,18 @@ export default function BoutiqueArtisanat({ loaderData: d }: Route.ComponentProp
                     Acheter · {prix(p.prix, lang)} ↗
                   </a>
                 ) : (
-                  <span className="statut statut--a-venir">Bientôt disponible</span>
+                  <span className="statut statut--a-venir">{galerie.bientot}</span>
                 )}
               </li>
             ))}
           </ul>
         </div>
       </section>
-
+    ),
+  };
+  return (
+    <>
+      <Sections page={c} rendus={rendus} />
       <section className="sec--papier" style={{ padding: "0 var(--gouttiere) 48px" }}>
         <div className="wrap rangee">
           <Link className="btn btn--contour" to={lien(lang, "boutique/musique")}>

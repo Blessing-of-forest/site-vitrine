@@ -32,5 +32,6 @@ urlpatterns = [
     path("", include("dons.urls")),
     path("", include("contacts.urls")),
     path("boutique/", include("boutique.urls")),
+    path("", include("site_web.urls")),
     path("", include(router.urls)),
 ]

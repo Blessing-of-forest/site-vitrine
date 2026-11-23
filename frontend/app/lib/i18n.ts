@@ -1,7 +1,10 @@
 // Langues du site et textes de l'interface commune (en-tête, pied de page, panneau « Agir »).
 // Les contenus éditoriaux viennent de l'API, déjà traduits selon Accept-Language.
 
+import { useContext, useMemo } from "react";
 import { useParams } from "react-router";
+
+import { SiteContexte } from "~/contenus/contexte";
 
 import type { Lang } from "./types";
 
@@ -44,8 +47,9 @@ const TEXTES = {
       musique: "Produits musicaux",
       artisanat: "Produits artisanaux",
       goodies: "Goodies",
+      rites: "Rites et connaissances associés",
     },
-    devise: "Protéger l'iboga, c'est protéger celles et ceux qui le gardent.",
+    devise: "L'iboga est sacré. Les droits de ses gardiens aussi.",
     contact: "Contact",
     reseaux: "Réseaux",
     rubriques: "Rubriques",
@@ -94,8 +98,9 @@ const TEXTES = {
       musique: "Music",
       artisanat: "Crafts",
       goodies: "Merchandise",
+      rites: "Associated rites and knowledge",
     },
-    devise: "Protecting iboga means protecting those who keep it.",
+    devise: "Iboga is sacred. So are the rights of its guardians.",
     contact: "Contact",
     reseaux: "Social media",
     rubriques: "Sections",
@@ -144,8 +149,9 @@ const TEXTES = {
       musique: "Música",
       artisanat: "Artesanía",
       goodies: "Productos BOTF",
+      rites: "Ritos y conocimientos asociados",
     },
-    devise: "Proteger el iboga es proteger a quienes lo custodian.",
+    devise: "El iboga es sagrado. Los derechos de sus guardianes también.",
     contact: "Contacto",
     reseaux: "Redes",
     rubriques: "Secciones",
@@ -185,6 +191,29 @@ export function useLang(): Lang {
   return estLangue(lang) ? lang : "fr";
 }
 
+type Valeurs = Record<string, Record<string, any>>;
+
+/** Textes de l'interface, avec les libellés modifiés par l'équipe dans « Apparence ». */
+export function textesPersonnalises(base: Textes, s: Valeurs | undefined): Textes {
+  if (!s) return base;
+  const choisir = (valeur: unknown, defaut: string) => (typeof valeur === "string" && valeur.trim() ? valeur : defaut);
+  const menus = s.menus ?? {};
+  const agir = s.agir ?? {};
+  return {
+    ...base,
+    bandeau: choisir(s.bandeau?.texte, base.bandeau),
+    devise: choisir(s.identite?.devise, base.devise),
+    agir: choisir(menus.agir, base.agir),
+    nav: Object.fromEntries(Object.entries(base.nav).map(([k, v]) => [k, choisir(menus[`nav_${k}`], v)])) as Textes["nav"],
+    sous: Object.fromEntries(Object.entries(base.sous).map(([k, v]) => [k, choisir(menus[`sous_${k}`], v)])) as Textes["sous"],
+    agirKicker: choisir(agir.kicker, base.agirKicker),
+    agirTitre: choisir(agir.titre, base.agirTitre),
+    choix: base.choix.map((c, i) => ({ titre: choisir(agir[`choix_${i}_titre`], c.titre), desc: choisir(agir[`choix_${i}_texte`], c.desc) })),
+  };
+}
+
 export function useTextes(): Textes {
-  return textes(useLang());
+  const lang = useLang();
+  const apparence = useContext(SiteContexte);
+  return useMemo(() => textesPersonnalises(textes(lang), apparence?.s), [lang, apparence]);
 }

@@ -3,8 +3,9 @@ import { Form, useNavigation, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/vision";
 import { Banniere } from "~/components/Ui";
-import { api, chargerOuRepli, erreursChamps, pageVide } from "~/lib/api.server";
-import { ACTEURS } from "~/lib/contenus";
+import { ImageContenu, lignes, Sections, useContenu } from "~/contenus/rendu";
+import type { DocContenu, Element, ImageContenu as TypeImage } from "~/contenus/types";
+import { api, chargerContenu, chargerOuRepli, erreursChamps, pageVide } from "~/lib/api.server";
 import { CATEGORIES_SIGNATAIRE, date, n2 } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import type { CategorieSignataire, Document, Lang, Page, Signataire } from "~/lib/types";
@@ -16,11 +17,12 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [signataires, chartes] = await Promise.all([
+  const [contenu, signataires, chartes] = await Promise.all([
+    chargerContenu(request, lang, "vision"),
     chargerOuRepli<Signataire[]>(request, lang, "charte/signataires/", []),
     chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "charte" } }),
   ]);
-  return { signataires, charte: chartes.results[0] ?? null };
+  return { contenu, signataires, charte: chartes.results[0] ?? null };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -46,21 +48,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     return { ok: false as const, erreurs: erreursChamps(erreur) };
   }
 }
-
-const AVANT_APRES = [
-  ["L'iboga quitte le Gabon sans traçabilité.", "Chaque filière est légale, suivie et contrôlée."],
-  ["Des savoirs sont brevetés sans consentement.", "Les détenteurs des savoirs consentent et partagent les bénéfices."],
-  ["Les communautés Bwete sont absentes des décisions.", "Elles siègent là où se décide l'avenir de l'iboga."],
-  ["La plante est récoltée avant maturité.", "Les pieds domestiqués remplacent la cueillette sauvage."],
-];
-
-// Une photo par axe, dans l'ordre d'AVANT_APRES (photos du dossier « Vision et appel international » de BOTF).
-const PHOTOS_AXES = [
-  { alt: "Une planteuse d'iboga forme un cœur avec ses mains au milieu des plants", cadrage: "50% 35%" },
-  { alt: "Portrait d'une personne au visage peint, parée de colliers de cauris", cadrage: "50% 30%" },
-  { alt: "Un membre d'une communauté Bwete en forêt", cadrage: "50% 25%" },
-  { alt: "Jeune pied d'iboga au sol, en forêt", cadrage: "50% 50%" },
-];
 
 function Erreur({ texte }: { texte?: string }) {
   return texte ? (
@@ -149,90 +136,96 @@ function FormulaireCharte({ resultat }: { resultat: Route.ComponentProps["action
   );
 }
 
+type Acteur = Element & { id: string; label: string; attentes: string };
+type Axe = Element & { photo: TypeImage | null; cadrage: string; avant: string; apres: string };
+
 export default function Vision({ loaderData: d, actionData }: Route.ComponentProps) {
   const lang = useLang();
   const [params] = useSearchParams();
-  const [onglet, setOnglet] = useState(ACTEURS.find((a) => a.id === params.get("acteur"))?.id ?? ACTEURS[0].id);
-  const acteur = ACTEURS.find((a) => a.id === onglet)!;
-  return (
-    <>
-      <Banniere photo="banniere-vision" alt="Fruits d'iboga sur un arbuste" legende="Fruits d'iboga, association Ebyeng Edzuameniene (A2E), septembre 2024" cadrage="50% 55%">
+  const c = useContenu("vision", d.contenu as DocContenu);
+  const { banniere, axes, acteurs: sectionActeurs, charte } = c.s;
+  const acteurs = (sectionActeurs.acteurs ?? []) as Acteur[];
+  const [onglet, setOnglet] = useState(acteurs.find((a) => a.id === params.get("acteur"))?._id ?? acteurs[0]?._id);
+  const acteur = acteurs.find((a) => a._id === onglet) ?? acteurs[0];
+  const rendus = {
+    banniere: () => (
+      <Banniere image={banniere.photo} alt={banniere.photo?.alt ?? ""} legende={banniere.legende} cadrage={banniere.cadrage}>
         <div className="wrap pile" style={{ gap: 18 }}>
-          <p className="kicker">Vision et appel international</p>
+          <p className="kicker">{banniere.kicker}</p>
           <h1 className="h1" style={{ maxWidth: "14ch" }}>
-            Ce qui doit changer
+            {banniere.titre}
           </h1>
           <p className="lead" style={{ maxWidth: "52ch" }}>
-            Quatre axes d'action pour que l'iboga reste une ressource protégée, et ses gardiens des partenaires à part entière.
+            {banniere.texte}
           </p>
         </div>
       </Banniere>
-
+    ),
+    axes: () => (
       <section className="sec sec--vert" style={{ paddingTop: "clamp(32px,4vw,56px)" }}>
         <div className="wrap pile" style={{ gap: 36 }}>
           <div className="grille" style={{ ["--min" as string]: "280px", gap: 1, background: "rgba(243,239,228,.16)", border: "1px solid rgba(243,239,228,.16)" }}>
-            {AVANT_APRES.map(([avant, apres], i) => (
-              <div key={avant} className="pile" style={{ background: "var(--foret)", gap: 6 }}>
-                <img
-                  src={`/photos/vision-${i + 1}-640.webp`}
-                  srcSet={`/photos/vision-${i + 1}-640.webp 640w, /photos/vision-${i + 1}-1280.webp 1280w`}
-                  sizes="(min-width: 1120px) 320px, (min-width: 700px) 50vw, 100vw"
-                  alt={PHOTOS_AXES[i].alt}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", objectPosition: PHOTOS_AXES[i].cadrage, display: "block" }}
+            {(axes.axes as Axe[]).map((a) => (
+              <div key={a._id} className="pile" style={{ background: "var(--foret)", gap: 6 }}>
+                <ImageContenu
+                  image={a.photo}
+                  tailles="(min-width: 1120px) 320px, (min-width: 700px) 50vw, 100vw"
+                  style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", objectPosition: a.cadrage, display: "block" }}
                 />
                 <div className="pile" style={{ padding: 22, paddingTop: 16, gap: 6 }}>
-                <span className="mono" style={{ letterSpacing: ".14em", color: "var(--clair)" }}>
-                  AUJOURD'HUI
-                </span>
-                <p style={{ fontSize: 17, lineHeight: 1.5, color: "var(--clair-2)" }}>{avant}</p>
-                <span className="mono" style={{ letterSpacing: ".14em", color: "var(--orange)", marginTop: 12 }}>
-                  DEMAIN
-                </span>
-                <p className="serif" style={{ fontSize: 24, lineHeight: 1.25 }}>
-                  {apres}
-                </p>
+                  <span className="mono" style={{ letterSpacing: ".14em", color: "var(--clair)", textTransform: "uppercase" }}>
+                    {axes.aujourdhui}
+                  </span>
+                  <p style={{ fontSize: 17, lineHeight: 1.5, color: "var(--clair-2)" }}>{a.avant}</p>
+                  <span className="mono" style={{ letterSpacing: ".14em", color: "var(--orange)", marginTop: 12, textTransform: "uppercase" }}>
+                    {axes.demain}
+                  </span>
+                  <p className="serif" style={{ fontSize: 24, lineHeight: 1.25 }}>
+                    {a.apres}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
         </div>
       </section>
-
-      <section id="acteurs" className="sec sec--papier" style={{ scrollMarginTop: 120 }}>
-        <div className="wrap pile" style={{ gap: 24 }}>
-          <h2 className="h2">Ce que BOTF attend de chacun</h2>
-          <div role="tablist" aria-label="Acteurs" style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
-            {ACTEURS.map((a) => (
-              <button key={a.id} type="button" role="tab" aria-selected={a.id === onglet} className="puce" style={{ whiteSpace: "nowrap", borderColor: "var(--encre)" }} onClick={() => setOnglet(a.id)}>
-                {a.label}
-              </button>
-            ))}
-          </div>
-          <div role="tabpanel" className="grille carte" style={{ ["--min" as string]: "340px", padding: "clamp(20px,3vw,40px)" }}>
-            <h3 className="serif" style={{ fontSize: "clamp(30px,3vw,44px)", fontWeight: 400, lineHeight: 1.05 }}>
-              {acteur.label}
-            </h3>
-            <ol className="liste-filets">
-              {acteur.attentes.map((x, i) => (
-                <li key={x} style={{ display: "flex", gap: 14, padding: "16px 0", fontSize: 17, lineHeight: 1.5 }}>
-                  <span className="mono" style={{ fontSize: 12, color: "var(--vert)", paddingTop: 4 }}>
-                    {n2(i)}
-                  </span>
-                  {x}
-                </li>
+    ),
+    acteurs: () =>
+      acteur && (
+        <section id="acteurs" className="sec sec--papier" style={{ scrollMarginTop: 120 }}>
+          <div className="wrap pile" style={{ gap: 24 }}>
+            <h2 className="h2">{sectionActeurs.titre}</h2>
+            <div role="tablist" aria-label="Acteurs" style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
+              {acteurs.map((a) => (
+                <button key={a._id} type="button" role="tab" aria-selected={a._id === acteur._id} className="puce" style={{ whiteSpace: "nowrap", borderColor: "var(--encre)" }} onClick={() => setOnglet(a._id)}>
+                  {a.label}
+                </button>
               ))}
-            </ol>
+            </div>
+            <div role="tabpanel" className="grille carte" style={{ ["--min" as string]: "340px", padding: "clamp(20px,3vw,40px)" }}>
+              <h3 className="serif" style={{ fontSize: "clamp(30px,3vw,44px)", fontWeight: 400, lineHeight: 1.05 }}>
+                {acteur.label}
+              </h3>
+              <ol className="liste-filets">
+                {lignes(acteur.attentes).map((x, i) => (
+                  <li key={x} style={{ display: "flex", gap: 14, padding: "16px 0", fontSize: 17, lineHeight: 1.5 }}>
+                    <span className="mono" style={{ fontSize: 12, color: "var(--vert)", paddingTop: 4 }}>
+                      {n2(i)}
+                    </span>
+                    {x}
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
-        </div>
-      </section>
-
+        </section>
+      ),
+    charte: () => (
       <section id="charte" className="sec sec--papier2" style={{ scrollMarginTop: 120 }}>
         <div className="wrap grille" style={{ ["--min" as string]: "400px", gap: "clamp(24px,4vw,56px)", alignItems: "start" }}>
           <div className="pile" style={{ gap: 18 }}>
-            <h2 className="h2">Signer la charte</h2>
-            <p className="texte">La charte engage votre organisation à respecter l'origine gabonaise de l'iboga, le consentement des communautés et le partage des bénéfices.</p>
+            <h2 className="h2">{charte.titre}</h2>
+            <p className="texte">{charte.texte}</p>
             {d.charte && (
               <a className="btn btn--contour btn--sm" style={{ alignSelf: "flex-start" }} href={d.charte.fichier} target="_blank" rel="noopener">
                 Lire la charte (PDF)
@@ -243,7 +236,7 @@ export default function Vision({ loaderData: d, actionData }: Route.ComponentPro
           <div className="pile" style={{ background: "var(--papier-3)", borderRadius: 8, padding: "clamp(20px,2.6vw,32px)", gap: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
               <h3 className="serif" style={{ fontSize: 26, fontWeight: 500 }}>
-                Signataires
+                {charte.signataires}
               </h3>
               <span className="mono" style={{ fontSize: 12 }}>
                 {d.signataires.length} au total
@@ -253,7 +246,15 @@ export default function Vision({ loaderData: d, actionData }: Route.ComponentPro
               <ul className="liste-filets">
                 {d.signataires.map((s, i) => (
                   <li key={`${s.organisation}-${i}`} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 12px", padding: "14px 0" }}>
-                    <strong style={{ fontSize: 15, fontWeight: 600 }}>{s.site_web ? <a href={s.site_web} target="_blank" rel="noopener nofollow" style={{ color: "var(--encre)" }}>{s.organisation}</a> : s.organisation}</strong>
+                    <strong style={{ fontSize: 15, fontWeight: 600 }}>
+                      {s.site_web ? (
+                        <a href={s.site_web} target="_blank" rel="noopener nofollow" style={{ color: "var(--encre)" }}>
+                          {s.organisation}
+                        </a>
+                      ) : (
+                        s.organisation
+                      )}
+                    </strong>
                     <span className="mono" style={{ color: "var(--gris)" }}>
                       {date(s.date_validation, lang)}
                     </span>
@@ -265,12 +266,13 @@ export default function Vision({ loaderData: d, actionData }: Route.ComponentPro
               </ul>
             ) : (
               <p className="texte-doux" style={{ borderTop: "1px solid var(--encre)", paddingTop: 14 }}>
-                Aucune signature validée pour l'instant. Soyez la première organisation à s'engager.
+                {charte.vide}
               </p>
             )}
           </div>
         </div>
       </section>
-    </>
-  );
+    ),
+  };
+  return <Sections page={c} rendus={rendus} />;
 }

@@ -7,10 +7,24 @@ from django.core.management import call_command
 from actualites.models import Actualite
 from boutique.models import Artiste, Oeuvre
 from chiffres.models import ChiffreCle
+from core.management.commands import importer_reprise
 from core.management.commands.importer_reprise import meme_source
 from plaidoyer.models import Jalon
 from projets.models import Association
+from ressources.models import Document
 from temoignages.models import Declaration
+
+
+@pytest.mark.django_db
+def test_document_a_diffusion_bloquee_jamais_importe(monkeypatch):
+    commande = importer_reprise.Command()
+    commande.maj = commande.medias = True
+    monkeypatch.setattr(commande, "telecharger", lambda url: pytest.fail("Le PDF bloqué ne doit pas être copié"))
+    blocs = [d for d in importer_reprise.lire("documents.json") if d.get("diffusion_bloquee")]
+    assert [d["slug"] for d in blocs] == ["rapport-porta-sophia-brevets-iboga"]
+    monkeypatch.setattr(importer_reprise, "lire", lambda nom: blocs)
+    assert commande.importer_documents() == {}
+    assert not Document.objects.filter(slug="rapport-porta-sophia-brevets-iboga").exists()
 
 
 @pytest.fixture
@@ -20,9 +34,9 @@ def reprise(db):
 
 
 def test_reprise_importe_tout_non_publie(reprise):
-    assert Association.objects.count() == 12
+    assert Association.objects.count() == 15
     assert Actualite.objects.count() == 79
-    assert ChiffreCle.objects.count() == 19
+    assert ChiffreCle.objects.count() == 18
     assert Jalon.objects.count() == 5
     assert Artiste.objects.count() == 6
     assert Oeuvre.objects.count() == 5
@@ -36,7 +50,7 @@ def test_reprise_relancee_ne_cree_pas_de_doublon_ni_n_ecrase_les_corrections(rep
 
     call_command("importer_reprise", verbosity=0)
 
-    assert Association.objects.count() == 12
+    assert Association.objects.count() == 15
     assert Actualite.objects.count() == 79
     assert Association.objects.get(slug="cacum").village == "Mandilou (corrigé)"
 

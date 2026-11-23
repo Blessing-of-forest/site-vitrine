@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Form, Link, useNavigation } from "react-router";
 
 import type { Route } from "./+types/savoirs";
-import { api, chargerOuRepli, erreursChamps, pageVide } from "~/lib/api.server";
+import { api, chargerContenu, chargerOuRepli, erreursChamps, pageVide } from "~/lib/api.server";
 import { Banniere, BoutonPdf } from "~/components/Ui";
-import { PORTA_SOPHIA, TEXTES_JURIDIQUES } from "~/lib/contenus";
+import { LienContenu, lignes, Sections, TexteMd, useContenu } from "~/contenus/rendu";
+import type { DocContenu, Element, LienContenu as LienContenuType } from "~/contenus/types";
 import { EMAIL, sourceChiffre, valeurChiffre } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
@@ -17,22 +18,21 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [chiffres, rapports, cadres, positions, etudes] = await Promise.all([
+  const [contenu, chiffres, rapports, cadres, etudes] = await Promise.all([
+    chargerContenu(request, lang, "savoirs"),
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "savoirs" } }),
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "rapports" } }),
     chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "cadre_juridique" } }),
-    chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "position" } }),
     chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "etude" } }),
   ]);
-  const documents = [...cadres.results, ...positions.results];
   const brevets = chiffres.find((c) => /brevet|patent|patente/i.test(c.libelle)) ?? null;
   const bourses = rapports.find((c) => /bourse|scholar|beca/i.test(c.libelle)) ?? null;
   return {
+    contenu,
     brevets,
     bourses,
     // Une seule mention de source sous le bandeau quand les chiffres viennent du même rapport.
     sources: [...new Set([brevets, bourses].filter((c): c is Chiffre => c !== null).map((c) => sourceChiffre(c, lang)))],
-    textes: TEXTES_JURIDIQUES.map(({ motif, ...t }) => ({ ...t, pdf: motif ? documents.find((d) => motif.test(d.titre))?.fichier ?? null : null })),
     noteImcf: cadres.results.filter((d) => d.slug.startsWith("note-imcf")),
     rapportBrevets: etudes.results.find((d) => /brevet|patent/i.test(d.titre)) ?? null,
   };
@@ -156,66 +156,61 @@ function Signalement({ resultat }: { resultat: Route.ComponentProps["actionData"
   );
 }
 
+type TexteJuridique = Element & { niveau: string; date: string; nom: string; objet: string; iboga: string; lien1: LienContenuType; lien2: LienContenuType };
+
 export default function Savoirs({ loaderData: d, actionData }: Route.ComponentProps) {
   const lang = useLang();
-  return (
-    <>
-      <Banniere
-        photo="banniere-savoirs"
-        alt="Deux membres de la communauté A2E en prière dans la forêt"
-        legende="Anicet Angoué et Joseph Esso Nang, membres de la communauté A2E de Minkouala, moment de prière avant prélèvement de l'iboga"
-        cadrage="50% 40%"
-        style={{ paddingBlock: "clamp(56px,8vw,112px)" }}
-      >
+  const c = useContenu("savoirs", d.contenu as DocContenu);
+  const { banniere, cadres, actions, signalement, suite } = c.s;
+  const rendus = {
+    banniere: () => (
+      <Banniere image={banniere.photo} alt={banniere.photo?.alt ?? ""} legende={banniere.legende} cadrage={banniere.cadrage} style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
         <div className="wrap pile" style={{ gap: 20 }}>
-          <p className="kicker">L'iboga</p>
+          <p className="kicker">{banniere.kicker}</p>
           <h1 className="h1" style={{ fontSize: "clamp(42px,6vw,88px)" }}>
-            Protéger les savoirs
+            {banniere.titre}
           </h1>
           <p className="lead" style={{ color: "var(--clair-2)" }}>
-            Les savoirs liés à l'iboga appartiennent aux communautés qui les transmettent. BOTF veille à ce qu'ils ne soient ni captés ni brevetés sans consentement.
+            {banniere.texte}
           </p>
         </div>
       </Banniere>
-
+    ),
+    cadres: () => (
       <section className="sec--court sec--papier">
         <div className="wrap pile" style={{ gap: 28 }}>
           <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
-            <p className="kicker">01 · Cadres juridiques</p>
-            <h2 className="h2">Les textes qui fondent la protection</h2>
-            <p className="texte">BOTF s'appuie sur le droit international et sur le droit gabonais pour défendre les savoirs liés à l'iboga.</p>
+            <p className="kicker">{cadres.kicker}</p>
+            <h2 className="h2">{cadres.titre}</h2>
+            <p className="texte">{cadres.texte}</p>
           </div>
           <div className="grille" style={{ ["--min" as string]: "340px", gap: 12 }}>
-            {d.textes.map((t) => (
-              <article key={t.nom} data-reveal="1" className="carte pile" style={{ gap: 12 }}>
+            {(cadres.textes as TexteJuridique[]).map((t) => (
+              <article key={t._id} data-reveal="1" className="carte pile" style={{ gap: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
                   <span className="mono" style={{ letterSpacing: ".1em", color: "var(--vert)" }}>
                     {t.niveau}
                   </span>
-                  <span className="mono" style={{ padding: "2px 9px", border: "1px solid var(--encre)", borderRadius: 999 }}>
-                    {t.date}
-                  </span>
+                  {t.date && (
+                    <span className="mono" style={{ padding: "2px 9px", border: "1px solid var(--encre)", borderRadius: 999 }}>
+                      {t.date}
+                    </span>
+                  )}
                 </div>
                 <h3 className="serif" style={{ fontSize: 24, fontWeight: 500, lineHeight: 1.15 }}>
                   {t.nom}
                 </h3>
                 <p style={{ fontSize: 15, lineHeight: 1.55, color: "var(--encre-2)" }}>{t.objet}</p>
-                <div className="pile" style={{ borderTop: "1px solid rgba(23,32,26,.15)", paddingTop: 12, gap: 4 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>Pour l'iboga</span>
-                  <span style={{ fontSize: 14, lineHeight: 1.5, color: "var(--gris)" }}>{t.iboga}</span>
-                </div>
-                {(t.liens.length > 0 || t.pdf) && (
+                {t.iboga && (
+                  <div className="pile" style={{ borderTop: "1px solid rgba(23,32,26,.15)", paddingTop: 12, gap: 4 }}>
+                    <span style={{ fontSize: 13, fontWeight: 600 }}>Pour l'iboga</span>
+                    <span style={{ fontSize: 14, lineHeight: 1.5, color: "var(--gris)" }}>{t.iboga}</span>
+                  </div>
+                )}
+                {(t.lien1?.libelle || t.lien2?.libelle) && (
                   <div className="pile" style={{ marginTop: "auto", gap: 6 }}>
-                    {t.liens.map((l) => (
-                      <a key={l.url} className="lien-simple" style={{ color: "var(--encre)" }} href={l.url} target="_blank" rel="noopener">
-                        {l.texte} ↗
-                      </a>
-                    ))}
-                    {t.pdf && (
-                      <a className="lien-simple" style={{ color: "var(--encre)" }} href={t.pdf} target="_blank" rel="noopener">
-                        Lire le texte (PDF)
-                      </a>
-                    )}
+                    <LienContenu valeur={t.lien1} className="lien-simple" style={{ color: "var(--encre)" }} suffixe=" ↗" />
+                    <LienContenu valeur={t.lien2} className="lien-simple" style={{ color: "var(--encre)" }} suffixe=" ↗" />
                   </div>
                 )}
               </article>
@@ -224,18 +219,14 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
           {d.noteImcf.length > 0 && (
             <div className="carte grille" style={{ ["--min" as string]: "280px", gap: "16px 32px", alignItems: "center", background: "var(--papier-3)" }}>
               <div className="pile" style={{ gap: 8 }}>
-                <span className="mono" style={{ letterSpacing: ".1em", color: "var(--vert)" }}>
-                  NOTE D'INFORMATION · FONDS IMCF
+                <span className="mono" style={{ letterSpacing: ".1em", color: "var(--vert)", textTransform: "uppercase" }}>
+                  {cadres.imcf_kicker}
                 </span>
                 <strong className="serif" style={{ fontSize: 24, fontWeight: 500, lineHeight: 1.15 }}>
-                  Cadres juridiques internationaux soutenant les peuples autochtones et les savoirs traditionnels
+                  {cadres.imcf_titre}
                 </strong>
                 <span className="texte-doux">
-                  Analyse des quatre piliers présentés ci-dessus par l'
-                  <a href="https://imc.fund/" target="_blank" rel="noopener" style={{ color: "var(--encre)" }}>
-                    Indigenous Medicine Conservation Fund
-                  </a>
-                  .
+                  <TexteMd texte={cadres.imcf_texte} enLigne />
                 </span>
               </div>
               <div className="rangee">
@@ -247,75 +238,75 @@ export default function Savoirs({ loaderData: d, actionData }: Route.ComponentPr
               </div>
             </div>
           )}
+        </div>
+      </section>
+    ),
+    actions: () => (
+      <section className="sec--papier" style={{ padding: "0 var(--gouttiere) clamp(40px,5vw,72px)" }}>
+        <div className="wrap pile" style={{ gap: 16 }}>
           <div className="grille" style={{ ["--min" as string]: "260px", gap: 1, background: "rgba(23,32,26,.2)", borderTop: "1px solid var(--encre)" }}>
             <div className="pile" style={{ background: "var(--fond)", padding: "20px 20px 20px 0", gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>
-                Transmission
+                {actions.transmission_titre}
               </strong>
-              <span className="texte-doux">Soutien aux temples et aux gardiens dans la transmission aux jeunes générations.</span>
+              <span className="texte-doux">{actions.transmission_texte}</span>
             </div>
             <div className="pile" style={{ background: "var(--fond)", padding: 20, gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>
-                Veille brevets
+                {actions.brevets_titre}
               </strong>
               <span className="texte-doux">
-                {d.brevets ? `${valeurChiffre(d.brevets, lang).texte} ${d.brevets.libelle.toLowerCase()}. ` : "Surveillance des brevets déposés sur l'iboga et les savoirs associés. "}
-                Panorama mondial des brevets établi par{" "}
-                <a href={PORTA_SOPHIA} target="_blank" rel="noopener" style={{ color: "var(--encre)" }}>
-                  Porta Sophia
-                </a>{" "}
-                pour BOTF et le fonds IMCF.
+                {d.brevets ? `${valeurChiffre(d.brevets, lang).texte} ${d.brevets.libelle.toLowerCase()}. ` : ""}
+                <TexteMd texte={actions.brevets_texte} enLigne />
               </span>
               <BoutonPdf href={d.rapportBrevets?.fichier} className="lien-simple">
-                Lire le rapport sur les brevets (PDF, FR et EN)
+                {actions.brevets_rapport}
               </BoutonPdf>
             </div>
             <div className="pile" style={{ background: "var(--fond)", padding: 20, gap: 6 }}>
               <strong className="serif" style={{ fontSize: 22, fontWeight: 500 }}>
-                Bourses et soutien social
+                {actions.bourses_titre}
               </strong>
-              <span className="texte-doux">
-                {d.bourses ? `${valeurChiffre(d.bourses, lang).texte} ${d.bourses.libelle.toLowerCase()}.` : "Bourses scolaires et soutien aux familles des communautés partenaires."}
-              </span>
+              <span className="texte-doux">{d.bourses ? `${valeurChiffre(d.bourses, lang).texte} ${d.bourses.libelle.toLowerCase()}.` : actions.bourses_texte}</span>
             </div>
           </div>
           {d.sources.length > 0 && <p className="source">{d.sources.join(" · ")}</p>}
         </div>
       </section>
-
+    ),
+    signalement: () => (
       <section id="signaler" className="sec--court sec--vert">
         <div className="wrap grille" style={{ ["--min" as string]: "380px", gap: "clamp(28px,4vw,64px)", alignItems: "start" }}>
           <div className="pile" style={{ gap: 16 }}>
-            <p className="kicker">02 · Alerte</p>
+            <p className="kicker">{signalement.kicker}</p>
             <h2 className="h2" style={{ fontSize: "clamp(34px,4vw,60px)", lineHeight: 1.02 }}>
-              Signaler une exploitation illégale
+              {signalement.titre}
             </h2>
             <p className="texte" style={{ maxWidth: "46ch" }}>
-              Trafic de racines, brevet suspect, recherche sans consentement, vente en ligne : chaque signalement est examiné par l'équipe de veille de BOTF et, si nécessaire, transmis
-              aux autorités compétentes.
+              {signalement.texte}
             </p>
-            <ul style={{ paddingLeft: 18, fontSize: 15, lineHeight: 1.7, color: "var(--clair-2)" }}>
-              <li>Le signalement peut être anonyme.</li>
-              <li>Ne vous mettez pas en danger pour recueillir une preuve.</li>
-              <li>N'envoyez aucune image de rite sacré.</li>
-            </ul>
+            {lignes(signalement.consignes).length > 0 && (
+              <ul style={{ paddingLeft: 18, fontSize: 15, lineHeight: 1.7, color: "var(--clair-2)" }}>
+                {lignes(signalement.consignes).map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            )}
           </div>
           <div className="sur-clair" style={{ background: "var(--fond)", color: "var(--encre)", borderRadius: 8, padding: "clamp(20px,3vw,32px)" }}>
             <Signalement resultat={actionData} />
           </div>
         </div>
       </section>
-
+    ),
+    suite: () => (
       <section className="sec--papier" style={{ padding: "40px var(--gouttiere)" }}>
         <div className="wrap rangee">
-          <Link className="btn btn--encre" to={lien(lang, "plaidoyer")}>
-            Notre plaidoyer →
-          </Link>
-          <Link className="btn btn--contour" to={lien(lang, "plaidoyer/vision#charte")}>
-            Signer la charte
-          </Link>
+          <LienContenu valeur={suite.bouton1} className="btn btn--encre" />
+          <LienContenu valeur={suite.bouton2} className="btn btn--contour" />
         </div>
       </section>
-    </>
-  );
+    ),
+  };
+  return <Sections page={c} rendus={rendus} />;
 }

@@ -1,16 +1,19 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { data, isRouteErrorResponse, Outlet, useRevalidator, useRouteLoaderData } from "react-router";
 
 import type { Route } from "./+types/gabarit";
 import { Chrome } from "~/components/Chrome";
 import { useMouvement } from "~/components/Mouvement";
-import { configPublique } from "~/lib/api.server";
+import { SiteContexte } from "~/contenus/contexte";
+import { resoudreApparence, Theme } from "~/contenus/site";
+import { chargerContenu, configPublique } from "~/lib/api.server";
 import { estLangue, useLang, useTextes } from "~/lib/i18n";
+import type { Lang } from "~/lib/types";
 import { lien } from "~/lib/navigation";
 
-export function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
   if (!estLangue(params.lang)) throw data(null, { status: 404 });
-  return { config: configPublique };
+  return { config: configPublique, apparence: await chargerContenu(request, params.lang as Lang, "apparence") };
 }
 
 // Les contenus de l'admin changent sans prévenir : en revenant sur un onglet resté ouvert,
@@ -32,14 +35,19 @@ function useRafraichissement() {
 
 export default function Gabarit({ loaderData }: Route.ComponentProps) {
   const principal = useRef<HTMLElement>(null);
+  const lang = useLang();
   useMouvement(principal);
   useRafraichissement();
+  const apparence = useMemo(() => resoudreApparence(loaderData.apparence, lang), [loaderData.apparence, lang]);
   return (
-    <Chrome contact={loaderData.config.contact}>
-      <main id="contenu" ref={principal}>
-        <Outlet />
-      </main>
-    </Chrome>
+    <SiteContexte.Provider value={apparence}>
+      <Theme apparence={apparence} />
+      <Chrome contact={apparence.s.pied?.email || loaderData.config.contact}>
+        <main id="contenu" ref={principal}>
+          <Outlet />
+        </main>
+      </Chrome>
+    </SiteContexte.Provider>
   );
 }
 

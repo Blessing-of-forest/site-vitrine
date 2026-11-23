@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "dons",
     "boutique",
     "contacts",
+    "site_web",
 ]
 
 MIDDLEWARE = [
@@ -216,6 +217,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "120/min", "signature_charte": "5/hour", "don": "20/hour", "achat": "20/hour", "telechargement": "30/hour",
         "partenariat": "5/hour", "signalement": "5/hour", "newsletter": "10/hour",
+        "connexion": "30/hour",
     },
     "NUM_PROXIES": NUM_PROXIES,
 }

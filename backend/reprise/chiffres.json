@@ -60,13 +60,13 @@
   {
    "cle": "gabonais-impactes",
    "rubrique": "accueil",
-   "libelle_fr": "Gabonais impactés",
-   "libelle_en": "Gabonese people reached",
-   "valeur": "10000",
+   "libelle_fr": "Traditionalistes gabonais impactés",
+   "libelle_en": "Gabonese traditionalists reached",
+   "valeur": "12500",
    "prefixe": "+",
    "complement_fr": "dans 9 provinces",
    "complement_en": "in 9 provinces",
-   "illustration": "gabonais"
+   "illustration": "pratiquants"
   },
   {
    "cle": "tournee",
@@ -93,15 +93,6 @@
    "libelle_en": "Patents monitored",
    "valeur": "1382",
    "illustration": "brevets"
-  },
-  {
-   "cle": "pratiquants",
-   "rubrique": "communautes",
-   "libelle_fr": "Pratiquants bwete mobilisés",
-   "libelle_en": "Bwete practitioners mobilized",
-   "valeur": "600",
-   "prefixe": "≈",
-   "illustration": "pratiquants"
   },
   {
    "cle": "temples-coalition",

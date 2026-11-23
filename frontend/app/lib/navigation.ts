@@ -20,6 +20,7 @@ export const SOUS_PAGES: Partial<Record<Section, { id: SousPage; chemin: string 
     { id: "iboga", chemin: "iboga" },
     { id: "plante", chemin: "iboga/plante" },
     { id: "savoirs", chemin: "iboga/savoirs" },
+    { id: "rites", chemin: "iboga/rites" },
   ],
   plaidoyer: [
     { id: "plaidoyer", chemin: "plaidoyer" },

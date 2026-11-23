@@ -4,11 +4,24 @@ import { type RouteConfig, index, layout, prefix, route } from "@react-router/de
 // /{langue}/boutique/merci sont celles où Stripe renvoie après paiement (réglages du backend).
 export default [
   index("routes/langue.tsx"),
+  // Interface de gestion du site (équipe BOTF) : données lues dans le navigateur, depuis l'API de gestion.
+  route("gestion", "routes/gestion/gabarit.tsx", [
+    index("routes/gestion/tableau.tsx"),
+    route("pages", "routes/gestion/pages.tsx"),
+    route("pages/:cle", "routes/gestion/page.tsx"),
+    route("apparence", "routes/gestion/apparence.tsx"),
+    route("medias", "routes/gestion/medias.tsx"),
+    route("m/:modele", "routes/gestion/liste.tsx"),
+    route("m/:modele/:id", "routes/gestion/fiche.tsx", { id: "gestion-fiche" }),
+    route("comptes", "routes/gestion/comptes.tsx"),
+    route("compte", "routes/gestion/compte.tsx"),
+  ]),
   route(":lang", "routes/gabarit.tsx", [
     index("routes/accueil.tsx"),
     route("iboga", "routes/iboga.tsx"),
     route("iboga/plante", "routes/plante.tsx"),
     route("iboga/savoirs", "routes/savoirs.tsx"),
+    route("iboga/rites", "routes/rites.tsx"),
     route("plaidoyer", "routes/plaidoyer.tsx"),
     route("plaidoyer/vision", "routes/vision.tsx"),
     route("projets", "routes/projets.tsx"),
@@ -30,6 +43,7 @@ export default [
     route("a-propos", "routes/a-propos.tsx"),
     route("faq", "routes/faq.tsx"),
     route("newsletter", "routes/newsletter.tsx"),
+    route("interne/carte-brevets", "routes/carte-brevets.tsx"),
     route("*", "routes/introuvable.tsx"),
   ]),
   route("*", "routes/introuvable.tsx", { id: "introuvable-racine" }),

@@ -25,12 +25,15 @@ function cadrer(largeur: number, hauteur: number, sujet: Point, zoom: number): C
   const etroit = largeur < 768;
   // Sur mobile, le texte occupe le bas du bandeau : le sujet est placé dans la fenêtre laissée libre en haut.
   const cible = { x: largeur * (etroit ? 0.5 : 0.68), y: etroit ? Math.min(150, hauteur * 0.18) : hauteur * 0.42 };
-  const borner = (v: number, min: number) => Math.min(0, Math.max(min, v));
+  // Avec le zoom, le bord haut et le bord gauche, où YouTube affiche titre et chaîne, restent toujours rognés.
+  const margeX = (width - width / zoom) / 2;
+  const margeY = (height - height / zoom) / 2;
+  const borner = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
   return {
     width,
     height,
-    left: borner(cible.x - sujet.x * width, largeur - width),
-    top: borner(cible.y - sujet.y * height, hauteur - height),
+    left: borner(cible.x - sujet.x * width, largeur - width, -Math.min(margeX, width - largeur)),
+    top: borner(cible.y - sujet.y * height, hauteur - height, -Math.min(margeY, height - hauteur)),
   };
 }
 
@@ -58,7 +61,7 @@ export function VideoFond({ id, titre, debut = 0, sujet = { x: 0.5, y: 0.4 } }: 
   // La vidéo apparaît en fondu une fois lancée, après les éléments que YouTube montre au démarrage.
   useEffect(() => {
     if (!lecture) return setVisible(false);
-    const minuteur = setTimeout(() => setVisible(true), 2800);
+    const minuteur = setTimeout(() => setVisible(true), 4000);
     return () => clearTimeout(minuteur);
   }, [lecture]);
 

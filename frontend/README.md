@@ -62,8 +62,19 @@ app/
   components/         carte du Gabon, chiffres clés, lecteurs audio et vidéo, Markdown
   lib/api.server.ts   accès à l'API (serveur uniquement)
   lib/types.ts        formes des réponses de l'API
-  lib/contenus.ts     textes fixes absents de l'API (équipe, partenaires, acteurs, menaces)
+  lib/contenus.ts     valeurs d'origine reprises par le registre des contenus (équipe, histoire…)
+  contenus/           contenus personnalisables : registre des pages, fusion avec les modifications, rendu
+  gestion/            interface de gestion (/gestion) : appels à l'API, formulaires, médiathèque, éditeur
+  routes/gestion/     écrans de l'interface de gestion
 ```
+
+## Interface de gestion et contenus personnalisables
+
+- **`/gestion`** : interface de l'équipe (tableau de bord, pages, apparence, médiathèque, tous les contenus de l'API, comptes). Elle appelle `/api/gestion/` depuis le navigateur, sous la même adresse que le site : en développement, Vite relaie `/api` et `/media` vers `API_URL` ; en production, Nginx s'en charge.
+- **Registre** (`app/contenus/registre/`) : pour chaque page, ses sections (masquables, déplaçables sauf les sections « fixes ») et leurs champs (texte, Markdown, image, lien, liste…), avec les textes actuels du site comme valeurs par défaut. Une page lit sa personnalisation avec `chargerContenu` dans son loader, puis `useContenu` ; l'apparence (logo, couleurs, polices, menus, pied de page) est lue par le gabarit.
+- **Langues** : un texte non traduit reprend la traduction d'origine s'il y en a une, sinon le texte français. Dans une liste, la structure est en français et chaque langue traduit les éléments.
+- **Aperçu** : `?apercu=1` sur une page publique affiche le brouillon à un membre de l'équipe connecté (le cookie de session est transmis à l'API).
+- **Ajouter un champ ou une section** : le déclarer dans le registre avec sa valeur par défaut, puis l'afficher dans la page. Rien à migrer côté back.
 
 ## Reste à faire
 

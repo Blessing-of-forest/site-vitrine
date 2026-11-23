@@ -3,7 +3,8 @@ from django.utils.cache import patch_cache_control, patch_vary_headers
 
 # Réponses qui contiennent un secret (lien de téléchargement) ou un fichier déjà compressé :
 # jamais mises en cache ni compressées (attaque BREACH sur une réponse compressée).
-PRIVES = ("/api/boutique/achats/", "/api/boutique/telechargement/", "/api/stripe/")
+# L'API de gestion (équipe connectée) n'est jamais mise en cache ni compressée non plus.
+PRIVES = ("/api/boutique/achats/", "/api/boutique/telechargement/", "/api/stripe/", "/api/gestion/")
 
 
 def api_publique(request):

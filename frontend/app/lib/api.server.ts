@@ -6,6 +6,8 @@
  */
 import { data } from "react-router";
 
+import type { DocContenu } from "~/contenus/types";
+
 import type { Lang, Page } from "./types";
 
 const API_URL = (process.env.API_URL ?? "http://localhost:8000").replace(/\/$/, "");
@@ -80,6 +82,53 @@ export async function chargerOuRepli<T>(request: Request, lang: Lang, chemin: st
 }
 
 export const pageVide = <T>(): Page<T> => ({ count: 0, next: null, previous: null, results: [] });
+
+/** Page demandée en aperçu (?apercu=1) depuis l'interface de gestion. */
+export function enApercu(request: Request): boolean {
+  return new URL(request.url).searchParams.has("apercu");
+}
+
+/**
+ * Personnalisation d'une page (ou de l'apparence) faite par l'équipe ; {} si rien n'a été modifié.
+ * En aperçu, le cookie de session est transmis à l'API, qui ne renvoie le brouillon qu'à l'équipe connectée.
+ */
+export async function chargerContenu(request: Request, lang: Lang, cle: string): Promise<DocContenu> {
+  const apercu = enApercu(request);
+  const url = new URL(`${API_URL}/api/contenus/${cle}/`);
+  if (apercu) url.searchParams.set("apercu", "1");
+  const h = entetes(request, lang, false);
+  const cookie = request.headers.get("cookie");
+  if (apercu && cookie) h.Cookie = cookie;
+  try {
+    const reponse = await fetch(url, { headers: h, signal: AbortSignal.timeout(DELAI_MS) });
+    if (!reponse.ok) return {};
+    let texte = await reponse.text();
+    if (API_PUBLIC_URL !== API_URL) texte = texte.replaceAll(API_URL, API_PUBLIC_URL);
+    const corps = texte ? JSON.parse(texte) : {};
+    return corps && typeof corps === "object" ? (corps as DocContenu) : {};
+  } catch (erreur) {
+    console.error(`Lecture du contenu ${cle} impossible`, erreur);
+    return {};
+  }
+}
+
+/** Vrai si le visiteur a une session valide sur l'interface de gestion. En cas de doute, l'accès est refusé. */
+export async function sessionGestionValide(request: Request): Promise<boolean> {
+  const cookie = request.headers.get("cookie");
+  if (!cookie) return false;
+  try {
+    const reponse = await fetch(`${API_URL}/api/gestion/session/`, {
+      headers: { Accept: "application/json", Cookie: cookie },
+      signal: AbortSignal.timeout(DELAI_MS),
+    });
+    if (!reponse.ok) return false;
+    const corps = (await reponse.json()) as { connecte?: boolean };
+    return corps.connecte === true;
+  } catch (erreur) {
+    console.error("Vérification de la session de gestion impossible", erreur);
+    return false;
+  }
+}
 
 /** Messages d'erreur de validation de DRF ({champ: [messages]}) aplatis en {champ: message}. */
 export function erreursChamps(erreur: unknown): Record<string, string> {

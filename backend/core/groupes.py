@@ -24,6 +24,9 @@ GROUPES = {
         "core.rite": TOUT,
         "core.domaine": TOUT,
         "core.theme": TOUT,
+        # Médiathèque, apparence et contenus des pages (interface de gestion).
+        "site_web.media": TOUT,
+        "site_web.contenu": TOUT,
         # Valider les signatures de la charte.
         "charte.signataire": ("change", "view"),
         # Suivre les demandes de partenariat ; exporter et effacer les abonnés de la newsletter.

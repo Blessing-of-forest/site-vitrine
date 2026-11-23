@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router";
 
 import type { Route } from "./+types/plante";
 import { Banniere, CarteChiffre, CarteGabon, IconeMarqueur, type PointGabon } from "~/components/Ui";
-import { chargerOuRepli, pageVide } from "~/lib/api.server";
-import { MENACES } from "~/lib/contenus";
+import { LienContenu, Sections, useContenu } from "~/contenus/rendu";
+import type { DocContenu, Element } from "~/contenus/types";
+import { chargerContenu, chargerOuRepli, pageVide } from "~/lib/api.server";
 import { n2, nombre, sourceChiffre, valeurChiffre } from "~/lib/format";
 import { projeter } from "~/lib/gabon";
 import { useLang } from "~/lib/i18n";
@@ -19,7 +19,8 @@ export const meta: Route.MetaFunction = () => [
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
   const vide: Carte = { type: "FeatureCollection", features: [] };
-  const [chiffres, plantations, agroforesterie, guides, brevets] = await Promise.all([
+  const [contenu, chiffres, plantations, agroforesterie, guides, brevets] = await Promise.all([
+    chargerContenu(request, lang, "plante"),
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "plante" } }),
     chargerOuRepli<Carte>(request, lang, "associations/carte/", vide, { query: { type_marqueur: "plantation" } }),
     chargerOuRepli<Carte>(request, lang, "associations/carte/", vide, { query: { domaine: "agroforesterie-iboga" } }),
@@ -35,6 +36,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       province: f.properties.province ?? "",
     }));
   return {
+    contenu,
     pieds: chiffres.find((c) => /pieds|plants|plantas/i.test(c.libelle)) ?? null,
     autres: chiffres.filter((c) => !/pieds|plants|plantas/i.test(c.libelle)),
     sites,
@@ -103,36 +105,34 @@ function Courbe({ pieds }: { pieds: Chiffre }) {
 export default function Plante({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
   const [selection, setSelection] = useState<string | null>(null);
+  const c = useContenu("plante", d.contenu as DocContenu);
+  const { banniere, domestication, sites, menaces } = c.s;
   const v = d.pieds ? valeurChiffre(d.pieds, lang) : null;
   // Source la plus fréquente des chiffres : affichée une fois au-dessus de la grille.
-  const sources = d.autres.map((c) => sourceChiffre(c, lang));
+  const sources = d.autres.map((x) => sourceChiffre(x, lang));
   const sourceAutres = [...sources].sort((a, b) => sources.filter((s) => s === b).length - sources.filter((s) => s === a).length)[0];
-  return (
-    <>
-      <Banniere
-        photo="banniere-plante"
-        alt="Jeunes plants d'iboga dans une plantation"
-        legende="Plantation d'iboga de l'association Opango Motsi, Saint-Martin, avril 2022"
-        style={{ paddingBlock: "clamp(56px,8vw,112px)" }}
-      >
+  const rendus = {
+    banniere: () => (
+      <Banniere image={banniere.photo} alt={banniere.photo?.alt ?? ""} legende={banniere.legende} cadrage={banniere.cadrage} style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
         <div className="wrap pile" style={{ gap: 20 }}>
-          <p className="kicker">L'iboga</p>
+          <p className="kicker">{banniere.kicker}</p>
           <h1 className="h1" style={{ fontSize: "clamp(42px,6vw,88px)" }}>
-            Protéger la plante
+            {banniere.titre}
           </h1>
           <p className="lead" style={{ color: "var(--clair-2)" }}>
-            Domestiquer, replanter, tracer : BOTF réduit la pression sur les pieds sauvages avec les villages partenaires.
+            {banniere.texte}
           </p>
         </div>
       </Banniere>
-
+    ),
+    domestication: () => (
       <section className="sec--court sec--papier">
         <div className="wrap grille" style={{ ["--min" as string]: "380px", gap: "clamp(28px,4vw,64px)", alignItems: "center" }}>
           <div className="pile" style={{ gap: 16 }}>
-            <p className="kicker">01 · Domestication</p>
-            <h2 className="h2">Des pieds domestiqués pour soulager la forêt</h2>
+            <p className="kicker">{domestication.kicker}</p>
+            <h2 className="h2">{domestication.titre}</h2>
             <p className="texte" style={{ maxWidth: "48ch" }}>
-              Les villages partenaires cultivent l'iboga en pépinière. Chaque pied domestiqué est un pied sauvage qui reste en terre jusqu'à maturité.
+              {domestication.texte}
             </p>
             {d.pieds && v && (
               <>
@@ -159,21 +159,22 @@ export default function Plante({ loaderData: d }: Route.ComponentProps) {
           {d.pieds && <Courbe pieds={d.pieds} />}
         </div>
       </section>
-
-      {d.autres.length > 0 && (
+    ),
+    chiffres: () =>
+      d.autres.length > 0 && (
         <section className="sec--vert" style={{ padding: "0 var(--gouttiere) clamp(48px,6vw,96px)", paddingTop: "clamp(48px,6vw,96px)" }}>
           <div className="wrap pile" style={{ gap: 16 }}>
             {sourceAutres && <p className="mono" style={{ fontSize: 12, color: "var(--clair)" }}>{sourceAutres}</p>}
             <div className="mosaique">
-              {d.autres.map((c) => (
-                <CarteChiffre key={c.id} chiffre={c} sourceCommune={sourceAutres} />
+              {d.autres.map((x) => (
+                <CarteChiffre key={x.id} chiffre={x} sourceCommune={sourceAutres} />
               ))}
             </div>
           </div>
         </section>
-      )}
-
-      {d.sites.length > 0 && (
+      ),
+    sites: () =>
+      d.sites.length > 0 && (
         <section className="sec--court sec--vert" style={{ borderTop: "1px solid var(--filet-clair)" }}>
           <div className="wrap grille" style={{ ["--min" as string]: "360px", gap: "clamp(28px,4vw,64px)", alignItems: "center" }}>
             <div className="surface-sombre" style={{ padding: 12 }}>
@@ -187,8 +188,8 @@ export default function Plante({ loaderData: d }: Route.ComponentProps) {
               />
             </div>
             <div className="pile" style={{ gap: 16 }}>
-              <p className="kicker">02 · Sites de plantation</p>
-              <h2 className="h2">Où poussent les pieds domestiqués</h2>
+              <p className="kicker">{sites.kicker}</p>
+              <h2 className="h2">{sites.titre}</h2>
               <ul style={{ listStyle: "none", padding: 0, borderTop: "1px solid rgba(243,239,228,.3)" }}>
                 {d.sites.map((s) => (
                   <li key={s.point.id} style={{ borderBottom: "1px solid rgba(243,239,228,.16)" }}>
@@ -210,21 +211,19 @@ export default function Plante({ loaderData: d }: Route.ComponentProps) {
                   </li>
                 ))}
               </ul>
-              <p style={{ fontSize: 13, color: "var(--clair)" }}>Positions publiées à l'échelle du village.</p>
-              <Link className="btn btn--papier" style={{ alignSelf: "flex-start" }} to={lien(lang, "projets?domaine=agroforesterie-iboga")}>
-                Ouvrir la carte complète →
-              </Link>
+              {sites.note && <p style={{ fontSize: 13, color: "var(--clair)" }}>{sites.note}</p>}
+              <LienContenu valeur={sites.bouton} className="btn btn--papier" style={{ alignSelf: "flex-start" }} />
             </div>
           </div>
         </section>
-      )}
-
+      ),
+    menaces: () => (
       <section className="sec--court sec--papier">
         <div className="wrap pile" style={{ gap: 28 }}>
           <div className="entete-sec">
             <div className="pile" style={{ gap: 12 }}>
-              <p className="kicker">03 · Fiche</p>
-              <h2 className="h2">Les menaces en 5 points</h2>
+              <p className="kicker">{menaces.kicker}</p>
+              <h2 className="h2">{menaces.titre}</h2>
             </div>
             {d.guide && (
               <a className="btn btn--contour btn--sm" href={d.guide.fichier} target="_blank" rel="noopener">
@@ -233,31 +232,28 @@ export default function Plante({ loaderData: d }: Route.ComponentProps) {
             )}
           </div>
           <ol className="grille" style={{ listStyle: "none", padding: 0, ["--min" as string]: "220px", gap: 1, background: "rgba(23,32,26,.2)", border: "1px solid rgba(23,32,26,.2)", borderRadius: 6, overflow: "hidden" }}>
-            {MENACES.map(([titre, texte], i) => (
-              <li key={titre} data-reveal="1" className="pile" style={{ background: "var(--papier-3)", padding: 22, gap: 10, minHeight: 200 }}>
+            {(menaces.menaces as (Element & { titre: string; texte: string })[]).map((m, i) => (
+              <li key={m._id} data-reveal="1" className="pile" style={{ background: "var(--papier-3)", padding: 22, gap: 10, minHeight: 200 }}>
                 <span className="serif" style={{ fontSize: 40, lineHeight: 1, color: "var(--vert)" }}>
                   {n2(i)}
                 </span>
                 <strong className="serif" style={{ fontSize: 23, fontWeight: 500, lineHeight: 1.15 }}>
-                  {titre}
+                  {m.titre}
                 </strong>
                 <span className="texte-doux">
-                  {texte}
-                  {titre === "Biopiraterie" && d.brevets && ` ${valeurChiffre(d.brevets, lang).texte} ${d.brevets.libelle.toLowerCase()}.`}
+                  {m.texte}
+                  {/biopirat/i.test(m.titre) && d.brevets && ` ${valeurChiffre(d.brevets, lang).texte} ${d.brevets.libelle.toLowerCase()}.`}
                 </span>
               </li>
             ))}
           </ol>
           <div className="rangee">
-            <Link className="btn btn--encre" to={lien(lang, "iboga/savoirs")}>
-              Protéger les savoirs →
-            </Link>
-            <Link className="btn btn--orange" to={lien(lang, "agir")}>
-              Financer une pépinière
-            </Link>
+            <LienContenu valeur={menaces.bouton1} className="btn btn--encre" />
+            <LienContenu valeur={menaces.bouton2} className="btn btn--orange" />
           </div>
         </div>
       </section>
-    </>
-  );
+    ),
+  };
+  return <Sections page={c} rendus={rendus} />;
 }

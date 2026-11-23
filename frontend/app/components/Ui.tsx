@@ -65,31 +65,44 @@ export function CadrePhoto({
  */
 export function Banniere({
   photo,
+  image,
   alt,
   legende,
   cadrage = "50% 50%",
   children,
   style,
 }: {
-  photo: string;
+  /** Photo du site (public/photos), ou `image` choisie dans la médiathèque. */
+  photo?: string;
+  image?: { url: string; variantes?: Record<string, string> | null; alt?: string } | null;
   alt: string;
   legende?: React.ReactNode;
   cadrage?: string;
   children: React.ReactNode;
   style?: React.CSSProperties;
 }) {
+  const src = image?.url ?? (photo ? `/photos/${photo}-1600.webp` : "");
+  const versions = image
+    ? image.variantes
+      ? Object.entries(image.variantes).map(([l, u]) => `${u} ${l}w`).join(", ")
+      : undefined
+    : photo
+      ? `/photos/${photo}-960.webp 960w, /photos/${photo}-1600.webp 1600w`
+      : undefined;
   return (
     <section className="sec sec--vert banniere" style={style}>
-      <img
-        className="banniere__photo"
-        src={`/photos/${photo}-1600.webp`}
-        srcSet={`/photos/${photo}-960.webp 960w, /photos/${photo}-1600.webp 1600w`}
-        sizes="100vw"
-        alt={alt}
-        fetchPriority="high"
-        decoding="async"
-        style={{ objectPosition: cadrage }}
-      />
+      {src && (
+        <img
+          className="banniere__photo"
+          src={src}
+          srcSet={versions}
+          sizes={versions ? "100vw" : undefined}
+          alt={alt}
+          fetchPriority="high"
+          decoding="async"
+          style={{ objectPosition: cadrage }}
+        />
+      )}
       <span className="banniere__voile" aria-hidden="true" />
       {children}
       {legende && <p className="banniere__legende">{legende}</p>}
@@ -97,36 +110,46 @@ export function Banniere({
   );
 }
 
-export type PhotoGalerie = { photo: string; titre: string; legende: string; cadrage?: string };
+export type PhotoGalerie = {
+  id?: string;
+  /** Image saisie dans l'interface de gestion (médiathèque ou photo du site). */
+  image: { url: string; variantes?: Record<string, string> | null; alt?: string } | null;
+  titre: string;
+  legende: string;
+  cadrage?: string;
+};
 
-/**
- * Galerie de photos légendées de public/photos (<photo>-640.webp et <photo>-1280.webp).
- * Chaque vignette ouvre la photo en grand.
- */
+/** Galerie de photos légendées ; chaque vignette ouvre la photo en grand. */
 export function Galerie({ photos, sombre }: { photos: PhotoGalerie[]; sombre?: boolean }) {
   return (
     <ul className={`galerie ${sombre ? "galerie--sombre" : ""}`}>
-      {photos.map((p) => (
-        <li key={p.photo}>
-          <figure className="pile" style={{ gap: 10 }}>
-            <a href={`/photos/${p.photo}-1280.webp`} target="_blank" rel="noopener" className="galerie__cadre" aria-label={`${p.titre} : ouvrir la photo en grand`}>
-              <img
-                src={`/photos/${p.photo}-640.webp`}
-                srcSet={`/photos/${p.photo}-640.webp 640w, /photos/${p.photo}-1280.webp 1280w`}
-                sizes="(min-width: 1120px) 400px, (min-width: 700px) 50vw, 100vw"
-                alt={p.legende}
-                loading="lazy"
-                decoding="async"
-                style={{ objectPosition: p.cadrage ?? "50% 50%" }}
-              />
-            </a>
-            <figcaption className="pile" style={{ gap: 4 }}>
-              <strong className="galerie__titre">{p.titre}</strong>
-              <span className="galerie__legende">{p.legende}</span>
-            </figcaption>
-          </figure>
-        </li>
-      ))}
+      {photos
+        .filter((p) => p.image?.url)
+        .map((p) => {
+          const variantes = Object.entries(p.image!.variantes ?? {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+          const grande = variantes.length ? variantes[variantes.length - 1][1] : p.image!.url;
+          return (
+            <li key={p.id ?? p.image!.url}>
+              <figure className="pile" style={{ gap: 10 }}>
+                <a href={grande} target="_blank" rel="noopener" className="galerie__cadre" aria-label={`${p.titre || p.legende} : ouvrir la photo en grand`}>
+                  <img
+                    src={variantes.length ? variantes[0][1] : p.image!.url}
+                    srcSet={variantes.length ? variantes.map(([l, u]) => `${u} ${l}w`).join(", ") : undefined}
+                    sizes="(min-width: 1120px) 400px, (min-width: 700px) 50vw, 100vw"
+                    alt={p.image!.alt || p.legende}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ objectPosition: p.cadrage || "50% 50%" }}
+                  />
+                </a>
+                <figcaption className="pile" style={{ gap: 4 }}>
+                  {p.titre && <strong className="galerie__titre">{p.titre}</strong>}
+                  {p.legende && <span className="galerie__legende">{p.legende}</span>}
+                </figcaption>
+              </figure>
+            </li>
+          );
+        })}
     </ul>
   );
 }

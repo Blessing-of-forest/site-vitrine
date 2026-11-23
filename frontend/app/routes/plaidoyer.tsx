@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import type { Route } from "./+types/plaidoyer";
-import { Banniere, Galerie, type PhotoGalerie } from "~/components/Ui";
-import { chargerOuRepli, pageVide } from "~/lib/api.server";
+import { Banniere, Galerie } from "~/components/Ui";
+import { LienContenu, Sections, useContenu } from "~/contenus/rendu";
+import type { DocContenu, Element, ImageContenu } from "~/contenus/types";
+import { chargerContenu, chargerOuRepli, pageVide } from "~/lib/api.server";
 import { CATEGORIES_DOCUMENT, dateJalon, LANGUES_DOCUMENT, n2, sourceChiffre, STATUTS_JALON, valeurChiffre } from "~/lib/format";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
@@ -16,7 +18,8 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [jalons, chiffres, communautes, documents] = await Promise.all([
+  const [contenu, jalons, chiffres, communautes, documents] = await Promise.all([
+    chargerContenu(request, lang, "plaidoyer"),
     chargerOuRepli<Jalon[]>(request, lang, "jalons/", []),
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "plaidoyer" } }),
     chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "communautes" } }),
@@ -25,6 +28,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const fichiers = Object.fromEntries(documents.results.map((d) => [d.slug, d.fichier]));
   const conferences = chiffres.find((c) => /conf[ée]renc/i.test(c.libelle)) ?? null;
   return {
+    contenu,
     jalons: jalons.map((j) => ({ ...j, fichier: j.document ? (fichiers[j.document.slug] ?? null) : null })),
     chiffres,
     temples: communautes.find((c) => /coalition/i.test(c.libelle)) ?? null,
@@ -34,49 +38,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   };
 }
 
-// Galerie des rencontres (légendes transmises par BOTF, document « Mise à jour BOTF », 30/10/2026).
-const RENCONTRES: PhotoGalerie[] = [
-  {
-    photo: "plaidoyer-1",
-    titre: "Rencontre avec Ambio Life Sciences et le CESEC, octobre 2026",
-    legende:
-      "Jonathan Dickinson, directeur général d'Ambio Life Sciences, Yann Guignon, président de Blessings Of The Forest, et Guy Bertrand Mapangou, président du Conseil économique, social, environnemental et culturel (CESEC) du Gabon.",
-  },
-  {
-    photo: "plaidoyer-2",
-    titre: "Visite de la zone économique spéciale de Nkok, juillet 2026",
-    legende:
-      "Yann Guignon et Guy Bertrand Mapangou, président du CESEC, aux côtés des chercheurs américains Dr Joseph Peter Barsuglia et Tricia Eastman, lors de la visite d'une usine pharmaceutique.",
-    cadrage: "50% 35%",
-  },
-  {
-    photo: "plaidoyer-3",
-    titre: "Audience au CESEC du Gabon, juillet 2026",
-    legende: "Guy Bertrand Mapangou, Yann Guignon, Dr Joseph Peter Barsuglia et Tricia Eastman lors d'une rencontre avec le CESEC, facilitée par Blessings Of The Forest.",
-  },
-  {
-    photo: "plaidoyer-4",
-    titre: "Conférence d'Aspen, novembre 2025",
-    legende: "Yann Guignon, président de Blessings Of The Forest, lors de la conférence d'Aspen.",
-  },
-  {
-    photo: "plaidoyer-5",
-    titre: "Rencontre diplomatique à Aspen, novembre 2025",
-    legende:
-      "Maître Moubeyi Bouale, président de Maghanga Ma Nzambé, aux côtés de S.E. Noël Nelson Messone, ambassadeur du Gabon aux États-Unis.",
-    cadrage: "50% 25%",
-  },
-  {
-    photo: "plaidoyer-6",
-    titre: "Rencontre avec la Première dame du Gabon, août 2025",
-    legende: "Yann Guignon, président de Blessings Of The Forest, aux côtés de S.E. Zita Oligui Nguema, Première dame du Gabon, lors d'une audience.",
-    cadrage: "50% 30%",
-  },
-];
-
 const PAYS: Record<string, string> = { Boston: "États-Unis", Denver: "États-Unis", Aspen: "États-Unis", "New York": "États-Unis", Genève: "Suisse", Geneva: "Suisse" };
 
-function Frise({ jalons }: { jalons: (Jalon & { fichier: string | null })[] }) {
+function Frise({ jalons, titre }: { jalons: (Jalon & { fichier: string | null })[]; titre: string }) {
   const lang = useLang();
   const dernierAtteint = jalons.map((j) => j.statut).lastIndexOf("atteint");
   const [actif, setActif] = useState(Math.max(0, dernierAtteint));
@@ -86,7 +50,7 @@ function Frise({ jalons }: { jalons: (Jalon & { fichier: string | null })[] }) {
     <section id="frise" className="sec sec--vert" style={{ scrollMarginTop: 120 }}>
       <div className="wrap pile" style={{ gap: 32 }}>
         <div className="entete-sec">
-          <h2 className="h2">Les jalons du plaidoyer</h2>
+          <h2 className="h2">{titre}</h2>
           <div style={{ display: "flex", gap: 8 }}>
             <button type="button" className="rond-fleche" aria-label="Jalon précédent" disabled={actif === 0} onClick={() => aller(actif - 1)}>
               ←
@@ -154,82 +118,77 @@ function Frise({ jalons }: { jalons: (Jalon & { fichier: string | null })[] }) {
 
 export default function Plaidoyer({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
+  const c = useContenu("plaidoyer", d.contenu as DocContenu);
+  const { banniere, axes, rencontres, frise, chantiers: textesChantiers, international, documents } = c.s;
   const chantiers = d.jalons.filter((j) => j.statut !== "atteint");
-  const axes = [
-    ["Sensibilisation", "Informer le public gabonais et international sur les enjeux de l'iboga. Tournée nationale, réseaux sociaux, médias."],
-    ["Lobbying et protection", "Obtenir des textes de loi, des contrôles et des moyens. Veille sur les brevets et lutte contre la biopiraterie."],
-    ["Transfert de connaissances", "Soutenir la transmission entre générations et documenter, avec consentement, ce qui peut l'être."],
-    [
-      "Médiation",
-      d.temples
-        ? `Réunir temples, communautés et autorités. Coalition nationale de ${valeurChiffre(d.temples, lang).texte} temples (${d.temples.source_libelle}).`
-        : "Réunir temples, communautés et autorités au sein d'une coalition nationale.",
-    ],
-    ["Construction de ponts", "Relier les communautés gabonaises aux chercheurs, cliniques et institutions à l'étranger, sur des bases équitables."],
-  ];
-  return (
-    <>
-      <Banniere
-        photo="banniere-plaidoyer"
-        alt="Yann Guignon et S.E. Zita Oligui Nguema se serrent la main"
-        legende="Yann Guignon, président de Blessings Of The Forest, aux côtés de S.E. Zita Oligui Nguema, Première dame du Gabon"
-        cadrage="70% 30%"
-      >
+  const temples = d.temples ? valeurChiffre(d.temples, lang).texte : null;
+  // « {temples} » : nombre de temples de la coalition (chiffres clés) ; la phrase disparaît sans chiffre publié.
+  const texteAxe = (texte: string) =>
+    texte.includes("{temples}") ? (temples ? texte.replaceAll("{temples}", temples) : texte.replace(/[^.]*\{temples\}[^.]*\.?/g, "").trim()) : texte;
+  const rendus = {
+    banniere: () => (
+      <Banniere image={banniere.photo} alt={banniere.photo?.alt ?? ""} legende={banniere.legende} cadrage={banniere.cadrage}>
         <div className="wrap pile" style={{ gap: 22 }}>
-          <p className="kicker">Notre plaidoyer</p>
+          <p className="kicker">{banniere.kicker}</p>
           <h1 className="h1" style={{ maxWidth: "13ch" }}>
-            Faire de la protection de l'iboga une politique publique
+            {banniere.titre}
           </h1>
           <p className="lead" style={{ maxWidth: "52ch" }}>
-            BOTF agit auprès des institutions gabonaises et internationales pour que la plante, les savoirs et les droits des communautés Bwete soient reconnus et protégés par la loi.
+            {banniere.texte}
           </p>
         </div>
       </Banniere>
-
+    ),
+    axes: () => (
       <section className="sec sec--papier">
         <div className="wrap pile" style={{ gap: 32 }}>
-          <h2 className="h2">Cinq axes d'action</h2>
+          <h2 className="h2">{axes.titre}</h2>
           <div className="grille" style={{ ["--min" as string]: "230px", gap: 12 }}>
-            {axes.map(([titre, texte], i) => (
-              <article key={titre} data-reveal="1" className="carte pile" style={{ gap: 12, minHeight: 240 }}>
+            {(axes.axes as (Element & { titre: string; texte: string })[]).map((a, i) => (
+              <article key={a._id} data-reveal="1" className="carte pile" style={{ gap: 12, minHeight: 240 }}>
                 <span className="mono" style={{ fontSize: 12, color: "var(--vert)" }}>
                   AXE {n2(i)}
                 </span>
                 <h3 className="serif" style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.1 }}>
-                  {titre}
+                  {a.titre}
                 </h3>
-                <p className="texte-doux">{texte}</p>
+                <p className="texte-doux">{texteAxe(a.texte)}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
-
+    ),
+    rencontres: () => (
       <section className="sec sec--papier" style={{ paddingTop: 0 }}>
         <div className="wrap pile" style={{ gap: 28 }}>
           <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
-            <h2 className="h2">Rencontres et partenaires</h2>
-            <p className="texte">
-              Institutions gabonaises, représentants diplomatiques, chercheurs et partenaires internationaux : BOTF porte la voix des communautés là où se prennent les décisions.
-            </p>
+            <h2 className="h2">{rencontres.titre}</h2>
+            <p className="texte">{rencontres.texte}</p>
           </div>
-          <Galerie photos={RENCONTRES} />
+          <Galerie
+            photos={(rencontres.photos as (Element & { photo: ImageContenu | null; titre: string; legende: string; cadrage: string })[]).map((p) => ({
+              id: p._id,
+              image: p.photo,
+              titre: p.titre,
+              legende: p.legende,
+              cadrage: p.cadrage,
+            }))}
+          />
         </div>
       </section>
-
-      {d.jalons.length > 0 && <Frise jalons={d.jalons} />}
-
-      {chantiers.length > 0 && (
+    ),
+    frise: () => d.jalons.length > 0 && <Frise jalons={d.jalons} titre={frise.titre} />,
+    chantiers: () =>
+      chantiers.length > 0 && (
         <section className="sec sec--papier">
           <div className="wrap grille" style={{ ["--min" as string]: "360px", gap: 32 }}>
             <div className="pile" style={{ gap: 16 }}>
-              <h2 className="h2">Ce qui reste à obtenir</h2>
+              <h2 className="h2">{textesChantiers.titre}</h2>
               <p className="texte" style={{ maxWidth: "44ch" }}>
-                {chantiers.length > 1 ? `${chantiers.length} chantiers conditionnent la suite.` : "Un chantier conditionne la suite."} Chacun peut être soutenu.
+                {chantiers.length > 1 ? `${chantiers.length} chantiers conditionnent la suite.` : "Un chantier conditionne la suite."} {textesChantiers.texte}
               </p>
-              <Link className="btn btn--orange" style={{ alignSelf: "flex-start" }} to={lien(lang, "agir")}>
-                Soutenir ces chantiers
-              </Link>
+              <LienContenu valeur={textesChantiers.bouton} className="btn btn--orange" style={{ alignSelf: "flex-start" }} />
             </div>
             <ol className="liste-filets">
               {chantiers.map((j) => (
@@ -249,13 +208,13 @@ export default function Plaidoyer({ loaderData: d }: Route.ComponentProps) {
             </ol>
           </div>
         </section>
-      )}
-
-      {d.villes.length > 0 && (
+      ),
+    international: () =>
+      d.villes.length > 0 && (
         <section className="sec sec--vert">
           <div className="wrap grille" style={{ ["--min" as string]: "320px", gap: 32, alignItems: "center" }}>
             <div className="pile" style={{ gap: 16 }}>
-              <h2 className="h2">Interventions internationales</h2>
+              <h2 className="h2">{international.titre}</h2>
               <div className="pile" style={{ borderTop: "1px solid rgba(243,239,228,.2)" }}>
                 {d.villes.map((v) => (
                   <div key={v} style={{ display: "flex", justifyContent: "space-between", padding: "14px 0", borderBottom: "1px solid var(--filet-clair)" }}>
@@ -306,11 +265,11 @@ export default function Plaidoyer({ loaderData: d }: Route.ComponentProps) {
             </figure>
           </div>
         </section>
-      )}
-
+      ),
+    documents: () => (
       <section className="sec sec--papier">
         <div className="wrap pile" style={{ gap: 24 }}>
-          <h2 className="h2">Documents de position</h2>
+          <h2 className="h2">{documents.titre}</h2>
           {d.documents.length > 0 ? (
             <div className="grille" style={{ ["--min" as string]: "280px", gap: 12 }}>
               {d.documents.map((doc) => (
@@ -326,13 +285,12 @@ export default function Plaidoyer({ loaderData: d }: Route.ComponentProps) {
               ))}
             </div>
           ) : (
-            <p className="vide">Les documents de position seront publiés ici.</p>
+            <p className="vide">{documents.vide}</p>
           )}
-          <Link className="btn btn--encre" style={{ alignSelf: "flex-start", marginTop: 12 }} to={lien(lang, "plaidoyer/vision")}>
-            Vision et appel international →
-          </Link>
+          <LienContenu valeur={documents.bouton} className="btn btn--encre" style={{ alignSelf: "flex-start", marginTop: 12 }} />
         </div>
       </section>
-    </>
-  );
+    ),
+  };
+  return <Sections page={c} rendus={rendus} />;
 }
