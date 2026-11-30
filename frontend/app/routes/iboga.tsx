@@ -11,7 +11,7 @@ import { lien } from "~/lib/navigation";
 import type { Lang, Referentiel } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Pourquoi l'iboga compte · Blessings of the Forest" },
+  { title: "Pourquoi préserver l'iboga · Blessings of the Forest" },
   { name: "description", content: "Une plante, une tradition spirituelle, des communautés qui en assurent la garde depuis des générations." },
 ];
 

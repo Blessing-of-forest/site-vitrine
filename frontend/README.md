@@ -81,3 +81,8 @@ app/
 - Traduire en anglais et en espagnol les textes éditoriaux fixes des pages ; l'en-tête, le pied de page et le panneau « Agir » le sont déjà, et les contenus de l'API arrivent traduits.
 - Photos autorisées (accueil, récit, équipe) : les cadres réservés du prototype restent en place tant qu'elles manquent. La vidéo de l'accueil affiche la vignette YouTube jusqu'au clic.
 - Textes marqués « à valider » ou « à compléter » avec BOTF : rôle des Nzimbets, mentions légales.
+
+## Blocs interactifs fournis par BOTF
+
+- `public/blocs/` : carte de répartition, types d'iboga selon les traditionnistes et frise « De la plante à la molécule », servis tels quels et affichés dans une iframe du même site (`app/components/BlocHtml.tsx`). Leurs styles restent isolés et leur hauteur s'ajuste automatiquement. Dans la gestion, chaque chapitre des onglets de « L'iboga » a un champ « Bloc interactif ».
+- `public/assets/etude/iboga-tendances.html` : étude « Intérêt mondial pour l'iboga » (équipe Data). Il suffit de déposer le fichier sans le modifier : l'onglet « De l'iboga à l'ibogaïne » l'affiche en pleine largeur dès qu'il est présent, et n'affiche rien tant qu'il manque.

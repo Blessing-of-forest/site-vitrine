@@ -174,7 +174,7 @@ export const faq: PageRegistre = {
             { question: "Où va l'argent de la musique ?", reponse: "Les recettes des albums reviennent entièrement aux artistes. Les reversements ont lieu tous les deux mois." },
             {
               question: "Comment signaler un trafic ou un brevet suspect ?",
-              reponse: "Par le formulaire de signalement de la page [Protéger les savoirs](/iboga/savoirs#signaler). Ne vous mettez jamais en danger pour recueillir une preuve.",
+              reponse: "Par le formulaire de signalement de l'onglet [Protection et droits des communautés](/iboga/protection#signaler). Ne vous mettez jamais en danger pour recueillir une preuve.",
             },
           ]),
           { max: 40 },
