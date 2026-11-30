@@ -35,6 +35,12 @@ GROUPES = {
         "contacts.demandepartenariat": ("change", "delete", "view"),
         # Suivre les demandes de mise en relation de l'annuaire (reçue, transmise, refusée).
         "plaidoyer.demandemiseenrelation": ("change", "delete", "view"),
+        # Espace membre : valider les comptes, relire les contributions, examiner les candidatures des centres.
+        "membres.membre": ("change", "delete", "view"),
+        "forum.rubrique": TOUT,
+        "forum.contribution": ("change", "delete", "view"),
+        "centres.candidature": ("change", "view"),
+        "centres.piecejustificative": ("view",),
         "contacts.inscriptionnewsletter": ("delete", "view"),
     },
     "Trésorerie": {

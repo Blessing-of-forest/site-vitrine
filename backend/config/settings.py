@@ -62,6 +62,10 @@ INSTALLED_APPS = [
     "boutique",
     "contacts",
     "site_web",
+    # Espace membre : comptes validés par BOTF, forum « Questions ouvertes », candidatures des centres engagés.
+    "membres",
+    "forum",
+    "centres",
 ]
 
 MIDDLEWARE = [
@@ -218,6 +222,7 @@ REST_FRAMEWORK = {
         "anon": "120/min", "signature_charte": "5/hour", "don": "20/hour", "achat": "20/hour", "telechargement": "30/hour",
         "partenariat": "5/hour", "signalement": "5/hour", "newsletter": "10/hour",
         "mise_en_relation": "5/hour",
+        "inscription": "5/hour", "oubli": "5/hour", "contribution": "10/hour", "candidature": "5/hour", "piece": "40/hour",
         "connexion": "30/hour",
     },
     "NUM_PROXIES": NUM_PROXIES,
@@ -305,6 +310,20 @@ NEWSLETTER_NON_CONFIRMEES_JOURS = 30
 PARTENARIATS_CLOS_JOURS = 730
 # Une demande de mise en relation (annuaire des acteurs) transmise ou refusée est effacée au bout de ce délai.
 MISES_EN_RELATION_CLOSES_JOURS = 365
+
+# Espace membre. Page du site qui reçoit les liens des e-mails (?confirmer=… et ?reinitialiser=…).
+MEMBRES_URL = config("MEMBRES_URL", default="/{langue}/espace-membre")
+# Durée de validité du lien de confirmation de l'adresse.
+MEMBRES_CONFIRMATION_JOURS = 7
+# Un compte dont l'adresse n'a jamais été confirmée est effacé au bout de ce délai ; un compte refusé aussi.
+MEMBRES_NON_CONFIRMES_JOURS = 30
+MEMBRES_REFUSES_JOURS = 90
+# Forum « Questions ouvertes » : contributions publiées lisibles par tous (True) ou par les seuls membres connectés.
+FORUM_LECTURE_PUBLIQUE = config("FORUM_LECTURE_PUBLIQUE", default=False, cast=bool)
+# Anti-spam : nombre de liens au plus dans une contribution.
+FORUM_LIENS_MAX = 3
+# Candidature de centre refusée ou retirée : effacée avec ses pièces au bout de ce délai.
+CANDIDATURES_CLOSES_JOURS = 730
 # Dons et achats payés : nom et e-mail effacés une fois passée la durée de conservation des pièces
 # comptables (6 ans après la fin de l'exercice au Royaume-Uni, où est domicilié le compte Stripe de BOTF).
 # Les montants et dates restent pour les statistiques.

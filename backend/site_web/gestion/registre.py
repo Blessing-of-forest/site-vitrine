@@ -18,11 +18,12 @@ MENU = [
     ("Projets et communautés", "projets", ["projets.association", "temoignages.declaration", "temoignages.temoignage"]),
     ("Boutique", "boutique", ["boutique.artiste", "boutique.oeuvre", "boutique.produitartisanal", "boutique.achat"]),
     ("Contacts", "contacts", ["contacts.demandepartenariat", "plaidoyer.demandemiseenrelation", "contacts.inscriptionnewsletter", "charte.signataire"]),
+    ("Espace membre", "membres", ["membres.membre", "forum.contribution", "forum.rubrique", "centres.candidature"]),
     ("Dons", "dons", ["dons.don", "dons.montantsuggere"]),
     ("Listes de référence", "referentiels", ["core.province", "core.rite", "core.domaine", "core.theme"]),
 ]
 # Modèles édités dans le formulaire d'un autre (morceaux d'un album, photos d'une association…).
-ENFANTS = ["boutique.piste", "projets.photoassociation", "dons.versement"]
+ENFANTS = ["boutique.piste", "projets.photoassociation", "dons.versement", "centres.piecejustificative"]
 CLES = [cle for _, _, cles in MENU for cle in cles] + ENFANTS
 
 LANGUES = [code for code, _ in settings.LANGUAGES]

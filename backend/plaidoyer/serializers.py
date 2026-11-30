@@ -74,6 +74,7 @@ class ActeurSerializer(serializers.ModelSerializer):
             "a_confirmer",
             "source",
             "verifie_le",
+            "reference_le",
         )
 
 

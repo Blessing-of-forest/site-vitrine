@@ -32,7 +32,7 @@ class ActeurAdmin(TranslationAdmin):
     fieldsets = (
         (None, {"fields": ("nom", "sigle", "categorie", "zone", "pays", "ordre")}),
         ("Contact", {"fields": ("site", "page_contact", "mise_en_relation"), "description": "Jamais de numéro ni d'e-mail : une page de contact officielle, ou la mise en relation par BOTF."}),
-        ("Vérification", {"fields": ("source", "verifie_le", "a_confirmer", "publie")}),
+        ("Vérification", {"fields": ("source", "verifie_le", "reference_le", "a_confirmer", "publie")}),
     )
 
 
