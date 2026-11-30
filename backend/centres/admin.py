@@ -54,7 +54,7 @@ class CandidatureAdmin(admin.ModelAdmin):
             "Examen",
             {
                 "fields": ("statut", "message", "notes", "acceptee_le", "renouvellement_le", "acteur"),
-                "description": "Accepter publie le centre dans l'annuaire (catégorie « Centres engagés ») ; refuser ou retirer l'en enlève. "
+                "description": "Accepter publie le centre dans l'annuaire (catégorie « Centres », mention « Charte signée ») ; refuser ou retirer l'en enlève. "
                 "Le centre reçoit un e-mail à chaque changement de statut, avec le message s'il y en a un.",
             },
         ),

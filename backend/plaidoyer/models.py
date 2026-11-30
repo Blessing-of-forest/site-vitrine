@@ -94,7 +94,7 @@ class Acteur(Horodatage):
         EXPERTISE = "expertise", "Expertise et partenaires de BOTF"
         INTERNATIONALE = "internationale", "Institution internationale"
         SOCIETE_CIVILE = "societe_civile", "Société civile"
-        CENTRE = "centre", "Centre engagé"
+        CENTRE = "centre", "Centre"
 
     class Zone(models.TextChoices):
         GABON = "gabon", "Au Gabon"
@@ -113,7 +113,7 @@ class Acteur(Horodatage):
     a_confirmer = models.BooleanField("intitulé à confirmer", default=False, help_text="Affiche la mention « à confirmer » sur la fiche.")
     source = models.CharField("source", max_length=200, blank=True)
     verifie_le = models.DateField("vérifié le", null=True, blank=True)
-    reference_le = models.DateField("référencé le", null=True, blank=True, help_text="Centres engagés : date d'acceptation de la candidature.")
+    reference_le = models.DateField("référencé le", null=True, blank=True, help_text="Centres : date d'acceptation de la candidature (affiche « Charte signée »).")
     ordre = models.PositiveSmallIntegerField("ordre", default=0)
     publie = models.BooleanField("publié", default=False)
 

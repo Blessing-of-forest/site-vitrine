@@ -30,7 +30,7 @@ def test_suivi_des_15_recommandations_publie(api):
     donnees = api.get("/api/plaidoyer/suivi/").json()
 
     assert donnees["total"] == 15
-    assert sum(donnees["compte"].values()) == 15
+    assert donnees["compte"] == {"realise": 2, "en_cours": 8, "a_faire": 5}
 
 
 @pytest.mark.django_db
@@ -103,10 +103,22 @@ def test_annuaire_sans_acteur_lie_a_la_france_et_avec_ambio(api):
     assert not {a for a in fiches if a["pays"] == "France"}
     assert "Americans for Ibogaine" not in noms and "Ambassade de France" not in noms
     centres = api.get("/api/acteurs/", {"categorie": "centre"}).json()
-    assert [(c["nom"], c["pays"], c["mise_en_relation"]) for c in centres] == [("Ambio Life Sciences", "Mexique", True)]
+    assert [(c["nom"], c["pays"], c["mise_en_relation"]) for c in centres] == [("Ambio Life Sciences", "Mexique et Malte", True)]
 
 
 @pytest.mark.django_db
 def test_durabilis_au_benin(api):
     fiche = next(a for a in api.get("/api/acteurs/").json() if a["nom"] == "Durabilis & Co Africa")
     assert fiche["pays"] == "Bénin"
+
+
+@pytest.mark.django_db
+def test_rapport_de_2012_cite_avec_son_auteur():
+    assert not Acteur.objects.filter(source__contains="État des lieux 2012").exists()
+    assert Acteur.objects.publies().filter(source__contains="Yann Guignon, Traits d'Union").exists()
+
+
+@pytest.mark.django_db
+def test_site_officiel_d_ambio(api):
+    centres = api.get("/api/acteurs/", {"categorie": "centre"}).json()
+    assert [c["site"] for c in centres] == ["https://ambio.life/"]
