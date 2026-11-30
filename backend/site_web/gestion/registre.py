@@ -14,10 +14,10 @@ from modeltranslation.translator import NotRegistered, translator
 
 # Rubriques du menu de l'interface de gestion, dans l'ordre d'affichage.
 MENU = [
-    ("Contenus", "contenus", ["actualites.actualite", "plaidoyer.jalon", "chiffres.chiffrecle", "ressources.document"]),
+    ("Contenus", "contenus", ["actualites.actualite", "plaidoyer.jalon", "plaidoyer.recommandation", "plaidoyer.acteur", "chiffres.chiffrecle", "ressources.document"]),
     ("Projets et communautés", "projets", ["projets.association", "temoignages.declaration", "temoignages.temoignage"]),
     ("Boutique", "boutique", ["boutique.artiste", "boutique.oeuvre", "boutique.produitartisanal", "boutique.achat"]),
-    ("Contacts", "contacts", ["contacts.demandepartenariat", "contacts.inscriptionnewsletter", "charte.signataire"]),
+    ("Contacts", "contacts", ["contacts.demandepartenariat", "plaidoyer.demandemiseenrelation", "contacts.inscriptionnewsletter", "charte.signataire"]),
     ("Dons", "dons", ["dons.don", "dons.montantsuggere"]),
     ("Listes de référence", "referentiels", ["core.province", "core.rite", "core.domaine", "core.theme"]),
 ]

@@ -4,7 +4,7 @@ from rest_framework.routers import DefaultRouter
 from actualites.views import ActualiteViewSet
 from charte.views import SignataireViewSet
 from chiffres.views import ChiffreCleViewSet
-from plaidoyer.views import JalonViewSet
+from plaidoyer.views import ActeurViewSet, JalonViewSet
 from projets.views import AssociationViewSet
 from ressources.views import DocumentViewSet
 from temoignages.views import DeclarationViewSet, TemoignageViewSet
@@ -19,6 +19,7 @@ router.register("domaines", views.DomaineViewSet)
 router.register("themes", views.ThemeViewSet)
 router.register("chiffres", ChiffreCleViewSet)
 router.register("jalons", JalonViewSet)
+router.register("acteurs", ActeurViewSet)
 router.register("associations", AssociationViewSet)
 router.register("actualites", ActualiteViewSet)
 router.register("temoignages", TemoignageViewSet)
@@ -31,6 +32,7 @@ urlpatterns = [
     path("stripe/webhook/", webhook_stripe, name="webhook-stripe"),
     path("", include("dons.urls")),
     path("", include("contacts.urls")),
+    path("", include("plaidoyer.urls")),
     path("boutique/", include("boutique.urls")),
     path("", include("site_web.urls")),
     path("", include(router.urls)),

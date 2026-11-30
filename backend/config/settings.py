@@ -217,6 +217,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "120/min", "signature_charte": "5/hour", "don": "20/hour", "achat": "20/hour", "telechargement": "30/hour",
         "partenariat": "5/hour", "signalement": "5/hour", "newsletter": "10/hour",
+        "mise_en_relation": "5/hour",
         "connexion": "30/hour",
     },
     "NUM_PROXIES": NUM_PROXIES,
@@ -302,6 +303,8 @@ SIGNATURES_REFUSEES_JOURS = 90
 NEWSLETTER_NON_CONFIRMEES_JOURS = 30
 # Une demande de partenariat close (traitée ou sans suite) est effacée au bout de ce délai.
 PARTENARIATS_CLOS_JOURS = 730
+# Une demande de mise en relation (annuaire des acteurs) transmise ou refusée est effacée au bout de ce délai.
+MISES_EN_RELATION_CLOSES_JOURS = 365
 # Dons et achats payés : nom et e-mail effacés une fois passée la durée de conservation des pièces
 # comptables (6 ans après la fin de l'exercice au Royaume-Uni, où est domicilié le compte Stripe de BOTF).
 # Les montants et dates restent pour les statistiques.

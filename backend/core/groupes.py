@@ -13,6 +13,8 @@ GROUPES = {
         "projets.photoassociation": TOUT,
         "chiffres.chiffrecle": TOUT,
         "plaidoyer.jalon": TOUT,
+        "plaidoyer.recommandation": TOUT,
+        "plaidoyer.acteur": TOUT,
         "ressources.document": TOUT,
         "temoignages.temoignage": TOUT,
         "boutique.artiste": TOUT,
@@ -31,6 +33,8 @@ GROUPES = {
         "charte.signataire": ("change", "view"),
         # Suivre les demandes de partenariat ; exporter et effacer les abonnés de la newsletter.
         "contacts.demandepartenariat": ("change", "delete", "view"),
+        # Suivre les demandes de mise en relation de l'annuaire (reçue, transmise, refusée).
+        "plaidoyer.demandemiseenrelation": ("change", "delete", "view"),
         "contacts.inscriptionnewsletter": ("delete", "view"),
     },
     "Trésorerie": {

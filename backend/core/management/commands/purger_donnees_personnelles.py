@@ -9,13 +9,14 @@ from boutique.models import Achat
 from charte.models import Signataire
 from contacts.models import DemandePartenariat, InscriptionNewsletter
 from dons.models import Don
+from plaidoyer.models import DemandeMiseEnRelation
 
 
 class Command(BaseCommand):
     help = (
         "RGPD : ne garder que le nécessaire. Efface les dons et achats jamais payés (DONNEES_NON_PAYEES_JOURS) "
         "et les signatures refusées de la charte (SIGNATURES_REFUSEES_JOURS), les inscriptions à la newsletter jamais "
-        "confirmées (NEWSLETTER_NON_CONFIRMEES_JOURS) et les demandes de partenariat closes (PARTENARIATS_CLOS_JOURS) ; "
+        "confirmées (NEWSLETTER_NON_CONFIRMEES_JOURS) et les demandes de partenariat closes (PARTENARIATS_CLOS_JOURS) et de mise en relation traitées (MISES_EN_RELATION_CLOSES_JOURS) ; "
         "efface le nom et l'e-mail des "
         "paiements plus anciens que la durée de conservation comptable (DONNEES_COMPTABLES_ANS), en gardant "
         "montants et dates. À lancer chaque jour (tâche planifiée)."
@@ -37,6 +38,10 @@ class Command(BaseCommand):
         inscriptions, _ = InscriptionNewsletter.objects.filter(confirmee_le__isnull=True, inscrite_le__lt=limite).delete()
         limite = maintenant - timedelta(days=settings.PARTENARIATS_CLOS_JOURS)
         partenariats, _ = DemandePartenariat.objects.filter(statut=DemandePartenariat.Statut.CLOSE, close_le__lt=limite).delete()
+        limite = maintenant - timedelta(days=settings.MISES_EN_RELATION_CLOSES_JOURS)
+        mises_en_relation, _ = DemandeMiseEnRelation.objects.exclude(statut=DemandeMiseEnRelation.Statut.RECUE).filter(
+            close_le__lt=limite
+        ).delete()
 
         # Au-delà de la durée comptable : plus de nom ni d'e-mail. Un don mensuel encore actif est gardé,
         # et la durée court depuis le dernier versement.
@@ -59,6 +64,6 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f"{dons} don(s) et {achats} achat(s) non payés effacés, {signatures} signature(s) refusée(s) effacée(s), "
-            f"{inscriptions} inscription(s) à la newsletter non confirmée(s) et {partenariats} demande(s) de partenariat close(s) effacées, "
+            f"{inscriptions} inscription(s) à la newsletter non confirmée(s) et {partenariats} demande(s) de partenariat close(s) et {mises_en_relation} demande(s) de mise en relation traitée(s) effacées, "
             f"{dons_anonymises} don(s) et {achats_anonymises} achat(s) anciens anonymisés."
         ))
