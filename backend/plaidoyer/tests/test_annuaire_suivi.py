@@ -25,16 +25,17 @@ def demande(acteur, **autres):
 
 
 @pytest.mark.django_db
-def test_recommandations_de_2012_fournies_non_publiees():
-    # Reprises du document de novembre 2026 ; BOTF valide les statuts avant publication.
-    assert Recommandation.objects.count() == 15
-    assert not Recommandation.objects.publies().exists()
+def test_suivi_des_15_recommandations_publie(api):
+    # Publié dès le 30 novembre 2026, à la demande de BOTF, pour relecture sur le site.
+    donnees = api.get("/api/plaidoyer/suivi/").json()
+
+    assert donnees["total"] == 15
+    assert sum(donnees["compte"].values()) == 15
 
 
 @pytest.mark.django_db
 def test_suivi_compte_les_seules_recommandations_publiees(api):
-    Recommandation.objects.filter(intitule__startswith="Faire appel").update(publie=True)
-    Recommandation.objects.filter(intitule__startswith="Fixer").update(publie=True)
+    Recommandation.objects.exclude(intitule__startswith="Faire appel").exclude(intitule__startswith="Fixer").update(publie=False)
 
     donnees = api.get("/api/plaidoyer/suivi/").json()
 
@@ -92,3 +93,20 @@ def test_demande_traitee_effacee_apres_le_delai(settings, association):
     call_command("purger_donnees_personnelles", stdout=StringIO())
 
     assert list(DemandeMiseEnRelation.objects.all()) == [recue]
+
+
+@pytest.mark.django_db
+def test_annuaire_sans_acteur_lie_a_la_france_et_avec_ambio(api):
+    fiches = api.get("/api/acteurs/").json()
+    noms = {a["nom"] for a in fiches}
+
+    assert not {a for a in fiches if a["pays"] == "France"}
+    assert "Americans for Ibogaine" not in noms and "Ambassade de France" not in noms
+    centres = api.get("/api/acteurs/", {"categorie": "centre"}).json()
+    assert [(c["nom"], c["pays"], c["mise_en_relation"]) for c in centres] == [("Ambio Life Sciences", "Mexique", True)]
+
+
+@pytest.mark.django_db
+def test_durabilis_au_benin(api):
+    fiche = next(a for a in api.get("/api/acteurs/").json() if a["nom"] == "Durabilis & Co Africa")
+    assert fiche["pays"] == "Bénin"

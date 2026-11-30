@@ -77,11 +77,12 @@ def test_centre_accepte_publie_dans_l_annuaire_puis_retire(centre, mailoutbox, d
         candidature.statut = Candidature.Statut.ACCEPTEE
         candidature.save()
 
-    acteur = Acteur.objects.get(categorie=Acteur.Categorie.CENTRE)
+    acteur = Acteur.objects.get(categorie=Acteur.Categorie.CENTRE, nom="Centre exemple")
     assert (acteur.nom, acteur.zone, acteur.publie, acteur.reference_le) == ("Centre exemple", "international", True, timezone.localdate())
     assert candidature.renouvellement_le == timezone.localdate().replace(year=timezone.localdate().year + 1)
     assert "référencé" in mailoutbox[-1].subject
-    assert APIClient().get("/api/acteurs/", {"categorie": "centre"}).json()[0]["reference_le"]
+    centres = APIClient().get("/api/acteurs/", {"categorie": "centre"}).json()
+    assert next(c for c in centres if c["nom"] == "Centre exemple")["reference_le"]
 
     retrait = centre.post(f"/api/centres/candidatures/{candidature.pk}/retirer/")
     acteur.refresh_from_db()
