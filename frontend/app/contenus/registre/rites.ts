@@ -58,7 +58,7 @@ export const rites: PageRegistre = {
       id: "liste",
       libelle: "Branches et rites",
       champs: [
-        texteLong("note", "Note sous la liste", "Les noms sont donnés dans leurs différentes graphies. BOTF ne décrit pas le contenu des rites et n'en publie aucune image."),
+        texteLong("note", "Note sous la liste", "Les contenus présentés sur cette page seront progressivement enrichis et ajustés en collaboration avec les communautés concernées, dans le respect de leurs connaissances, de leurs pratiques et de leurs choix."),
         liste("rites", "Branches et rites", [texte("nom", "Nom (graphies séparées par « / »)", "", { traduit: false })], elements("rite-associe", RITES.map((nom) => ({ nom }))), { max: 120 }),
       ],
     },

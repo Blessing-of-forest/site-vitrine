@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
 
+import { Badges } from "~/components/Membres";
 import { FormulaireNewsletter } from "~/components/Newsletter";
 import { SiteContexte } from "~/contenus/contexte";
 import { adresse, ImageContenu } from "~/contenus/rendu";
@@ -55,9 +56,16 @@ function Entete({ ouvrirMenu, ouvrirAgir }: { ouvrirMenu: () => void; ouvrirAgir
   const t = useTextes();
   const chemin = cheminSansLangue(useLocation().pathname);
   const section = sectionCourante(chemin);
-  const sous = section ? SOUS_PAGES[section] : undefined;
+  const sous = section ? SOUS_PAGES[section]?.filter((s) => !s.langues || s.langues.includes(lang)) : undefined;
   const a = useApparence();
   const contexte = useContext(SiteContexte);
+  // Sous-menu plus large que l'écran : l'onglet actif est amené dans la partie visible.
+  const sousMenu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const liste = sousMenu.current;
+    const actif = liste?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (liste && actif) liste.scrollLeft = actif.offsetLeft - (liste.clientWidth - actif.offsetWidth) / 2;
+  }, [chemin]);
   const versBandeau = adresse(a.bandeau?.lien, lang) ?? lien(lang, "faq");
   return (
     <>
@@ -106,7 +114,7 @@ function Entete({ ouvrirMenu, ouvrirAgir }: { ouvrirMenu: () => void; ouvrirAgir
         </div>
         {sous && (
           <div className="sous-nav">
-            <nav className="sous-nav__liste" aria-label={t.nav[section!]}>
+            <nav ref={sousMenu} className="sous-nav__liste" aria-label={t.nav[section!]}>
               {sous.map((p) => (
                 <Link key={p.id} to={lien(lang, p.chemin)} aria-current={sousPageActive(chemin, p) ? "page" : undefined}>
                   {t.sous[p.id]}
@@ -270,6 +278,7 @@ function Pied({ contact }: { contact: string }) {
           </div>
         </div>
       </div>
+      <Badges sombre style={{ maxWidth: 1280, margin: "44px auto 0" }} />
       <div className="pied__bas">
         <span>
           © {new Date().getFullYear()} {a.identite?.nom}
@@ -277,6 +286,7 @@ function Pied({ contact }: { contact: string }) {
         <Link to={lien(lang, "a-propos#mentions")}>{t.mentions}</Link>
         <Link to={lien(lang, "a-propos#confidentialite")}>{t.confidentialite}</Link>
         <Link to={lien(lang, "a-propos#accessibilite")}>{t.accessibilite}</Link>
+        <Link to={lien(lang, "espace-membre")}>{t.espaceMembre}</Link>
         {pied.lien_bas?.libelle && adresse(pied.lien_bas.url, lang) && <Link to={adresse(pied.lien_bas.url, lang)!}>{pied.lien_bas.libelle}</Link>}
         {/* Accès discret à l'interface de gestion, pour l'équipe. */}
         <a href="/gestion" className="pied__gestion" aria-label="Espace d'administration" title="Espace d'administration" rel="nofollow">

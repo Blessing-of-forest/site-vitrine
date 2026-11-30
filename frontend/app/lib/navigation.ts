@@ -7,6 +7,7 @@ type Section = keyof Textes["nav"];
 type SousPage = keyof Textes["sous"];
 
 export const SECTIONS: { id: Section; chemin: string }[] = [
+  { id: "bienvenue", chemin: "" },
   { id: "iboga", chemin: "iboga" },
   { id: "plaidoyer", chemin: "plaidoyer" },
   { id: "projets", chemin: "projets" },
@@ -15,17 +16,26 @@ export const SECTIONS: { id: Section; chemin: string }[] = [
   { id: "apropos", chemin: "a-propos" },
 ];
 
-export const SOUS_PAGES: Partial<Record<Section, { id: SousPage; chemin: string }[]>> = {
+/** « langues » : entrée absente du menu dans les autres langues (page pas encore traduite). */
+export const SOUS_PAGES: Partial<Record<Section, { id: SousPage; chemin: string; langues?: Lang[] }[]>> = {
   iboga: [
     { id: "iboga", chemin: "iboga" },
-    { id: "plante", chemin: "iboga/plante" },
-    { id: "savoirs", chemin: "iboga/savoirs" },
+    { id: "foret", chemin: "iboga/foret" },
+    { id: "peuples", chemin: "iboga/peuples" },
+    { id: "ibogaine", chemin: "iboga/ibogaine" },
+    { id: "commerce", chemin: "iboga/commerce" },
+    { id: "protection", chemin: "iboga/protection" },
     { id: "rites", chemin: "iboga/rites" },
   ],
   plaidoyer: [
     { id: "plaidoyer", chemin: "plaidoyer" },
     { id: "vision", chemin: "plaidoyer/vision" },
     { id: "brevets", chemin: "plaidoyer/brevets" },
+    { id: "tendances", chemin: "plaidoyer/tendances", langues: ["fr"] },
+    { id: "suivi", chemin: "plaidoyer/depuis-2012" },
+    { id: "questions", chemin: "plaidoyer/questions-ouvertes" },
+    { id: "annuaire", chemin: "plaidoyer/annuaire" },
+    { id: "centres", chemin: "plaidoyer/centres-engages" },
   ],
   projets: [
     { id: "projets", chemin: "projets" },
@@ -49,8 +59,11 @@ export function cheminSansLangue(pathname: string): string {
 
 export function sectionCourante(chemin: string): Section | null {
   const tete = chemin.split("/")[0];
+  if (!tete) return "bienvenue";
   if (tete === "temoignages") return "projets";
   if (tete === "faq") return "apropos";
+  // Espace membre : commun aux « Questions ouvertes » et aux « Centres engagés ».
+  if (tete === "espace-membre") return "plaidoyer";
   return SECTIONS.find((s) => s.chemin === tete)?.id ?? null;
 }
 

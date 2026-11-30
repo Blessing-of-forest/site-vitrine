@@ -69,6 +69,7 @@ export function Banniere({
   alt,
   legende,
   cadrage = "50% 50%",
+  fond,
   children,
   style,
 }: {
@@ -78,6 +79,8 @@ export function Banniere({
   alt: string;
   legende?: React.ReactNode;
   cadrage?: string;
+  /** Remplace la photo (vidéo de couverture). */
+  fond?: React.ReactNode;
   children: React.ReactNode;
   style?: React.CSSProperties;
 }) {
@@ -90,8 +93,9 @@ export function Banniere({
       ? `/photos/${photo}-960.webp 960w, /photos/${photo}-1600.webp 1600w`
       : undefined;
   return (
-    <section className="sec sec--vert banniere" style={style}>
-      {src && (
+    <section className={`sec sec--vert banniere${fond ? " banniere--video" : ""}`} style={style}>
+      {fond}
+      {!fond && src && (
         <img
           className="banniere__photo"
           src={src}
@@ -105,7 +109,7 @@ export function Banniere({
       )}
       <span className="banniere__voile" aria-hidden="true" />
       {children}
-      {legende && <p className="banniere__legende">{legende}</p>}
+      {legende && !fond && <p className="banniere__legende">{legende}</p>}
     </section>
   );
 }

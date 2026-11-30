@@ -119,7 +119,7 @@ export const apropos: PageRegistre = {
         markdown(
           "texte",
           "Texte",
-          "Les paiements (dons et achats de musique) sont traités par Stripe : BOTF ne voit ni ne conserve aucune donnée de carte bancaire. Votre nom et votre e-mail servent à vous adresser le reçu et, pour un achat, le lien de téléchargement.\n\nUn don ou un achat jamais payé est effacé au bout de 180 jours. Une fois payés, le nom et l'e-mail sont effacés après 7 ans, durée de conservation comptable ; seuls les montants et les dates restent. L'e-mail d'une organisation signataire de la charte n'est jamais affiché ; une signature refusée est effacée 90 jours après le refus.\n\nPour consulter, corriger ou effacer vos données : {contact}.",
+          "Les paiements (dons et achats de musique) sont traités par Stripe : BOTF ne voit ni ne conserve aucune donnée de carte bancaire. Votre nom et votre e-mail servent à vous adresser le reçu et, pour un achat, le lien de téléchargement.\n\nUn don ou un achat jamais payé est effacé au bout de 180 jours. Une fois payés, le nom et l'e-mail sont effacés après 7 ans, durée de conservation comptable ; seuls les montants et les dates restent. L'e-mail d'une organisation signataire de la charte n'est jamais affiché ; une signature refusée est effacée 90 jours après le refus.\n\nEspace membre : un compte dont l'adresse n'est jamais confirmée est effacé au bout de 30 jours, un compte refusé au bout de 90 jours. Vous pouvez supprimer votre compte à tout moment : vos contributions publiées restent, sans votre nom. Une demande de mise en relation traitée est effacée au bout d'un an, la candidature d'un centre refusée ou retirée, avec ses pièces, au bout de deux ans.\n\nPour consulter, corriger ou effacer vos données : {contact}.",
         ),
       ],
     },
@@ -174,7 +174,7 @@ export const faq: PageRegistre = {
             { question: "Où va l'argent de la musique ?", reponse: "Les recettes des albums reviennent entièrement aux artistes. Les reversements ont lieu tous les deux mois." },
             {
               question: "Comment signaler un trafic ou un brevet suspect ?",
-              reponse: "Par le formulaire de signalement de la page [Protéger les savoirs](/iboga/savoirs#signaler). Ne vous mettez jamais en danger pour recueillir une preuve.",
+              reponse: "Par le formulaire de signalement de l'onglet [Protection et droits des communautés](/iboga/protection#signaler). Ne vous mettez jamais en danger pour recueillir une preuve.",
             },
           ]),
           { max: 40 },

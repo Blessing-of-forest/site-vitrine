@@ -1,4 +1,5 @@
 import type { Route } from "./+types/carte-brevets";
+import { VoirAussi } from "~/components/VoirAussi";
 import { CarteBrevets } from "~/components/carte-brevets/CarteBrevets";
 import { useTextes } from "~/lib/i18n";
 
@@ -18,6 +19,7 @@ export default function PageCarteBrevets() {
         <p style={{ margin: 0, padding: "10px var(--gouttiere)", background: "var(--foret)", color: "var(--papier)", fontSize: 14 }}>{t.carteEnFrancais}</p>
       )}
       <CarteBrevets />
+      <VoirAussi page="tendances" />
     </>
   );
 }

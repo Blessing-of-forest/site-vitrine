@@ -50,3 +50,7 @@ export const enTroisLangues = (fr: unknown, en?: unknown, es?: unknown): { defau
   defaut: fr,
   defauts: { ...(en !== undefined ? { en } : {}), ...(es !== undefined ? { es } : {}) },
 });
+
+/** Référence unique du rapport de 2012, à reprendre partout où il est cité. */
+export const RAPPORT_2012 =
+  "Iboga : État des lieux & perspectives au Gabon et à l'international, Yann Guignon, Traits d'Union / Fondation Sylvia Bongo Ondimba, 2012";

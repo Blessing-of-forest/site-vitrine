@@ -1,6 +1,7 @@
 import { useRouteLoaderData } from "react-router";
 
 import type { Route } from "./+types/a-propos";
+import { Badges } from "~/components/Membres";
 import { ImageContenu, LienContenu, Paragraphes, Sections, TexteMd, useContenu } from "~/contenus/rendu";
 import { useApparence } from "~/contenus/site";
 import type { DocContenu, Element, ImageContenu as TypeImage } from "~/contenus/types";
@@ -79,6 +80,7 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
               </a>
             ))}
           </nav>
+          <Badges sombre style={{ marginTop: 20 }} />
         </div>
       </section>
     ),
@@ -210,7 +212,7 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
       </section>
     ),
     contact: () => (
-      <section className="sec--papier" style={{ padding: "clamp(28px,4vw,56px) var(--gouttiere)" }}>
+      <section id="contact" className="sec--papier" style={{ padding: "clamp(28px,4vw,56px) var(--gouttiere)", scrollMarginTop: 140 }}>
         <div className="wrap surface-sombre" style={{ padding: "clamp(22px,3vw,40px)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 20 }}>
           <div className="pile" style={{ gap: 6 }}>
             <strong className="serif" style={{ fontSize: 28, fontWeight: 400 }}>

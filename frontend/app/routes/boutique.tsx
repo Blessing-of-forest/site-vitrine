@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 
 import type { Route } from "./+types/boutique";
+import { idYoutube } from "~/components/Lecteur";
 import { Banniere } from "~/components/Ui";
+import { VideoFond } from "~/components/VideoFond";
 import { adresse, ImageContenu, Sections, useContenu } from "~/contenus/rendu";
 import type { DocContenu, Element, ImageContenu as TypeImage } from "~/contenus/types";
 import { chargerContenu, chargerOuRepli } from "~/lib/api.server";
@@ -30,9 +32,11 @@ export default function Boutique({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
   const c = useContenu("boutique", d.contenu as DocContenu);
   const { banniere, rayons, note } = c.s;
+  const adresseVideo = String(banniere.video ?? "").trim();
+  const video = idYoutube(adresseVideo) ?? (/^[\w-]{11}$/.test(adresseVideo) ? adresseVideo : null);
   const rendus = {
     banniere: () => (
-      <Banniere image={banniere.photo} alt={banniere.photo?.alt ?? ""} legende={banniere.legende} cadrage={banniere.cadrage} style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
+      <Banniere fond={video ? <VideoFond id={video} debut={Number(banniere.debut) || 0} titre={banniere.titre} /> : undefined} image={banniere.photo} alt={banniere.photo?.alt ?? ""} legende={banniere.legende} cadrage={banniere.cadrage} style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
         <div className="wrap pile" style={{ gap: 20 }}>
           <p className="kicker">{banniere.kicker}</p>
           <h1 className="h1" style={{ fontSize: "clamp(42px,6vw,88px)" }}>

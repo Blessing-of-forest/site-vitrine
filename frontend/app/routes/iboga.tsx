@@ -6,12 +6,12 @@ import { ImageContenu, LienContenu, TexteMd, useContenu } from "~/contenus/rendu
 import type { DocContenu, Element } from "~/contenus/types";
 import { chargerContenu, chargerOuRepli } from "~/lib/api.server";
 import { n2 } from "~/lib/format";
-import { useLang, useTextes } from "~/lib/i18n";
+import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
 import type { Lang, Referentiel } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Pourquoi l'iboga compte · Blessings of the Forest" },
+  { title: "Pourquoi préserver l'iboga · Blessings of the Forest" },
   { name: "description", content: "Une plante, une tradition spirituelle, des communautés qui en assurent la garde depuis des générations." },
 ];
 
@@ -28,19 +28,17 @@ type Rite = Element & { nom: string; statut: string; etat: string; slug: string 
 
 export default function Iboga({ loaderData }: Route.ComponentProps) {
   const lang = useLang();
-  const t = useTextes();
   const c = useContenu("iboga", loaderData.contenu as DocContenu);
   const { banniere, suite } = c.s;
   const chapitres = c.ordre.filter((id) => CHAPITRES.has(id));
 
   const corps: Record<string, (v: Record<string, any>) => React.ReactNode> = {
     plante: (v) => (
-      <>
-        <TexteMd texte={v.texte} simple />
+      <div className="recit-illustre">
         {v.photo?.url && (
           <figure className="pile" style={{ gap: 8 }}>
             <CadrePhoto legende="" style={{ padding: 0 }}>
-              <ImageContenu image={v.photo} tailles="(min-width: 1120px) 760px, 100vw" style={{ objectPosition: "50% 60%" }} />
+              <ImageContenu image={v.photo} tailles="(min-width: 900px) 420px, 100vw" style={{ objectPosition: "50% 60%" }} />
             </CadrePhoto>
             {v.legende && (
               <figcaption className="source">
@@ -49,7 +47,8 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
             )}
           </figure>
         )}
-      </>
+        <TexteMd texte={v.texte} simple />
+      </div>
     ),
     bwete: (v) => <TexteMd texte={v.texte} simple />,
     transmission: (v) => <TexteMd texte={v.texte} simple />,
@@ -85,23 +84,24 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
     ),
     nzimbets: (v) => (
       <>
-        <TexteMd texte={v.texte} simple />
-        <Link to={lien(lang, "plaidoyer/brevets")} className="lien-simple" style={{ alignSelf: "flex-start" }}>
-          {t.explorerCarte} →
-        </Link>
-        {v.photo?.url && (
-          <figure className="pile" style={{ gap: 8 }}>
-            <CadrePhoto legende="" ratio="4/3" style={{ padding: 0 }}>
-              <ImageContenu image={v.photo} tailles="(min-width: 1120px) 760px, 100vw" />
-            </CadrePhoto>
-            {v.legende && (
-              <figcaption className="source">
-                <TexteMd texte={v.legende} enLigne />
-              </figcaption>
-            )}
-          </figure>
-        )}
-        <TexteMd texte={v.suite} simple />
+        <div className="recit-illustre">
+          <TexteMd texte={v.texte} simple />
+        </div>
+        <div className="recit-illustre recit-illustre--gauche">
+          {v.photo?.url && (
+            <figure className="pile" style={{ gap: 8 }}>
+              <CadrePhoto legende="" ratio="4/5" style={{ padding: 0 }}>
+                <ImageContenu image={v.photo} tailles="(min-width: 900px) 380px, 100vw" />
+              </CadrePhoto>
+              {v.legende && (
+                <figcaption className="source">
+                  <TexteMd texte={v.legende} enLigne />
+                </figcaption>
+              )}
+            </figure>
+          )}
+          <TexteMd texte={v.suite} simple />
+        </div>
       </>
     ),
     ibogaine: (v) => (
@@ -160,7 +160,7 @@ export default function Iboga({ loaderData }: Route.ComponentProps) {
               </a>
             ))}
           </nav>
-          <article className="pile" style={{ flex: 1, minWidth: 0, maxWidth: 760, gap: "clamp(48px,6vw,88px)", fontSize: 19, lineHeight: 1.7, color: "var(--encre-2)" }}>
+          <article className="pile" style={{ flex: 1, minWidth: 0, maxWidth: 900, gap: "clamp(48px,6vw,88px)", fontSize: 18, lineHeight: 1.7, color: "var(--encre-2)" }}>
             {chapitres.map((id, i) => (
               <div key={id} id={id} data-reveal="1" className="pile" style={{ gap: 20, scrollMarginTop: 140 }}>
                 <p className="kicker">

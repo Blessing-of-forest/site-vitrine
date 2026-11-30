@@ -8,14 +8,20 @@ export const boutique: PageRegistre = {
   chemin: "boutique",
   groupe: "pages",
   sections: [
-    banniere({
+    banniere(
+      {
       kicker: "Boutique",
       titre: "Boutique",
       texte: "Musique, artisanat et goodies : des productions culturelles gabonaises et des objets BOTF. Les recettes de la musique reviennent entièrement aux artistes.",
       photo: "banniere-boutique",
       alt: "Un album, un pagne et l'équipe de BOTF en t-shirts",
       legende: "",
-    }),
+      },
+      [
+        texte("video", "Vidéo de couverture (lien YouTube ; vide : la photo)", "https://youtu.be/UXbjCr5JYyY", { traduit: false }),
+        nombre("debut", "Début de la vidéo (secondes)", 0),
+      ],
+    ),
     {
       id: "rayons",
       libelle: "Rayons",

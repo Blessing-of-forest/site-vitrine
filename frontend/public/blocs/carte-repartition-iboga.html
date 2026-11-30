@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte de répartition de l'iboga · Blessings of the Forest</title>
+<meta name="robots" content="noindex">
+<!-- Bloc fourni par BOTF, intégré tel quel dans une iframe du site (composant BlocHtml) : ses styles restent isolés. -->
+<base target="_top">
+<style>html,body{margin:0;padding:0;background:transparent}body{padding:2px 0}</style>
+</head>
+<body>
+<!-- BOTF · Carte de répartition de l'iboga · bloc autonome à intégrer dans l'onglet « L'iboga dans la forêt », section « Où pousse-t-il ? » -->
+<div class="botf-ib">
+<style>
+.botf-ib{--ink:#14201a;--mute:#56635b;--rule:#e3e8e4;--panel:#f3f6f3;--c1:#0f3b2a;--c2:#3fa36a;--c3:#bfe3c9;--none:#eceeec;--pin:#a8501a;font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);max-width:1180px;margin:0 auto}
+.botf-ib *{box-sizing:border-box;min-width:0}
+.botf-ib h3{font:800 clamp(22px,2.4vw,30px)/1.15 Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.botf-ib p{margin:.5em 0;max-width:68ch}
+.botf-ib .lede{color:var(--mute)}
+.botf-ib .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
+.botf-ib .mapbox{position:relative;height:clamp(360px,46vw,560px);background:var(--panel);border-radius:12px;overflow:hidden}
+.botf-ib .map{position:absolute;inset:0}
+.botf-ib .key{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px;color:var(--mute)}
+.botf-ib .key span{display:flex;align-items:center;gap:8px}
+.botf-ib .key i{width:16px;height:16px;border-radius:4px;flex:none}
+.botf-ib .tabs{display:flex;flex-wrap:wrap;gap:6px}
+.botf-ib .tabs button{font:inherit;font-size:14px;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid #c3ccc6;background:#fff;color:var(--ink);cursor:pointer}
+.botf-ib .tabs button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:#fff}
+.botf-ib .tabs button:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+.botf-ib .panel{margin-top:12px;border:1px solid var(--rule);border-radius:12px;padding:14px 16px;min-height:200px}
+.botf-ib .panel .tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--panel);color:var(--mute);margin-bottom:6px}
+.botf-ib table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+.botf-ib th,.botf-ib td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+.botf-ib th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.botf-ib td:first-child{font-weight:600;white-space:nowrap}
+.botf-ib .warn{border-left:3px solid var(--pin);padding:6px 0 6px 14px;margin:18px 0 6px;font-weight:600}
+.botf-ib .src{font-size:13px;color:var(--mute)}
+.botf-ib .fallback{padding:20px;font-size:14px;color:var(--mute)}
+@media(max-width:820px){.botf-ib .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<h3>Où l'iboga a-t-il été signalé ?</h3>
+<p class="lede">L'iboga est présent dans de nombreuses zones forestières d'Afrique centrale, et principalement dans les 9 provinces du Gabon, où il semble trouver les conditions les plus favorables à son développement. Cliquez un pays pour voir les sites signalés.</p>
+
+<div class="grid">
+  <div>
+    <div class="mapbox"><div class="map" id="botf-ib-map" role="img" aria-label="Carte de l'Afrique montrant les pays où la présence d'iboga a été signalée"></div></div>
+    <div class="key">
+      <span><i style="background:var(--c1)"></i>Gabon : présence signalée dans les 9 provinces</span>
+      <span><i style="background:var(--c2)"></i>Présence signalée en quantité</span>
+      <span><i style="background:var(--c3)"></i>Présence probable ou collecte signalée</span>
+    </div>
+  </div>
+  <div>
+    <div class="tabs" id="botf-ib-tabs" role="group" aria-label="Pays"></div>
+    <div class="panel" id="botf-ib-panel" aria-live="polite"></div>
+  </div>
+</div>
+
+<p class="warn">Cette cartographie ne détermine pas les spécimens de <i>Tabernanthe</i> recensés : elle ne prouve pas que l'iboga présent au Gabon est le même que celui trouvé ailleurs, ni qu'il s'agit bien de l'iboga de type Baillon, recherché pour sa richesse en ibogaïne.</p>
+<p class="src">Source : Iboga : État des lieux &amp; perspectives au Gabon et à l'international, Yann Guignon, Traits d'Union / Fondation Sylvia Bongo Ondimba, 2012, tableau 1 « Liste non exhaustive où la présence d'iboga a été signalée en quantité ».</p>
+
+<script>
+(function(){
+  var C = [
+    {id:"gabon", fr:"Gabon", geo:["Gabon"], cat:1, note:"Présence signalée dans les 9 provinces.",
+      rows:[["Estuaire","Libreville, Kango, Coco Beach (plantations domestiques)"],["Moyen-Ogooué","Lambaréné, Ndjolé, Bifoun, Ebel Abanga"],["Haut-Ogooué","Franceville, Moanda"],["Woleu-Ntem","Medoune, Mitzic"],["Ngounié","Mimongo, Mbigou, Eteké, Mouila"],["Ogooué-Maritime","Gamba, Setté Cama, Omboué"],["Nyanga","Mayumba, Panga"],["Ogooué-Lolo","Lastourville, Koulamoutou, Iboundji"],["Ogooué-Ivindo","Entre Koumameyong et Makokou, Mekambo"]]},
+    {id:"cameroun", fr:"Cameroun", geo:["Cameroon"], cat:2, note:"",
+      rows:[["Sud","Ambam"],["Est","Yokadouma, Lomié"],["Littoral","Mouanko"],["Centre","5 km au sud de Mbalmayo"]]},
+    {id:"ge", fr:"Guinée équatoriale", geo:["Eq. Guinea","Equatorial Guinea"], cat:2, note:"",
+      rows:[["Littoral","Etembue, réserve de Ndote"],["Centre-Sud","Province signalée"],["Wele-Nzas","Province signalée"],["Kié-Ntem","Province signalée"]]},
+    {id:"rca", fr:"Centrafrique", geo:["Central African Rep.","Central African Republic"], cat:2, note:"",
+      rows:[["—","Boukoko"]]},
+    {id:"congo", fr:"Congo", geo:["Congo","Republic of the Congo"], cat:2, note:"",
+      rows:[["—","Kouilou, Ngokamina, Oyabi, Kinkala, Brazzaville, Tchisséka, 25 km à l'ouest de Sibiti"]]},
+    {id:"rdc", fr:"RDC", geo:["Dem. Rep. Congo","Democratic Republic of the Congo"], cat:2, note:"",
+      rows:[["Bas-Zaïre","Entre Malemba et Matambana, Moanda, Nsimundele, Luki, Sandala, Bingila, Matomba, Sanga, Kisantu, Kingana, Kingemba Kinga, Kimvula"],["Kinshasa","Sabuka, Kimunenza, Kinshasa, Lemba, entre Kinshasa et Ndjili, Ndjili, Kinkole, Kimpoko, Memkao, Bombo"],["Bandundu","Kole, Mongadjale, Bokoro, Ipamu, entre Dekese et Bumbuli, Popokabaka, Kiyaka, Kidima, Kisangi, Panzi"],["Haut-Zaïre","Mobwasa, Yandjali, Yangambi, Kisangani, près d'Osuke"],["Kasaï-Occidental","Babibanga"],["Kasaï-Oriental","Près de Booke, Mukumari, Katabo Kombe, Sangaie, Mutambo"],["Équateur","Bas-Uele, Bombura, Bobutu, Boketa, Ekuta, Guluma, près de Likimi, Dundusana, Upoto, Coquilhatville (Mbandaka), Eala, Mongo, Mondjo, Tolongote, entre Mompono et Befori, Wendji, lac Tumba, Bobanda, entre Boteka et Makako, Boteka, Bolengambi, Botoke, Bokondji, Lolia Buma, Mondombe, Monkoto"]]},
+    {id:"angola", fr:"Angola", geo:["Angola"], cat:3, note:"L'iboga serait également présent en Angola, du sud au centre du pays.", rows:[]},
+    {id:"tanzanie", fr:"Tanzanie", geo:["Tanzania","United Republic of Tanzania"], cat:3, note:"L'iboga aurait été collecté en Tanzanie.", rows:[]},
+    {id:"casamance", fr:"Casamance (Sénégal)", geo:["Senegal"], cat:3, note:"L'iboga aurait été collecté en Casamance, au sud du Sénégal.", rows:[]}
+  ];
+  var CAT = {1:"Présence signalée dans les 9 provinces",2:"Présence signalée en quantité",3:"Présence probable ou collecte signalée"};
+  var COL = {1:"#0f3b2a",2:"#3fa36a",3:"#bfe3c9"};
+  var esc = function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var tabs = document.getElementById("botf-ib-tabs"), panel = document.getElementById("botf-ib-panel"), chart = null, sel = "gabon";
+
+  tabs.innerHTML = C.map(function(c){return '<button type="button" data-id="'+c.id+'" aria-pressed="'+(c.id===sel)+'">'+esc(c.fr)+'</button>'}).join("");
+  Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){b.onclick=function(){select(b.getAttribute("data-id"))}});
+
+  function select(id){
+    sel = id; var c = C.filter(function(x){return x.id===id})[0]; if(!c) return;
+    var h = '<span class="tag">'+esc(CAT[c.cat])+'</span><h4 style="margin:2px 0 4px;font:700 19px/1.2 Archivo,Inter,sans-serif">'+esc(c.fr)+'</h4>';
+    if(c.note) h += '<p>'+esc(c.note)+'</p>';
+    if(c.rows.length) h += '<table><thead><tr><th>Province</th><th>Sites signalés</th></tr></thead><tbody>'+c.rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'}).join("")+'</tbody></table>';
+    panel.innerHTML = h;
+    Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-id")===id)});
+    if(chart && c.gname){try{chart.dispatchAction({type:"mapUnSelect",seriesIndex:0});chart.dispatchAction({type:"mapSelect",seriesIndex:0,name:c.gname})}catch(e){}}
+  }
+
+  function drawMap(){
+    var el = document.getElementById("botf-ib-map");
+    if(!window.echarts || !echarts.getMap || !echarts.getMap("world")){el.innerHTML='<p class="fallback">Carte indisponible : la liste des pays et des sites reste consultable ci-contre.</p>';return}
+    var names = {}; echarts.getMap("world").geoJson.features.forEach(function(f){names[f.properties.name]=1});
+    C.forEach(function(c){c.gname = c.geo.filter(function(n){return names[n]})[0]||null});
+    chart = echarts.init(el,null,{renderer:"svg"});
+    chart.setOption({
+      tooltip:{trigger:"item",backgroundColor:"#fff",borderColor:"#c3ccc6",borderWidth:1,textStyle:{color:"#14201a",fontSize:13},
+        formatter:function(p){var c=C.filter(function(x){return x.gname===p.name})[0];return c?'<b>'+esc(c.fr)+'</b><br>'+esc(CAT[c.cat]):''}},
+      series:[{type:"map",map:"world",roam:true,center:[16,-2],zoom:3.6,selectedMode:"single",
+        itemStyle:{areaColor:"#eceeec",borderColor:"#ffffff",borderWidth:.8},
+        label:{show:false},
+        emphasis:{label:{show:false},itemStyle:{areaColor:"#a8501a"}},
+        select:{itemStyle:{areaColor:"#a8501a"}},
+        data:C.filter(function(c){return c.gname}).map(function(c){return {name:c.gname,value:c.cat,itemStyle:{areaColor:COL[c.cat]},emphasis:{itemStyle:{areaColor:"#a8501a"}},selected:c.id===sel}})
+      }]
+    });
+    chart.on("click",function(p){var c=C.filter(function(x){return x.gname===p.name})[0];if(c)select(c.id)});
+    window.addEventListener("resize",function(){chart.resize()});
+  }
+
+  select(sel);
+
+  /* Chargement séquentiel : ECharts d'abord, puis la carte du monde (évite l'erreur « ECharts is not Loaded » si les scripts se chargent en parallèle) */
+  function fail(){document.getElementById("botf-ib-map").innerHTML='<p class="fallback">Carte indisponible : la liste des pays et des sites reste consultable ci-contre.</p>'}
+  function load(urls, ok){
+    var i = 0;
+    (function next(){
+      if(i >= urls.length){ fail(); return; }
+      var sc = document.createElement("script"); sc.src = urls[i++]; sc.async = false;
+      sc.onload = ok; sc.onerror = function(){ sc.remove(); next(); };
+      document.head.appendChild(sc);
+    })();
+  }
+  var ECH = ["https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js","https://cdnjs.cloudflare.com/ajax/libs/echarts/4.9.0/echarts.min.js"];
+  var WORLD = ["https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js","https://unpkg.com/echarts@4.9.0/map/js/world.js"];
+  function withWorld(){
+    if(window.echarts && echarts.getMap && echarts.getMap("world")){ try{drawMap()}catch(e){fail()} return; }
+    load(WORLD, function(){ try{drawMap()}catch(e){fail()} });
+  }
+  if(window.echarts && window.echarts.init && /^4\./.test(window.echarts.version||"")){ withWorld(); }
+  else { load(ECH, withWorld); }
+})();
+</script>
+</div>
+</body>
+</html>

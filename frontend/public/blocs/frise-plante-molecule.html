@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De la plante à la molécule · Blessings of the Forest</title>
+<meta name="robots" content="noindex">
+<!-- Bloc fourni par BOTF, intégré tel quel dans une iframe du site (composant BlocHtml) : ses styles restent isolés. -->
+<base target="_top">
+<style>html,body{margin:0;padding:0;background:transparent}body{padding:2px 0}</style>
+</head>
+<body>
+<!-- BOTF · Frise chronologique « De la plante à la molécule » · bloc autonome à intégrer dans l'onglet « De l'iboga à l'ibogaïne », section « Le contexte en bref » -->
+<div class="botf-fr">
+<style>
+.botf-fr{--ink:#14201a;--mute:#56635b;--rule:#dfe5e0;--panel:#f3f6f3;--e1:#1f8a4c;--e2:#2f6f9f;--e3:#a8501a;--e4:#6a4ce2;--e5:#0f3b2a;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);max-width:1180px;margin:0 auto}
+.botf-fr *{box-sizing:border-box;min-width:0}
+.botf-fr h3{font:800 clamp(22px,2.4vw,30px)/1.15 Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.botf-fr .lede{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.botf-fr .eras{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.botf-fr .eras button{font:inherit;font-size:13px;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.botf-fr .eras button i{width:10px;height:10px;border-radius:50%}
+.botf-fr .eras button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.botf-fr .eras button:focus-visible{outline:3px solid var(--e3);outline-offset:2px}
+.botf-fr ol{list-style:none;margin:0;padding:0;position:relative}
+.botf-fr ol::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--rule);border-radius:2px}
+.botf-fr li{position:relative;width:50%;padding:0 34px 22px 0;text-align:right}
+.botf-fr li.alt{margin-left:50%;padding:0 0 22px 34px;text-align:left}
+.botf-fr li::after{content:"";position:absolute;top:6px;right:-8px;width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--c)}
+.botf-fr li.alt::after{right:auto;left:-8px}
+.botf-fr .d{font:800 20px/1.2 Archivo,Inter,sans-serif;color:var(--c)}
+.botf-fr .t{margin-top:2px}
+.botf-fr .g{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#fff;background:var(--e5);border-radius:99px;padding:1px 8px}
+.botf-fr li.hide{display:none}
+.botf-fr .src{font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:720px){
+  .botf-fr ol::before{left:8px}
+  .botf-fr li,.botf-fr li.alt{width:auto;margin-left:0;padding:0 0 20px 34px;text-align:left}
+  .botf-fr li::after,.botf-fr li.alt::after{left:0;right:auto}
+}
+</style>
+
+<h3>De la plante à la molécule : deux siècles d'histoire</h3>
+<p class="lede">Huit dates pour comprendre comment une plante gabonaise est devenue une molécule convoitée ; dépliez toutes les dates pour l'histoire complète, de 1819 à 2026. Les dates marquées <span class="g" style="vertical-align:1px">Gabon</span> signalent un apport ou une décision du Gabon.</p>
+<div class="eras" id="botf-fr-eras" role="group" aria-label="Filtrer par période"></div>
+<ol id="botf-fr-list"></ol>
+<p class="src">Sources : Iboga : État des lieux &amp; perspectives au Gabon et à l'international, Yann Guignon, Traits d'Union / Fondation Sylvia Bongo Ondimba, 2012 ; rapport BOTF / Durabilis & Co Africa, mai 2026.</p>
+
+<script>
+(function(){
+  var BREVETS_URL = "/fr/plaidoyer/brevets";  /* page Brevets du site (adresse relative) */
+  var ERAS = {
+    1:{n:"Découverte par l'Occident", c:"var(--e1)"},
+    2:{n:"La molécule entre en médecine", c:"var(--e2)"},
+    3:{n:"Addictions et interdictions", c:"var(--e3)"},
+    4:{n:"Brevets et cliniques", c:"var(--e4)"},
+    5:{n:"2026 : le tournant", c:"var(--e5)"}
+  };
+  var EV = [
+    [1,"1819","L'explorateur britannique Thomas Edward Bowdich mentionne une plante mâchée par les habitants pour marcher longtemps et rester éveillés.",0],
+    [1,"1864","Le médecin de marine Griffon du Bellay décrit ses usages stimulant et aphrodisiaque et rapporte des échantillons du Gabon.",0],
+    [1,"1867","Le Gabon présente un pied d'iboga à l'Exposition universelle de Paris.",1],
+    [1,"1885","Le père Henri Neu décrit pour la première fois l'usage initiatique de l'iboga.",0],
+    [1,"1889","Le botaniste Henri Baillon décrit et nomme Tabernanthe iboga.",0],
+    [2,"1901","Dybowski et Landrin isolent l'ibogaïne ; le Pr Phisalix montre son action sur le système nerveux central.",0],
+    [2,"1901–1905","L'ibogaïne est utilisée dans les hôpitaux de Paris comme stimulant (fatigue, neurasthénie, convalescence).",0],
+    [2,"1905","Première thèse de médecine : « De l'iboga à l'ibogaïne ».",0],
+    [2,"1906","Premier médicament français à base d'ibogaïne, les « Dragées Nyrdahl ».",0],
+    [2,"1939","Le Lambarène, comprimé d'extrait de Tabernanthe manii (8 mg d'ibogaïne), est vendu contre la fatigue et la dépression.",0],
+    [2,"1957 · 1966","Formule chimique établie (Taylor), puis première synthèse complète (Büchi).",0],
+    [3,"1962–1963","Howard Lotsof découvre l'effet anti-addictif de l'ibogaïne.",0],
+    [3,"1966","Devenu un dopant prisé des sportifs, le Lambarène est retiré ; l'ibogaïne est interdite à la vente en France.",0],
+    [3,"1967–1970","Claudio Naranjo et Leo Zeff traitent plus de 700 patients ; les États-Unis classent l'ibogaïne parmi les substances à fort potentiel d'abus.",0],
+    [4,"1985–1992","Cinq [[brevets]] américains de Lotsof sur le sevrage (opiacés, cocaïne, alcool, nicotine, polytoxicomanies).",0],
+    [4,"1987","Le Gabon remet 40 kg de racines d'iboga à Lotsof pour la recherche.",1],
+    [4,"1989","L'ibogaïne entre dans la liste des substances dopantes du Comité international olympique.",0],
+    [4,"1991–1995","Programme toxicologique du NIDA, arrêté en 1995 ; la Dr Deborah Mash poursuit ses essais à Saint-Kitts (400 patients).",0],
+    [4,"1997–2010","[[Brevets]] d'universités et de laboratoires américains sur des dérivés : noribogaïne (2003), 18-MC (2010).",0],
+    [4,"6 juin 2000","Le Gabon déclare l'iboga « Patrimoine national et réserve stratégique ».",1],
+    [4,"2006 · 2009","Premier centre sous licence au Mexique ; la Nouvelle-Zélande autorise la prescription médicale.",0],
+    [4,"2007","La France classe l'iboga et l'ibogaïne comme stupéfiants.",0],
+    [5,"18 avril 2026","Décret présidentiel américain demandant à la FDA d'accélérer l'évaluation des psychédéliques, dont l'ibogaïne.",0],
+    [5,"22 mai 2026","Décret gabonais n° 0239/PR/MJSRCAVA affirmant la souveraineté du Gabon sur l'iboga, ses dérivés et les savoirs associés.",1]
+  ];
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var list=document.getElementById("botf-fr-list"), eras=document.getElementById("botf-fr-eras");
+  list.innerHTML = EV.map(function(e){
+    return '<li data-era="'+e[0]+'" style="--c:'+ERAS[e[0]].c+'"><div class="d">'+esc(e[1])+'</div><div class="t">'+esc(e[2]).replace(/\[\[(.+?)\]\]/g,'<a href="'+BREVETS_URL+'" style="color:inherit;text-decoration:underline">$1</a>')+'</div>'+(e[3]?'<span class="g">Gabon</span>':'')+'</li>';
+  }).join("");
+  function alt(){var n=0;Array.prototype.forEach.call(list.children,function(li){if(li.classList.contains("hide"))return;li.classList.toggle("alt",n%2===1);n++;});}
+  alt();
+  var KEY = ["1867","1889","1901","1962–1963","1987","2007","18 avril 2026","22 mai 2026"];
+  Array.prototype.forEach.call(list.children,function(li,i){ if(KEY.indexOf(EV[i][1])>=0) li.setAttribute("data-key","1"); });
+  var keys=["key","all"].concat(Object.keys(ERAS));
+  eras.innerHTML = keys.map(function(k){
+    var label = k==="key" ? "Dates clés" : k==="all" ? "Voir toutes les dates" : '<i style="background:'+ERAS[k].c+'"></i>'+esc(ERAS[k].n);
+    return '<button type="button" data-k="'+k+'" aria-pressed="'+(k==="key")+'">'+label+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(list.children,function(li){li.classList.toggle("hide",li.getAttribute("data-key")!=="1")}); alt();
+  Array.prototype.forEach.call(eras.querySelectorAll("button"),function(b){
+    b.onclick=function(){
+      var k=b.getAttribute("data-k");
+      Array.prototype.forEach.call(eras.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b)});
+      Array.prototype.forEach.call(list.children,function(li){li.classList.toggle("hide", k==="key" ? li.getAttribute("data-key")!=="1" : (k!=="all"&&li.getAttribute("data-era")!==k))});
+      alt();
+    };
+  });
+})();
+</script>
+</div>
+</body>
+</html>

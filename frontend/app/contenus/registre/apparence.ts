@@ -2,6 +2,7 @@ import { textes } from "~/lib/i18n";
 
 import { adresse, bouton, choix, couleur, elements, image, liste, texte, texteLong } from "../champs";
 import type { Champ, PageRegistre } from "../types";
+import { BADGES } from "./plaidoyer-pages";
 
 const fr = textes("fr");
 const en = textes("en");
@@ -111,6 +112,7 @@ export const apparence: PageRegistre = {
         ]),
       ],
     },
+    BADGES,
     {
       id: "pied",
       libelle: "Pied de page",

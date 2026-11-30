@@ -69,7 +69,7 @@ const PORTES = elements("porte", [
   { qui: "Organisations partenaires", quoi: "Rejoindre le réseau et signer la charte.", vers: "/agir?onglet=partenaire" },
   { qui: "Bailleurs", quoi: "Les priorités à financer en 2026-2027.", vers: "/plaidoyer/vision?acteur=bailleurs#acteurs" },
   { qui: "Médias", quoi: "Revue de presse, kit média, contacts.", vers: "/actualites?type=presse" },
-  { qui: "Jeunesse", quoi: "Transmission des savoirs, bourses, engagement.", vers: "/iboga/savoirs" },
+  { qui: "Jeunesse", quoi: "Transmission des savoirs, bourses, engagement.", vers: "/iboga/protection" },
 ]);
 
 const logo = (nom: string) => ({ url: `/partenaires/${nom}.webp`, alt: "" });
