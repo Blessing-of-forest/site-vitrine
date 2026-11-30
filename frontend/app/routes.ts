@@ -19,15 +19,9 @@ export default [
   route(":lang", "routes/gabarit.tsx", [
     index("routes/accueil.tsx"),
     route("iboga", "routes/iboga.tsx"),
-    route("iboga/foret", "routes/onglet.tsx", { id: "onglet-foret" }),
-    route("iboga/peuples", "routes/onglet.tsx", { id: "onglet-peuples" }),
-    route("iboga/ibogaine", "routes/onglet.tsx", { id: "onglet-ibogaine" }),
-    route("iboga/commerce", "routes/onglet.tsx", { id: "onglet-commerce" }),
-    route("iboga/protection", "routes/onglet.tsx", { id: "onglet-protection" }),
+    route("iboga/plante", "routes/plante.tsx"),
+    route("iboga/savoirs", "routes/savoirs.tsx"),
     route("iboga/rites", "routes/rites.tsx"),
-    // Anciens onglets retirés en novembre 2026 : redirection permanente vers l'onglet qui reprend leur sujet.
-    route("iboga/plante", "routes/redirection.tsx", { id: "redirection-plante" }),
-    route("iboga/savoirs", "routes/redirection.tsx", { id: "redirection-savoirs" }),
     route("plaidoyer", "routes/plaidoyer.tsx"),
     route("plaidoyer/vision", "routes/vision.tsx"),
     route("plaidoyer/brevets", "routes/carte-brevets.tsx"),

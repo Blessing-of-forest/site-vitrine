@@ -2,36 +2,34 @@ import { useMemo, useState } from "react";
 import { Link, type ShouldRevalidateFunctionArgs, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/projets";
-import { Domestication, repartirChiffres } from "~/components/Domestication";
 import { CarteGabon, IconeMarqueur, Image, type PointGabon } from "~/components/Ui";
 import { charger, chargerContenu, chargerOuRepli } from "~/lib/api.server";
 import { MARQUEURS } from "~/lib/format";
 import { projeter } from "~/lib/gabon";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
-import { ImageContenu, LienContenu, Paragraphes as ParagraphesContenu, TexteMd, useContenu } from "~/contenus/rendu";
-import type { DocContenu, Element, ImageContenu as ImageType } from "~/contenus/types";
+import { LienContenu, Paragraphes as ParagraphesContenu, useContenu } from "~/contenus/rendu";
+import type { DocContenu } from "~/contenus/types";
 
-import type { AssociationResume, Carte, Chiffre, Lang, Referentiel, TypeMarqueur } from "~/lib/types";
+import type { AssociationResume, Carte, Lang, Referentiel, TypeMarqueur } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Projets à impact et associations accompagnées · Blessings of the Forest" },
-  { name: "description", content: "Les cinq axes d'action de BOTF auprès des communautés gardiennes de l'iboga, et la carte des associations, temples et sites de plantation accompagnés." },
+  { title: "Projets et associations · Blessings of the Forest" },
+  { name: "description", content: "Carte et annuaire des associations, temples, sites de plantation et étapes de la tournée nationale accompagnés par BOTF." },
 ];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const lang = params.lang as Lang;
-  const [contenu, associations, carte, provinces, domaines, rites, chiffres] = await Promise.all([
+  const [contenu, associations, carte, provinces, domaines, rites] = await Promise.all([
     chargerContenu(request, lang, "projets"),
     charger<AssociationResume[]>(request, lang, "associations/"),
     chargerOuRepli<Carte>(request, lang, "associations/carte/", { type: "FeatureCollection", features: [] }),
     chargerOuRepli<Referentiel[]>(request, lang, "provinces/", []),
     chargerOuRepli<Referentiel[]>(request, lang, "domaines/", []),
     chargerOuRepli<Referentiel[]>(request, lang, "rites/", []),
-    chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "plante" } }),
   ]);
   const positions = Object.fromEntries(carte.features.map((f) => [f.properties.slug, projeter(...f.geometry.coordinates)]));
-  return { contenu, associations: associations.map((a) => ({ ...a, position: positions[a.slug] ?? null })), provinces, domaines, rites, ...repartirChiffres(chiffres) };
+  return { contenu, associations: associations.map((a) => ({ ...a, position: positions[a.slug] ?? null })), provinces, domaines, rites };
 }
 
 // Les filtres ne changent que l'affichage : inutile de réinterroger l'API.
@@ -42,8 +40,6 @@ export function shouldRevalidate({ currentUrl, nextUrl, formMethod, defaultShoul
 
 const TYPES = Object.keys(MARQUEURS) as TypeMarqueur[];
 
-type Axe = Element & { titre: string; texte: string; photo: ImageType | null; legende: string };
-
 const NOTES: Record<TypeMarqueur, string> = {
   temple: "Localisation volontairement approximative pour protéger les lieux de culte.",
   plantation: "Site de plantation suivi avec le village partenaire.",
@@ -53,8 +49,7 @@ const NOTES: Record<TypeMarqueur, string> = {
 
 export default function Projets({ loaderData: d }: Route.ComponentProps) {
   const lang = useLang();
-  const page = useContenu("projets", d.contenu as DocContenu);
-  const { entete, intro, axes, domestication } = page.s;
+  const entete = useContenu("projets", d.contenu as DocContenu).s.entete;
   const [params, setParams] = useSearchParams();
   const [selection, setSelection] = useState<string | null>(null);
   const [survol, setSurvol] = useState<string | null>(null);
@@ -98,59 +93,24 @@ export default function Projets({ loaderData: d }: Route.ComponentProps) {
   const choisie = resultats.find((a) => a.slug === selection);
   const presents = TYPES.filter((t) => d.associations.some((a) => a.type_marqueur === t));
 
-  const listeAxes = page.visible("axes") ? ((axes.axes ?? []) as Axe[]) : [];
   return (
-    <>
-    <section className="sec--vert" style={{ padding: "clamp(40px,5vw,72px) clamp(16px,4vw,64px) clamp(36px,4vw,56px)" }}>
-      <div className="pile" style={{ maxWidth: 1320, margin: "0 auto", gap: 20 }}>
-        <p className="kicker">
-          {entete.kicker} · {new Set(d.associations.map((a) => a.province?.slug).filter(Boolean)).size} provinces
-        </p>
-        <h1 className="h1" style={{ fontSize: "clamp(38px,4.8vw,72px)", maxWidth: "20ch" }}>
-          {entete.titre}
-        </h1>
-        {page.visible("intro") && (
-          <div className="lead" style={{ maxWidth: "62ch", color: "var(--clair-2)" }}>
-            <TexteMd texte={intro.texte} simple />
-          </div>
-        )}
-      </div>
-    </section>
-    {listeAxes.length > 0 && (
-      <section className="sec--court sec--papier">
-        <ol className="wrap axes">
-          {listeAxes.map((axe, i) => (
-            <li key={axe._id} className="axe-ligne">
-              <div className="axe" data-reveal="1">
-                <div className="pile" style={{ gap: 14 }}>
-                  <p className="kicker">Axe {i + 1}</p>
-                  <h2 className="h2" style={{ fontSize: "clamp(28px,3vw,42px)" }}>{axe.titre}</h2>
-                  <TexteMd texte={axe.texte} className="axe__texte" />
-                </div>
-                {axe.photo?.url && (
-                  <figure className="pile" style={{ gap: 8, margin: 0 }}>
-                    <ImageContenu image={axe.photo} className="axe__photo" tailles="(min-width: 1120px) 520px, 100vw" />
-                    {axe.legende && <figcaption className="source">{axe.legende}</figcaption>}
-                  </figure>
-                )}
-              </div>
-              {i === 0 && page.visible("domestication") && (
-                <div className="surface-sombre axe-domestication">
-                  <Domestication v={domestication} pieds={d.pieds} autres={d.autres} />
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-      </section>
-    )}
     <section className="sec--vert" style={{ padding: "clamp(40px,5vw,72px) clamp(16px,4vw,64px) clamp(48px,6vw,96px)" }}>
       <div className="pile" style={{ maxWidth: 1320, margin: "0 auto", gap: 24 }}>
-        {entete.texte && (
-          <p style={{ fontSize: 15, lineHeight: 1.5, color: "var(--clair)", maxWidth: "70ch" }}>
-            {entete.texte}
-          </p>
-        )}
+        <div className="entete-sec">
+          <div className="pile" style={{ gap: 12 }}>
+            <p className="kicker">
+              {entete.kicker} · {new Set(d.associations.map((a) => a.province?.slug).filter(Boolean)).size} provinces
+            </p>
+            <h1 className="h1" style={{ fontSize: "clamp(38px,4.8vw,72px)" }}>
+              {entete.titre}
+            </h1>
+          </div>
+          {entete.texte && (
+            <p style={{ fontSize: 15, lineHeight: 1.5, color: "var(--clair)", maxWidth: "46ch" }}>
+              {entete.texte}
+            </p>
+          )}
+        </div>
 
         <div className="filtres filtres--sombre">
           <label>
@@ -320,6 +280,5 @@ export default function Projets({ loaderData: d }: Route.ComponentProps) {
         </div>
       </div>
     </section>
-    </>
   );
 }

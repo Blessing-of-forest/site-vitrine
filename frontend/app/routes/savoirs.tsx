@@ -1,17 +1,63 @@
-// Fin de l'onglet « Protection et droits des communautés » : cadres juridiques, actions (transmission,
-// veille brevets, bourses) et formulaire de signalement, repris de l'ancienne page « Protéger les savoirs »
-// (contenus toujours édités sous la clé « savoirs »).
-
 import { useState } from "react";
 import { Form, Link, useNavigation } from "react-router";
 
-import { BoutonPdf } from "~/components/Ui";
-import { LienContenu, lignes, TexteMd, useContenu } from "~/contenus/rendu";
+import type { Route } from "./+types/savoirs";
+import { api, chargerContenu, chargerOuRepli, erreursChamps, pageVide } from "~/lib/api.server";
+import { Banniere, BoutonPdf } from "~/components/Ui";
+import { LienContenu, lignes, Sections, TexteMd, useContenu } from "~/contenus/rendu";
 import type { DocContenu, Element, LienContenu as LienContenuType } from "~/contenus/types";
-import { EMAIL, valeurChiffre } from "~/lib/format";
+import { EMAIL, sourceChiffre, valeurChiffre } from "~/lib/format";
 import { useLang, useTextes } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
-import type { DonneesSavoirs, ResultatSignalement } from "~/lib/savoirs.server";
+import type { Chiffre, Document, Lang, Page } from "~/lib/types";
+
+export const meta: Route.MetaFunction = () => [
+  { title: "Protéger les savoirs · Blessings of the Forest" },
+  { name: "description", content: "Les savoirs liés à l'iboga appartiennent aux communautés qui les transmettent." },
+];
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const lang = params.lang as Lang;
+  const [contenu, chiffres, rapports, cadres, etudes] = await Promise.all([
+    chargerContenu(request, lang, "savoirs"),
+    chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "savoirs" } }),
+    chargerOuRepli<Chiffre[]>(request, lang, "chiffres/", [], { query: { rubrique: "rapports" } }),
+    chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "cadre_juridique" } }),
+    chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { categorie: "etude" } }),
+  ]);
+  const brevets = chiffres.find((c) => /brevet|patent|patente/i.test(c.libelle)) ?? null;
+  const bourses = rapports.find((c) => /bourse|scholar|beca/i.test(c.libelle)) ?? null;
+  return {
+    contenu,
+    brevets,
+    bourses,
+    // Une seule mention de source sous le bandeau quand les chiffres viennent du même rapport.
+    sources: [...new Set([brevets, bourses].filter((c): c is Chiffre => c !== null).map((c) => sourceChiffre(c, lang)))],
+    noteImcf: cadres.results.filter((d) => d.slug.startsWith("note-imcf")),
+    rapportBrevets: etudes.results.find((d) => /brevet|patent/i.test(d.titre)) ?? null,
+  };
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  const f = await request.formData();
+  const champ = (k: string) => String(f.get(k) ?? "").trim();
+  try {
+    const reponse = await api<{ reference: string }>(request, params.lang as Lang, "signalements/", {
+      method: "POST",
+      body: {
+        type: champ("type"),
+        lieu: champ("lieu"),
+        description: champ("description"),
+        anonyme: f.get("anonyme") === "on",
+        email: champ("email"),
+        langue: params.lang,
+      },
+    });
+    return { reference: reponse.reference, anonyme: f.get("anonyme") === "on", erreurs: {} as Record<string, string> };
+  } catch (erreur) {
+    return { reference: null, anonyme: false, erreurs: erreursChamps(erreur) };
+  }
+}
 
 const TYPES_SIGNALEMENT = {
   trafic: "Trafic ou exportation de racines",
@@ -21,7 +67,7 @@ const TYPES_SIGNALEMENT = {
   autre: "Autre",
 };
 
-function Signalement({ resultat }: { resultat: ResultatSignalement | undefined }) {
+function Signalement({ resultat }: { resultat: Route.ComponentProps["actionData"] }) {
   const envoi = useNavigation().state === "submitting";
   const [anonyme, setAnonyme] = useState(false);
   const [nouveau, setNouveau] = useState(false);
@@ -112,13 +158,25 @@ function Signalement({ resultat }: { resultat: ResultatSignalement | undefined }
 
 type TexteJuridique = Element & { niveau: string; date: string; nom: string; objet: string; iboga: string; lien1: LienContenuType; lien2: LienContenuType };
 
-/** Sections « cadres », « actions » et « signalement » de la clé « savoirs », dans l'ordre choisi par l'équipe. */
-export function BlocsSavoirs({ d, resultat }: { d: DonneesSavoirs; resultat: ResultatSignalement | undefined }) {
+export default function Savoirs({ loaderData: d, actionData }: Route.ComponentProps) {
   const lang = useLang();
   const t = useTextes();
   const c = useContenu("savoirs", d.contenu as DocContenu);
-  const { cadres, actions, signalement } = c.s;
-  const rendus: Record<string, () => React.ReactNode> = {
+  const { banniere, cadres, actions, signalement, suite } = c.s;
+  const rendus = {
+    banniere: () => (
+      <Banniere image={banniere.photo} alt={banniere.photo?.alt ?? ""} legende={banniere.legende} cadrage={banniere.cadrage} style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
+        <div className="wrap pile" style={{ gap: 20 }}>
+          <p className="kicker">{banniere.kicker}</p>
+          <h1 className="h1" style={{ fontSize: "clamp(42px,6vw,88px)" }}>
+            {banniere.titre}
+          </h1>
+          <p className="lead" style={{ color: "var(--clair-2)" }}>
+            {banniere.texte}
+          </p>
+        </div>
+      </Banniere>
+    ),
     cadres: () => (
       <section className="sec--court sec--papier">
         <div className="wrap pile" style={{ gap: 28 }}>
@@ -240,19 +298,19 @@ export function BlocsSavoirs({ d, resultat }: { d: DonneesSavoirs; resultat: Res
             )}
           </div>
           <div className="sur-clair" style={{ background: "var(--fond)", color: "var(--encre)", borderRadius: 8, padding: "clamp(20px,3vw,32px)" }}>
-            <Signalement resultat={resultat} />
+            <Signalement resultat={actionData} />
           </div>
         </div>
       </section>
     ),
+    suite: () => (
+      <section className="sec--papier" style={{ padding: "40px var(--gouttiere)" }}>
+        <div className="wrap rangee">
+          <LienContenu valeur={suite.bouton1} className="btn btn--encre" />
+          <LienContenu valeur={suite.bouton2} className="btn btn--contour" />
+        </div>
+      </section>
+    ),
   };
-  return (
-    <>
-      {c.ordre
-        .filter((id) => id in rendus)
-        .map((id) => (
-          <div key={id}>{rendus[id]()}</div>
-        ))}
-    </>
-  );
+  return <Sections page={c} rendus={rendus} />;
 }

@@ -56,22 +56,11 @@ export function MarkdownEnLigne({ texte }: { texte: string }) {
   return <>{enLigne(texte, "l", lang)}</>;
 }
 
-/** Cellules d'une ligne de tableau « | a | b | ». */
-const cellules = (ligne: string) =>
-  ligne
-    .replace(/^\|/, "")
-    .replace(/\|$/, "")
-    .split("|")
-    .map((c) => c.trim());
-
 export function Markdown({ texte, className, simple }: { texte: string; className?: string; simple?: boolean }) {
   const lang = useLang();
   const blocs: ReactNode[] = [];
   let liste: string[] = [];
-  let numerotee = false;
   let paragraphe: string[] = [];
-  let tableau: string[][] = [];
-  let encadre: string[] = [];
   const vider = () => {
     if (paragraphe.length) {
       const k = `p${blocs.length}`;
@@ -80,81 +69,29 @@ export function Markdown({ texte, className, simple }: { texte: string; classNam
     }
     if (liste.length) {
       const k = `l${blocs.length}`;
-      const items = liste.map((item, i) => <li key={i}>{enLigne(item, `${k}-${i}`, lang)}</li>);
-      blocs.push(numerotee ? <ol key={k}>{items}</ol> : <ul key={k}>{items}</ul>);
+      blocs.push(
+        <ul key={k}>
+          {liste.map((item, i) => (
+            <li key={i}>{enLigne(item, `${k}-${i}`, lang)}</li>
+          ))}
+        </ul>,
+      );
       liste = [];
-    }
-    if (tableau.length) {
-      // « | --- | --- | » sépare l'en-tête du corps ; sans séparateur, tout est corps.
-      const sep = tableau.findIndex((l) => l.every((c) => /^:?-{2,}:?$/.test(c)));
-      const tete = sep > 0 ? tableau.slice(0, sep) : [];
-      const corps = sep >= 0 ? tableau.slice(sep + 1) : tableau;
-      const k = `t${blocs.length}`;
-      blocs.push(
-        <div key={k} className="tableau-defile" role="region" aria-label="Tableau" tabIndex={0}>
-          <table className="tableau">
-            {tete.length > 0 && (
-              <thead>
-                {tete.map((l, i) => (
-                  <tr key={i}>
-                    {l.map((c, j) => (
-                      <th key={j} scope="col">
-                        {enLigne(c, `${k}-h${i}-${j}`, lang)}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-            )}
-            <tbody>
-              {corps.map((l, i) => (
-                <tr key={i}>
-                  {l.map((c, j) => (
-                    <td key={j}>{enLigne(c, `${k}-${i}-${j}`, lang)}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>,
-      );
-      tableau = [];
-    }
-    if (encadre.length) {
-      const k = `e${blocs.length}`;
-      blocs.push(
-        <aside key={k} className="encadre">
-          <Markdown texte={encadre.join("\n")} simple />
-        </aside>,
-      );
-      encadre = [];
     }
   };
   for (const ligne of texte.replace(/\r/g, "").split("\n")) {
     const propre = ligne.trim();
     const titre = propre.match(/^(#{2,4})\s+(.*)$/);
-    const ordonne = propre.match(/^\d+[.)]\s+(.*)$/);
-    if (/^>/.test(propre)) {
-      if (!encadre.length) vider();
-      encadre.push(propre.replace(/^>\s?/, ""));
-    } else if (!propre) vider();
-    else if (encadre.length) {
-      vider();
-      paragraphe.push(propre);
-    } else if (/^\|.*\|$/.test(propre)) {
-      if (!tableau.length) vider();
-      tableau.push(cellules(propre));
-    } else if (titre) {
+    if (!propre) vider();
+    else if (titre) {
       vider();
       const k = `h${blocs.length}`;
       blocs.push(<h3 key={k}>{enLigne(titre[2], k, lang)}</h3>);
-    } else if (/^[-*]\s+/.test(propre) || ordonne) {
-      const estOrdonne = Boolean(ordonne);
-      if (paragraphe.length || tableau.length || (liste.length && numerotee !== estOrdonne)) vider();
-      numerotee = estOrdonne;
-      liste.push(ordonne ? ordonne[1] : propre.replace(/^[-*]\s+/, ""));
+    } else if (/^[-*]\s+/.test(propre)) {
+      if (paragraphe.length) vider();
+      liste.push(propre.replace(/^[-*]\s+/, ""));
     } else {
-      if (liste.length || tableau.length) vider();
+      if (liste.length) vider();
       paragraphe.push(propre);
     }
   }

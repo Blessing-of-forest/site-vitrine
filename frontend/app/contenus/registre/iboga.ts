@@ -30,14 +30,14 @@ const ETATS = [
 
 export const iboga: PageRegistre = {
   cle: "iboga",
-  libelle: "L'iboga : 1. Pourquoi préserver l'iboga",
+  libelle: "L'iboga : pourquoi l'iboga compte",
   chemin: "iboga",
   groupe: "pages",
   aide: "Chaque chapitre peut être masqué ou déplacé ; le sommaire suit l'ordre choisi.",
   sections: [
     banniere({
       kicker: "Récit · 12 min de lecture",
-      titre: "Pourquoi préserver l'iboga",
+      titre: "Pourquoi l'iboga compte",
       texte: "Une plante, une tradition spirituelle, des communautés qui en assurent la garde depuis des générations. Survolez les termes soulignés pour leur définition.",
       photo: "banniere-iboga",
       alt: "Fruits d'iboga sur un petit arbre",
@@ -144,6 +144,65 @@ export const iboga: PageRegistre = {
   ],
 };
 
+export const plante: PageRegistre = {
+  cle: "plante",
+  libelle: "L'iboga : protéger la plante",
+  chemin: "iboga/plante",
+  groupe: "pages",
+  sections: [
+    banniere({
+      kicker: "L'iboga",
+      titre: "Protéger la plante",
+      texte: "Domestiquer, replanter, tracer : BOTF réduit la pression sur les pieds sauvages avec les villages partenaires.",
+      photo: "banniere-plante",
+      alt: "Jeunes plants d'iboga dans une plantation",
+      legende: "Plantation d'iboga de l'association Opango Motsi, Saint-Martin, avril 2022",
+    }),
+    {
+      id: "domestication",
+      libelle: "Domestication",
+      champs: [
+        texte("kicker", "Surtitre", "01 · Domestication"),
+        texte("titre", "Titre", "Des pieds domestiqués pour soulager la forêt"),
+        texteLong("texte", "Texte", "Les villages partenaires cultivent l'iboga en pépinière. Chaque pied domestiqué est un pied sauvage qui reste en terre jusqu'à maturité."),
+      ],
+    },
+    { id: "chiffres", libelle: "Chiffres de la rubrique « Plante »", aide: "Les chiffres se gèrent dans « Contenus › Chiffres clés ».", champs: [] },
+    {
+      id: "sites",
+      libelle: "Sites de plantation (carte)",
+      champs: [
+        texte("kicker", "Surtitre", "02 · Sites de plantation"),
+        texte("titre", "Titre", "Où poussent les pieds domestiqués"),
+        texte("note", "Note sous la liste", "Positions publiées à l'échelle du village."),
+        bouton("bouton", "Bouton", { libelle: "Ouvrir la carte complète →", url: "/projets?domaine=agroforesterie-iboga" }),
+      ],
+    },
+    {
+      id: "menaces",
+      libelle: "Les menaces",
+      champs: [
+        texte("kicker", "Surtitre", "03 · Fiche"),
+        texte("titre", "Titre", "Les menaces en 5 points"),
+        liste(
+          "menaces",
+          "Menaces",
+          [texte("titre", "Titre"), texteLong("texte", "Explication")],
+          elements("menace", [
+            { titre: "Surexploitation", texte: "Des pieds sauvages sont arrachés avant maturité, plus vite que la plante ne se renouvelle." },
+            { titre: "Trafic", texte: "La racine quitte le pays par des circuits illégaux, sans traçabilité." },
+            { titre: "Biopiraterie", texte: "Des brevets sont déposés sans consentement ni partage des bénéfices." },
+            { titre: "Perte d'habitat", texte: "Le recul de la forêt réduit les zones où l'iboga pousse naturellement." },
+            { titre: "Rupture de la transmission", texte: "Quand la ressource disparaît, les rites et les savoirs qui en dépendent sont fragilisés." },
+          ]),
+        ),
+        bouton("bouton1", "Bouton principal", { libelle: "Protéger les savoirs →", url: "/iboga/savoirs" }),
+        bouton("bouton2", "Bouton secondaire", { libelle: "Financer une pépinière", url: "/agir" }),
+      ],
+    },
+  ],
+};
+
 const TEXTES_JURIDIQUES = elements("texte-juridique", [
   {
     niveau: "INTERNATIONAL · ONU",
@@ -194,11 +253,19 @@ const TEXTES_JURIDIQUES = elements("texte-juridique", [
 
 export const savoirs: PageRegistre = {
   cle: "savoirs",
-  libelle: "L'iboga : 6. Protection, fin de page (cadres juridiques, veille, signalement)",
-  chemin: "iboga/protection",
+  libelle: "L'iboga : protéger les savoirs",
+  chemin: "iboga/savoirs",
   groupe: "pages",
-  aide: "Sections affichées à la fin de l'onglet « Protection et droits des communautés » (anciennement page « Protéger les savoirs »).",
   sections: [
+    banniere({
+      kicker: "L'iboga",
+      titre: "Protéger les savoirs",
+      texte: "Les savoirs liés à l'iboga appartiennent aux communautés qui les transmettent. BOTF veille à ce qu'ils ne soient ni captés ni brevetés sans consentement.",
+      photo: "banniere-savoirs",
+      alt: "Deux membres de la communauté A2E en prière dans la forêt",
+      legende: "Anicet Angoué et Joseph Esso Nang, membres de la communauté A2E de Minkouala, moment de prière avant prélèvement de l'iboga",
+      cadrage: "50% 40%",
+    }),
     {
       id: "cadres",
       libelle: "Cadres juridiques",
@@ -250,6 +317,14 @@ export const savoirs: PageRegistre = {
           "Trafic de racines, brevet suspect, recherche sans consentement, vente en ligne : chaque signalement est examiné par l'équipe de veille de BOTF et, si nécessaire, transmis aux autorités compétentes.",
         ),
         texteLong("consignes", "Consignes (une par ligne)", "Le signalement peut être anonyme.\nNe vous mettez pas en danger pour recueillir une preuve.\nN'envoyez aucune image de rite sacré."),
+      ],
+    },
+    {
+      id: "suite",
+      libelle: "Boutons de fin de page",
+      champs: [
+        bouton("bouton1", "Bouton principal", { libelle: "Notre plaidoyer →", url: "/plaidoyer" }),
+        bouton("bouton2", "Bouton secondaire", { libelle: "Signer la charte", url: "/plaidoyer/vision#charte" }),
       ],
     },
   ],

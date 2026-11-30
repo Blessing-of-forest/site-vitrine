@@ -6,8 +6,7 @@ import { apparence } from "./apparence";
 import { apropos, faq } from "./apropos";
 import { boutique, boutiqueArtisanat, boutiqueGoodies, boutiqueMusique } from "./boutique";
 import { actualites, agir, projets, temoignages } from "./communautes";
-import { iboga, savoirs } from "./iboga";
-import { ONGLETS } from "./onglets";
+import { iboga, plante, savoirs } from "./iboga";
 import { plaidoyer, vision } from "./plaidoyer";
 import { rites } from "./rites";
 
@@ -15,9 +14,9 @@ export const REGISTRE = {
   apparence,
   accueil,
   iboga,
-  ...ONGLETS,
-  rites,
+  plante,
   savoirs,
+  rites,
   plaidoyer,
   vision,
   projets,

@@ -210,7 +210,7 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
       </section>
     ),
     contact: () => (
-      <section id="contact" className="sec--papier" style={{ padding: "clamp(28px,4vw,56px) var(--gouttiere)", scrollMarginTop: 140 }}>
+      <section className="sec--papier" style={{ padding: "clamp(28px,4vw,56px) var(--gouttiere)" }}>
         <div className="wrap surface-sombre" style={{ padding: "clamp(22px,3vw,40px)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 20 }}>
           <div className="pile" style={{ gap: 6 }}>
             <strong className="serif" style={{ fontSize: 28, fontWeight: 400 }}>
