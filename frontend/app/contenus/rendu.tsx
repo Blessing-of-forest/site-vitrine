@@ -3,7 +3,7 @@
 import { Fragment, useMemo } from "react";
 import { Link } from "react-router";
 
-import { estInterne, Markdown, MarkdownEnLigne } from "~/components/Markdown";
+import { estInterne, Markdown, MarkdownEnLigne, remplacerAccolades, useContactSite } from "~/components/Markdown";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
 
@@ -94,17 +94,18 @@ export function ImageContenu({ image, tailles = "100vw", className, style, prior
  */
 export function TexteMd({ texte, contact, enLigne, simple, className }: { texte: unknown; contact?: string; enLigne?: boolean; simple?: boolean; className?: string }) {
   if (typeof texte !== "string" || !texte.trim()) return null;
-  let propre = texte.replace(/\{\s*([\w.+-]+@[\w-]+(?:\.[\w-]+)+)\s*\}/g, "$1");
-  if (contact) propre = propre.replace(/\{\s*contact\s*\}/gi, contact);
+  // Markdown remplace lui-même les accolades ; un e-mail de contact propre à la page passe en premier.
+  const propre = contact ? remplacerAccolades(texte, contact) : texte;
   return enLigne ? <MarkdownEnLigne texte={propre} /> : <Markdown texte={propre} simple={simple} className={className} />;
 }
 
 /** Texte brut en paragraphes (ligne vide entre deux). */
 export function Paragraphes({ texte, className, style }: { texte: unknown; className?: string; style?: React.CSSProperties }) {
+  const contact = useContactSite();
   if (typeof texte !== "string" || !texte.trim()) return null;
   return (
     <>
-      {texte
+      {remplacerAccolades(texte, contact)
         .split(/\n\s*\n/)
         .filter((p) => p.trim())
         .map((p, i) => (

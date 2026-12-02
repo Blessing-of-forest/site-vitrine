@@ -2,9 +2,10 @@
 // Construit des éléments React, sans HTML brut : aucun script ne peut passer par un contenu.
 
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useRouteLoaderData } from "react-router";
 
 import { Terme } from "~/components/Ui";
+import { useApparence } from "~/contenus/site";
 import { useLang } from "~/lib/i18n";
 import { lien } from "~/lib/navigation";
 import type { Lang } from "~/lib/types";
@@ -14,7 +15,29 @@ export function estInterne(url: string): boolean {
   return url.startsWith("/") && !/^\/(fr|en|es)(\/|$)|^\/(media|photos|logo|equipe|partenaires|illustrations|fonts)\//.test(url) && !url.startsWith("//");
 }
 
+const CONTACT_PAR_DEFAUT = "info@blessingsoftheforest.org";
+
+/** E-mail de contact du site : celui du pied de page (back-office), sinon celui réglé sur le serveur. */
+export function useContactSite(): string {
+  const pied = useApparence().pied as { email?: unknown } | undefined;
+  const gabarit = useRouteLoaderData("routes/gabarit") as { config?: { contact?: string } } | undefined;
+  const email = typeof pied?.email === "string" ? pied.email.trim() : "";
+  return email || gabarit?.config?.contact || CONTACT_PAR_DEFAUT;
+}
+
+/**
+ * Accolades saisies dans le back-office : « {contact} » (ou {mail}, {email}, {courriel}) devient l'e-mail
+ * de contact, et « {info@exemple.org} » l'adresse elle-même, qui devient ensuite un lien.
+ * Les définitions « {{terme|définition}} » ne sont pas touchées.
+ */
+export function remplacerAccolades(texte: string, contact: string): string {
+  return texte
+    .replace(/(?<!\{)\{\s*(?:contact|e-?mail|mail|courriel)\s*\}(?!\})/gi, contact)
+    .replace(/(?<!\{)\{\s*(?:mailto:)?([\w.+-]+@[\w-]+(?:\.[\w-]+)+)\s*\}(?!\})/gi, "$1");
+}
+
 function lienMarkdown(texte: ReactNode, url: string, lang: Lang, k: string) {
+  if (/^[\w.+-]+@/.test(url)) url = `mailto:${url}`;
   if (estInterne(url)) return <Link key={k} to={lien(lang, url)}>{texte}</Link>;
   const externe = /^https?:\/\//.test(url);
   return (
@@ -29,7 +52,7 @@ function enLigne(texte: string, cle: string, lang: Lang): ReactNode[] {
   // {{terme|définition}}, **gras**, *italique*, [lien](adresse) : web, courriel, téléphone ou page du site,
   // et adresse e-mail écrite telle quelle, qui devient un lien.
   const motif =
-    /\{\{([^|{}]+)\|([^{}]+)\}\}|\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+|tel:[^)\s]+|\/[^)\s]*)\)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+    /\{\{([^|{}]+)\|([^{}]+)\}\}|\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+|tel:[^)\s]+|\/[^)\s]*|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)\)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
   let dernier = 0;
   let m: RegExpExecArray | null;
   let i = 0;
@@ -56,7 +79,8 @@ function enLigne(texte: string, cle: string, lang: Lang): ReactNode[] {
 /** Texte d'une ligne avec la mise en forme Markdown (titres, légendes), sans paragraphe autour. */
 export function MarkdownEnLigne({ texte }: { texte: string }) {
   const lang = useLang();
-  return <>{enLigne(texte, "l", lang)}</>;
+  const contact = useContactSite();
+  return <>{enLigne(remplacerAccolades(texte, contact), "l", lang)}</>;
 }
 
 /** Cellules d'une ligne de tableau « | a | b | ». */
@@ -69,6 +93,7 @@ const cellules = (ligne: string) =>
 
 export function Markdown({ texte, className, simple }: { texte: string; className?: string; simple?: boolean }) {
   const lang = useLang();
+  const contact = useContactSite();
   const blocs: ReactNode[] = [];
   let liste: string[] = [];
   let numerotee = false;
@@ -133,7 +158,7 @@ export function Markdown({ texte, className, simple }: { texte: string; classNam
       encadre = [];
     }
   };
-  for (const ligne of texte.replace(/\r/g, "").split("\n")) {
+  for (const ligne of remplacerAccolades(texte, contact).replace(/\r/g, "").split("\n")) {
     const propre = ligne.trim();
     const titre = propre.match(/^(#{2,4})\s+(.*)$/);
     const ordonne = propre.match(/^\d+[.)]\s+(.*)$/);

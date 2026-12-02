@@ -202,6 +202,21 @@ def test_contenu_trop_volumineux_refuse():
 
 
 @pytest.mark.django_db
+def test_accolades_du_texte_gardees_telles_quelles():
+    # Retour de BOTF (décembre 2026) : l'adresse saisie entre accolades « ne marche pas ». Le back enregistre
+    # et renvoie le texte sans y toucher ; la lecture de « {adresse} » et « {contact} » se fait dans le front.
+    client = client_connecte("redacteur", "Rédaction")
+    texte = "Contact : {info@blessingsoftheforest.org}, ou { contact }. Accolades seules : {} et {{x}}.\n\n**DURABILIS & CO**"
+    donnees = {"sections": {"mentions": {"fr": {"texte": texte}}}}
+
+    brouillon = client.put("/api/gestion/contenus/a-propos/", {"donnees": donnees}, format="json")
+    client.post("/api/gestion/contenus/a-propos/publier/", {}, format="json")
+
+    assert brouillon.status_code == 200
+    assert APIClient().get("/api/contenus/a-propos/").json() == donnees
+
+
+@pytest.mark.django_db
 def test_mediatheque_refuse_le_svg_et_efface_les_fichiers():
     client = client_connecte("redacteur", "Rédaction")
     svg = SimpleUploadedFile("logo.svg", b"<svg onload='alert(1)'/>", content_type="image/svg+xml")
