@@ -220,7 +220,7 @@ export default function Onglet({ loaderData, actionData }: Route.ComponentProps)
         </div>
       </Banniere>
       {etude && (
-        <section aria-label={t.etude}>
+        <section id="etude" aria-label={t.etude} style={{ scrollMarginTop: 120 }}>
           {t.etudeEnFrancais && <p style={{ margin: 0, padding: "10px var(--gouttiere)", background: "var(--foret)", color: "var(--papier)", fontSize: 14 }}>{t.etudeEnFrancais}</p>}
           <Etude suite={sommaire[0] ? { id: sommaire[0], nav: c.s[sommaire[0]].nav } : undefined} />
           {sommaire.length > 0 && (

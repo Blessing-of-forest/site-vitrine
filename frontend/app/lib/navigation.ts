@@ -31,7 +31,6 @@ export const SOUS_PAGES: Partial<Record<Section, { id: SousPage; chemin: string;
     { id: "plaidoyer", chemin: "plaidoyer" },
     { id: "vision", chemin: "plaidoyer/vision" },
     { id: "brevets", chemin: "plaidoyer/brevets" },
-    { id: "tendances", chemin: "plaidoyer/tendances", langues: ["fr"] },
     { id: "suivi", chemin: "plaidoyer/depuis-2012" },
     { id: "questions", chemin: "plaidoyer/questions-ouvertes" },
     { id: "annuaire", chemin: "plaidoyer/annuaire" },
@@ -48,6 +47,7 @@ export const SOUS_PAGES: Partial<Record<Section, { id: SousPage; chemin: string;
   ],
   apropos: [
     { id: "apropos", chemin: "a-propos" },
+    { id: "ressources", chemin: "ressources" },
     { id: "faq", chemin: "faq" },
   ],
 };
@@ -61,7 +61,7 @@ export function sectionCourante(chemin: string): Section | null {
   const tete = chemin.split("/")[0];
   if (!tete) return "bienvenue";
   if (tete === "temoignages") return "projets";
-  if (tete === "faq") return "apropos";
+  if (tete === "faq" || tete === "ressources") return "apropos";
   // Espace membre : commun aux « Questions ouvertes » et aux « Centres engagés ».
   if (tete === "espace-membre") return "plaidoyer";
   return SECTIONS.find((s) => s.chemin === tete)?.id ?? null;

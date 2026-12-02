@@ -3,7 +3,7 @@
 import type { PageRegistre } from "../types";
 import { accueil } from "./accueil";
 import { apparence } from "./apparence";
-import { apropos, faq } from "./apropos";
+import { apropos, faq, ressources } from "./apropos";
 import { boutique, boutiqueArtisanat, boutiqueGoodies, boutiqueMusique } from "./boutique";
 import { actualites, agir, projets, temoignages } from "./communautes";
 import { iboga, savoirs } from "./iboga";
@@ -35,6 +35,7 @@ export const REGISTRE = {
   "boutique-artisanat": boutiqueArtisanat,
   "boutique-goodies": boutiqueGoodies,
   "a-propos": apropos,
+  ressources,
   faq,
 } satisfies Record<string, PageRegistre>;
 

@@ -26,8 +26,10 @@ function lienMarkdown(texte: ReactNode, url: string, lang: Lang, k: string) {
 
 function enLigne(texte: string, cle: string, lang: Lang): ReactNode[] {
   const morceaux: ReactNode[] = [];
-  // {{terme|définition}}, **gras**, *italique*, [lien](adresse) : web, courriel, téléphone ou page du site.
-  const motif = /\{\{([^|{}]+)\|([^{}]+)\}\}|\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+|tel:[^)\s]+|\/[^)\s]*)\)/g;
+  // {{terme|définition}}, **gras**, *italique*, [lien](adresse) : web, courriel, téléphone ou page du site,
+  // et adresse e-mail écrite telle quelle, qui devient un lien.
+  const motif =
+    /\{\{([^|{}]+)\|([^{}]+)\}\}|\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+|tel:[^)\s]+|\/[^)\s]*)\)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
   let dernier = 0;
   let m: RegExpExecArray | null;
   let i = 0;
@@ -41,7 +43,8 @@ function enLigne(texte: string, cle: string, lang: Lang): ReactNode[] {
           {italique ? m[1].trim().slice(1, -1) : m[1].trim()}
         </Terme>,
       );
-    } else if (m[3] !== undefined) morceaux.push(<strong key={k}>{m[3]}</strong>);
+    } else if (m[7] !== undefined) morceaux.push(lienMarkdown(m[7], `mailto:${m[7]}`, lang, k));
+    else if (m[3] !== undefined) morceaux.push(<strong key={k}>{m[3]}</strong>);
     else if (m[4] !== undefined) morceaux.push(<em key={k}>{m[4]}</em>);
     else morceaux.push(lienMarkdown(m[5], m[6], lang, k));
     dernier = motif.lastIndex;

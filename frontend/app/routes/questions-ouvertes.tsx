@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { Route } from "./+types/questions-ouvertes";
-import { BlocTexte, ChampForm, EntetePage, ErreurGenerale, InvitationConnexion, Piege, useEnvoi } from "~/components/Membres";
+import { BlocTexte, BoutonsCompte, ChampForm, EntetePage, ErreurGenerale, InvitationConnexion, Piege, useEnvoi } from "~/components/Membres";
 import { REGISTRE } from "~/contenus/registre";
 import { Sections, TexteMd, useContenu } from "~/contenus/rendu";
 import { resoudrePage } from "~/contenus/resoudre";
@@ -196,7 +196,13 @@ export default function QuestionsOuvertes({ loaderData: d }: Route.ComponentProp
         </div>
       </section>
     ),
-    comment: bloc("comment"),
+    comment: () => (
+      <section className="sec--papier section-texte">
+        <div className="wrap">
+          <BlocTexte v={c.s.comment}>{!session?.connecte && <BoutonsCompte />}</BlocTexte>
+        </div>
+      </section>
+    ),
     suites: bloc("suites"),
   };
   return <Sections page={c} rendus={rendus} />;

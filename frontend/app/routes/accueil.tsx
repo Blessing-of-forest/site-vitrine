@@ -330,7 +330,7 @@ export default function Accueil({ loaderData: d }: Route.ComponentProps) {
                   </span>
                 </a>
               ) : (
-                <Link to={lien(lang, "a-propos#ressources")} className="chiffre" style={{ background: "var(--foret-2)", justifyContent: "space-between", textDecoration: "none", color: "var(--papier)" }}>
+                <Link to={lien(lang, "ressources")} className="chiffre" style={{ background: "var(--foret-2)", justifyContent: "space-between", textDecoration: "none", color: "var(--papier)" }}>
                   <span className="serif" style={{ fontSize: "clamp(19px,1.8vw,26px)", lineHeight: 1.15 }}>
                     {chiffres.rapports}
                   </span>

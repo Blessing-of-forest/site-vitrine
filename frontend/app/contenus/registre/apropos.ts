@@ -1,16 +1,16 @@
-import { EQUIPE, HISTOIRE, MEMBRES_HONNEUR } from "~/lib/contenus";
+import { CHAPITRES_HISTOIRE, EQUIPE, HISTOIRE, MEMBRES_HONNEUR } from "~/lib/contenus";
 
-import { bouton, elements, image, liste, markdown, texte, texteLong } from "../champs";
+import { bouton, elements, image, liste, markdown, nombre, texte, texteLong } from "../champs";
 import type { PageRegistre } from "../types";
 
 const portrait = (nom: string, personne: string) => ({ url: `/equipe/${nom}.webp`, alt: `Portrait de ${personne}` });
 
 export const apropos: PageRegistre = {
   cle: "a-propos",
-  libelle: "À propos et ressources",
+  libelle: "À propos",
   chemin: "a-propos",
   groupe: "pages",
-  aide: "Les documents de la bibliothèque se gèrent dans « Contenus › Documents ». « {contact} » est remplacé par l'e-mail de contact.",
+  aide: "Pour un e-mail, écrivez simplement l'adresse : elle devient un lien. « {contact} » insère l'e-mail de contact du site. La bibliothèque de documents a sa page : « Ressources ».",
   sections: [
     {
       id: "entete",
@@ -18,21 +18,8 @@ export const apropos: PageRegistre = {
       fixe: true,
       champs: [
         texte("kicker", "Surtitre", "À propos"),
-        texte("titre", "Titre", "À propos et ressources"),
+        texte("titre", "Titre", "À propos"),
         texteLong("texte", "Introduction", "Blessings of the Forest est une ONG gabonaise de plaidoyer pour l'iboga, les savoirs traditionnels et les droits des communautés Bwete."),
-      ],
-    },
-    {
-      id: "ressources",
-      libelle: "Rapports et ressources",
-      champs: [
-        texte("kicker", "Surtitre", "Bibliothèque"),
-        texte("titre", "Titre", "Rapports et ressources"),
-        texteLong(
-          "texte",
-          "Introduction",
-          "Rapports d'activité, études, notes de position, guides et textes juridiques : des documents publics pour les chercheurs, les partenaires institutionnels, les journalistes et toutes les parties prenantes.",
-        ),
       ],
     },
     {
@@ -57,7 +44,16 @@ export const apropos: PageRegistre = {
           "Introduction",
           "Blessings of the Forest est né du parcours de Yann Guignon, consultant franco-gabonais en médiation interculturelle et développement durable, et de rencontres avec les gardiens de la tradition gabonaise. L'organisation repose sur deux structures : Blessings of the Forest CIC au Royaume-Uni, chargée de la levée de fonds et de la gestion des projets, et l'ONG Blessings of the Forest Gabon, qui les met en œuvre avec les associations villageoises et les administrations.",
         ),
-        liste("etapes", "Étapes", [texte("annee", "Année", "", { traduit: false }), texteLong("texte", "Texte")], elements("etape", HISTOIRE)),
+        liste("etapes", "Étapes de la frise", [texte("annee", "Année", "", { traduit: false }), texteLong("texte", "Texte")], elements("etape", HISTOIRE), {
+          aide: "Classées par année à l'affichage.",
+        }),
+        liste(
+          "chapitres",
+          "Chapitres de la frise",
+          [texte("titre", "Titre"), nombre("de", "De (année)", 2004), nombre("a", "À (année)", 2026)],
+          elements("chapitre", CHAPITRES_HISTOIRE),
+          { aide: "Chaque étape est rangée dans le chapitre qui couvre son année." },
+        ),
       ],
     },
     {
@@ -107,7 +103,7 @@ export const apropos: PageRegistre = {
         markdown(
           "texte",
           "Texte",
-          "Site édité par Blessings Of The Forest C.I.C (Royaume-Uni), The Wain House, Stretfordbury, Leominster, Herefordshire, HR6 0LP, et par l'ONG Blessings Of The Forest Gabon, B.P. 1122, Libreville. Contact : {contact}.\n\nNuméro d'enregistrement, directeur de la publication : [à compléter]. Hébergement : Google Cloud Platform.",
+          "Site édité par Blessings Of The Forest C.I.C (Royaume-Uni), The Wain House, Stretfordbury, Leominster, Herefordshire, HR6 0LP, et par l'ONG Blessings Of The Forest Gabon, B.P. 1122, Libreville. Contact : info@blessingsoftheforest.org.\n\nNuméro d'enregistrement, directeur de la publication : DURABILIS & CO.\n\nHébergement : Hostinger.",
         ),
       ],
     },
@@ -178,6 +174,30 @@ export const faq: PageRegistre = {
             },
           ]),
           { max: 40 },
+        ),
+      ],
+    },
+  ],
+};
+
+export const ressources: PageRegistre = {
+  cle: "ressources",
+  libelle: "Ressources",
+  chemin: "ressources",
+  groupe: "pages",
+  aide: "Les documents se gèrent dans « Contenus › Documents ».",
+  sections: [
+    {
+      id: "entete",
+      libelle: "En-tête",
+      fixe: true,
+      champs: [
+        texte("kicker", "Surtitre", "Bibliothèque"),
+        texte("titre", "Titre", "Rapports et ressources"),
+        texteLong(
+          "texte",
+          "Introduction",
+          "Rapports d'activité, études, notes de position, guides et textes juridiques : des documents publics pour les chercheurs, les partenaires institutionnels, les journalistes et toutes les parties prenantes.",
         ),
       ],
     },

@@ -152,19 +152,26 @@ export function ErreurGenerale({ erreurs, champs = [] }: { erreurs: Record<strin
 
 /** Boutons « Se connecter » et « Créer un compte », avec retour sur la page en cours. */
 export function InvitationConnexion({ texte, retour }: { texte: string; retour: "questions" | "centres" }) {
-  const lang = useLang();
-  const t = useTextesMembres();
   return (
     <div className="pile" style={{ gap: 14 }}>
       <p className="texte-doux">{texte}</p>
-      <div className="rangee">
-        <Link className="btn btn--encre" to={lien(lang, `espace-membre?retour=${retour}`)}>
-          {t.connexion}
-        </Link>
-        <Link className="btn btn--contour" to={lien(lang, `espace-membre?inscription=1&retour=${retour}`)}>
-          {t.inscription}
-        </Link>
-      </div>
+      <BoutonsCompte retour={retour} />
+    </div>
+  );
+}
+
+/** « Se connecter » et « Créer un compte », avec retour sur la page d'origine. */
+export function BoutonsCompte({ retour = "questions" }: { retour?: "questions" | "centres" }) {
+  const lang = useLang();
+  const t = useTextesMembres();
+  return (
+    <div className="rangee">
+      <Link className="btn btn--encre" to={lien(lang, `espace-membre?retour=${retour}`)}>
+        {t.connexion}
+      </Link>
+      <Link className="btn btn--orange" to={lien(lang, `espace-membre?inscription=1&retour=${retour}`)}>
+        {t.inscription}
+      </Link>
     </div>
   );
 }

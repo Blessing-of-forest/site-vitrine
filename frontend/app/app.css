@@ -2636,3 +2636,68 @@ details.question p {
 .banniere--video {
   min-height: clamp(420px, 40vw, 600px);
 }
+
+/* ---------- À propos : frise « Notre histoire » (bloc fourni par BOTF le 02/12/2026, couleurs et polices du site) ---------- */
+.botf-hist {
+  --hist-foret: var(--foret);
+  --hist-feuille: var(--vert);
+  --hist-lime: var(--vert-pale);
+  --hist-ocre: var(--orange);
+  --hist-filet: #dcd6c8;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--encre);
+}
+.botf-hist * { box-sizing: border-box; }
+.botf-hist .chaps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.botf-hist .chaps button { font: inherit; font-size: 14px; border: 1px solid var(--hist-filet); background: #fff; color: var(--encre); border-radius: 99px; padding: 7px 14px; cursor: pointer; min-height: 44px; }
+.botf-hist .chaps button[aria-pressed="true"] { background: var(--hist-foret); border-color: var(--hist-foret); color: #fff; }
+.botf-hist .chaps button span { opacity: 0.75; font-size: 12px; margin-left: 6px; }
+.botf-hist .rail { position: relative; overflow-x: auto; padding: 8px 2px 4px; scrollbar-width: thin; }
+.botf-hist .rail ol { list-style: none; margin: 0; padding: 0; display: flex; min-width: 900px; position: relative; }
+.botf-hist .rail ol::before { content: ""; position: absolute; left: 2.5%; right: 2.5%; top: 17px; height: 3px; background: var(--hist-filet); border-radius: 2px; }
+.botf-hist .rail .prog { position: absolute; top: 17px; height: 3px; background: var(--hist-feuille); border-radius: 2px; transition: width 0.4s ease; }
+.botf-hist .rail li { flex: 1; text-align: center; position: relative; }
+.botf-hist .rail button { font: inherit; background: none; border: 0; cursor: pointer; padding: 0 0 4px; color: var(--gris); display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; min-height: 44px; }
+.botf-hist .rail .pt { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--hist-filet); margin-top: 10px; transition: all 0.25s; }
+.botf-hist .rail button.vu .pt { border-color: var(--hist-feuille); background: var(--hist-feuille); }
+.botf-hist .rail button[aria-current="step"] .pt { width: 24px; height: 24px; margin-top: 6px; border-color: var(--hist-ocre); background: var(--hist-ocre); box-shadow: 0 0 0 5px rgba(232, 116, 42, 0.2); }
+.botf-hist .rail button[aria-current="step"] { color: var(--encre); font-weight: 700; }
+.botf-hist .rail button.hors { opacity: 0.35; }
+.botf-hist .rail .an { font-size: 13px; font-variant-numeric: tabular-nums; }
+.botf-hist button:focus-visible { outline: 3px solid var(--hist-ocre); outline-offset: 3px; border-radius: 8px; }
+.botf-hist .carte { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); margin-top: 18px; border-radius: 16px; overflow: hidden; background: var(--hist-foret); color: #fff; min-height: 250px; padding: 0; border: 0; box-shadow: none; }
+.botf-hist .carte .gauche { padding: 26px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; border-right: 1px solid rgba(255, 255, 255, 0.14); }
+.botf-hist .carte .annee { font: 700 clamp(48px, 5.4vw, 68px)/1 var(--sans); letter-spacing: -0.03em; color: var(--hist-lime); }
+.botf-hist .carte .num { font-size: 13px; color: var(--clair); margin-top: 6px; }
+.botf-hist .carte .tag { display: inline-block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hist-foret); background: var(--hist-lime); border-radius: 99px; padding: 4px 10px; align-self: flex-start; }
+.botf-hist .carte .droite { padding: 26px 28px; display: flex; flex-direction: column; justify-content: center; }
+.botf-hist .carte p { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; margin: 0; max-width: 60ch; color: #fff; }
+.botf-hist .carte .fade { animation: botf-hist-entree 0.45s ease; }
+@keyframes botf-hist-entree { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .botf-hist .carte .fade { animation: none; } .botf-hist .rail .prog { transition: none; } }
+.botf-hist .cmd { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.botf-hist .cmd button { font: inherit; font-size: 14px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--hist-filet); background: #fff; color: var(--encre); cursor: pointer; }
+.botf-hist .cmd button:disabled { opacity: 0.4; cursor: default; }
+.botf-hist .cmd .princ { background: var(--hist-foret); border-color: var(--hist-foret); color: #fff; }
+.botf-hist .cmd .espace { flex: 1; }
+.botf-hist .aide { font-size: 13px; color: var(--gris); }
+.botf-hist .liste { list-style: none; margin: 18px 0 0; padding: 0; border-left: 3px solid var(--hist-filet); }
+.botf-hist .liste li { position: relative; padding: 0 0 18px 24px; }
+.botf-hist .liste li::before { content: ""; position: absolute; left: -9px; top: 6px; width: 15px; height: 15px; border-radius: 50%; background: var(--hist-feuille); border: 3px solid var(--papier); box-shadow: 0 0 0 1px var(--hist-filet); }
+.botf-hist .liste .chap { font: 700 13px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.06em; color: var(--orange-fonce, #a8471a); padding: 6px 0 12px 24px; }
+.botf-hist .liste .chap::before { display: none; }
+.botf-hist .liste b { font: 700 20px/1.2 var(--sans); display: block; }
+.botf-hist .liste p { margin: 2px 0 0; max-width: 68ch; color: var(--encre-2); }
+@media (max-width: 640px) {
+  .botf-hist .carte { grid-template-columns: 1fr; }
+  .botf-hist .carte .gauche { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); flex-direction: row; align-items: flex-end; flex-wrap: wrap; }
+  .botf-hist .cmd .aide { display: none; }
+  .botf-hist .chaps { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .botf-hist .chaps button { flex: none; }
+}
+
+/* ---------- À propos : équipe en deux rangées de cinq ---------- */
+.equipe-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 16px; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 960px) { .equipe-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

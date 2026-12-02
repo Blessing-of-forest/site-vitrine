@@ -19,7 +19,7 @@ export default function PageCarteBrevets() {
         <p style={{ margin: 0, padding: "10px var(--gouttiere)", background: "var(--foret)", color: "var(--papier)", fontSize: 14 }}>{t.carteEnFrancais}</p>
       )}
       <CarteBrevets />
-      <VoirAussi page="tendances" />
+      <VoirAussi chemin="iboga/ibogaine#etude" libelle={t.sous.tendances} />
     </>
   );
 }

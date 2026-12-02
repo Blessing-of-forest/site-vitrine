@@ -26,17 +26,18 @@ export const PARTENAIRES: { nom: string; logo: string; url?: string; interne?: s
   { nom: "Durabilis & Co Africa", logo: "durabilis", url: "https://durabilisandco.com/" },
 ];
 
+// Deux rangées de cinq (BOTF, 02/12/2026).
 export const EQUIPE = [
   { nom: "Marie-Lou Miboka Aboghé", photo: "marie-lou-miboka", role: "Présidente de BOTF Gabon, membre fondatrice, parité et solidarité" },
   { nom: "Yann Guignon", photo: "yann-guignon", role: "Vice-président, fondateur et codirecteur de BOTF CIC, coordination de BOTF Gabon" },
   { nom: "David Nassim", photo: "david-nassim", role: "Codirecteur de BOTF CIC, levée de fonds et relations internationales" },
   { nom: "Rudy Declercq", photo: "rudy-declercq", role: "Membre fondateur, trésorerie, comptabilité et ressources générales" },
+  { nom: "Judicaël Mboulou Mossala", photo: "judicael-mboulou", role: "Secrétaire technique, outils de communication" },
   { nom: "Me Moubeyi Bouale", photo: "moubeyi-bouale", role: "Grand maître du rite Bwiti Missoko, conseiller spécial" },
   { nom: "Hugues Obiang Poitevin", photo: "hugues-obiang", role: "Fondateur de l'ONG Ebando, conseiller spécial" },
   { nom: "Ladislas Ndembet", photo: "ladislas-ndembet", role: "Président de Muyissi Environnement, suivi des projets du sud du Gabon" },
   { nom: "Claude Maganga Moussadji", photo: "claude-maganga", role: "Climat et parité dans les projets du sud du Gabon" },
-  { nom: "Judicaël Mboulou Mossala", photo: "judicael-mboulou", role: "Secrétaire technique, outils de communication" },
-  { nom: "Muriel Bitome", photo: "muriel-bitome", role: "Communication numérique, BOTF CIC France" },
+  { nom: "Muriel Bitome", photo: "muriel-bitome", role: "Communication numérique de BOTF CIC France (Durabilis & CO Africa)" },
 ];
 
 export const ACTEURS = [
@@ -192,52 +193,34 @@ export const MEMBRES_HONNEUR = [
 ];
 
 // Histoire de BOTF, résumée de la page « Our story » de l'ancien site.
+// Frise « Notre histoire » fournie par BOTF (02/12/2026).
 export const HISTOIRE = [
   { annee: "2004", texte: "Yann Guignon découvre le Gabon lors d'un projet de technologies éducatives, et entend parler pour la première fois de l'iboga et du Bwiti." },
   { annee: "2006", texte: "Il est initié au Bwiti par Maître Atome Ribenga, l'un des maîtres initiateurs les plus respectés du pays." },
-  {
-    annee: "2007",
-    texte:
-      "La France classe l'iboga comme stupéfiant. Invité sur RTG1, Yann Guignon explique cette interdiction au public gabonais et rencontre Hugues Obiang Poitevin, fondateur de l'ONG Ebando.",
-  },
-  {
-    annee: "2009",
-    texte: "Installé à Libreville, il constitue pendant deux ans avec le Pr Jean Noël Gassita la plus grande base documentaire internationale sur l'iboga.",
-  },
-  {
-    annee: "2011",
-    texte: "Une fondation gabonaise finance l'inventaire « État de l'iboga au Gabon et à l'international ». La même année, le Gabon est le premier pays au monde à ratifier le Protocole de Nagoya.",
-  },
-  {
-    annee: "2012",
-    texte: "Le rapport est remis aux autorités : sans action rapide, l'iboga risque de disparaître du domaine public, pillé par des réseaux de braconnage au profit de laboratoires étrangers.",
-  },
-  {
-    annee: "2013",
-    texte: "Le rapport devient le programme télévisé « Iboga : ça s'explique ». Le ministère de la Culture reconnaît officiellement le travail mené pour la sauvegarde de l'usage traditionnel de l'iboga.",
-  },
-  {
-    annee: "2014",
-    texte:
-      "À la conférence internationale de Durban, Yann Guignon défend pour la première fois la place du Gabon face aux chercheurs et aux cliniques. Il est reconnu « gardien de la tradition » par Maître Atome Ribenga.",
-  },
+  { annee: "2007", texte: "La France classe l'iboga comme stupéfiant. Invité sur RTG1, Yann Guignon explique cette interdiction au public gabonais et rencontre Hugues Obiang Poitevin, fondateur de l'ONG Ebando." },
+  { annee: "2009", texte: "Installé à Libreville, il constitue pendant deux ans avec le Pr Jean Noël Gassita la plus grande base documentaire internationale sur l'iboga." },
+  { annee: "2011", texte: "Une fondation gabonaise finance l'inventaire « État de l'iboga au Gabon et à l'international ». La même année, le Gabon est le premier pays au monde à ratifier le Protocole de Nagoya." },
+  { annee: "2012", texte: "Le rapport est remis aux autorités : sans action rapide, l'iboga risque de disparaître du domaine public, pillé par des réseaux de braconnage au profit de laboratoires étrangers." },
+  { annee: "2013", texte: "Le rapport devient le programme télévisé « Iboga : ça s'explique ». Le ministère de la Culture reconnaît officiellement le travail mené pour la sauvegarde de l'usage traditionnel de l'iboga." },
+  { annee: "2014", texte: "À la conférence internationale de Durban, Yann Guignon défend pour la première fois la place du Gabon face aux chercheurs et aux cliniques. Il est reconnu « gardien de la tradition » par Maître Atome Ribenga." },
   { annee: "2015", texte: "Création de Blessings of the Forest CIC au Royaume-Uni, le 8 octobre. David Nassim en devient codirecteur." },
   { annee: "2016", texte: "À la conférence de Tepoztlán (Mexique), BOTF plaide pour l'application du Protocole de Nagoya à l'iboga et réunit son premier budget." },
   { annee: "2017", texte: "Avec l'ONG Conservation Justice, Yann Guignon rencontre plus d'une centaine de communautés villageoises : l'idée de plantations d'iboga génératrices de revenus prend forme." },
-  {
-    annee: "2018",
-    texte:
-      "Premier financement (20 000 €) et première plantation pilote avec l'association A2E, en Ogooué-Ivindo. Création de l'ONG Blessings of the Forest Gabon le 11 avril, présidée par Marie-Lou Miboka Aboghé.",
-  },
-  {
-    annee: "2019",
-    texte: "BOTF obtient du ministre des Eaux et Forêts un décret suspendant l'exportation de l'iboga, premier texte qui protège la plante en la nommant. Mission conjointe avec ICEERS.",
-  },
+  { annee: "2018", texte: "Premier financement (20 000 €) et première plantation pilote avec l'association A2E, en Ogooué-Ivindo. Création de l'ONG Blessings of the Forest Gabon le 11 avril, présidée par Marie-Lou Miboka Aboghé." },
+  { annee: "2019", texte: "BOTF obtient du ministre des Eaux et Forêts un décret suspendant l'exportation de l'iboga, premier texte qui protège la plante en la nommant. Mission conjointe avec ICEERS." },
   { annee: "2020", texte: "Soutien de David Bronner et convention de partenariat de cinq ans avec le ministère des Eaux et Forêts, signée le 16 septembre." },
   { annee: "2021", texte: "Partenariats avec Far Away Project et Muyissi Environnement. Fin 2021, dix associations villageoises soutenues ont planté plus de 10 000 pieds d'iboga." },
-  {
-    annee: "2022",
-    texte:
-      "Première mission conjointe avec les équipes du ministère sur le site pilote A2E. Création du fonds IMCF, dont BOTF devient un projet phare, avec un engagement de 500 000 dollars par an.",
-  },
+  { annee: "2022", texte: "Première mission conjointe avec les équipes du ministère sur le site pilote A2E. Création du fonds IMCF, dont BOTF devient un projet phare, avec un engagement de 500 000 dollars par an." },
+  { annee: "2023", texte: "Aboutissement du projet pilote A2E / TerraGnosis (2020 à 2023), mené avec le ministère des Eaux et Forêts et l'ANPN : en février, le Gabon autorise la première exportation légale d'iboga dans le cadre du Protocole de Nagoya." },
+  { annee: "2024", texte: "BOTF est accréditée comme observateur ad hoc au comité de l'OMPI dédié aux ressources génétiques, aux savoirs traditionnels et au folklore (décision du 6 décembre 2024)." },
+  { annee: "2025", texte: "En août, Yann Guignon est reçu en audience par la Première Dame, Zita Oligui Nguema. En novembre, à la conférence d'Aspen (États-Unis), il intervient sous la conduite de S.E. Noel Nelson Messone, ambassadeur du Gabon, aux côtés de l'ONG Maghanga Ma Nzambé." },
+  { annee: "2026", texte: "BOTF publie un rapport sur les conséquences de la décision américaine sur l'ibogaïne et présente son bilan au Comité interministériel chargé de l'iboga : 15 associations soutenues, 151 villages, plus de 12 500 traditionalistes réunis, 23 plantations communautaires et près de 90 000 pieds d'iboga conservés." },
+];
+
+export const CHAPITRES_HISTOIRE = [
+  { titre: "La rencontre", de: 2004, a: 2008 },
+  { titre: "L'état des lieux", de: 2009, a: 2013 },
+  { titre: "Porter la voix du Gabon", de: 2014, a: 2017 },
+  { titre: "Planter et protéger", de: 2018, a: 2022 },
+  { titre: "Défendre les savoirs", de: 2023, a: 2026 },
 ];

@@ -1,30 +1,26 @@
-import { useRouteLoaderData } from "react-router";
+import { useEffect } from "react";
+import { Link, useNavigate, useRouteLoaderData } from "react-router";
 
 import type { Route } from "./+types/a-propos";
+import { FriseHistoire, type ChapitreHistoire, type EtapeHistoire } from "~/components/FriseHistoire";
 import { Badges } from "~/components/Membres";
 import { ImageContenu, LienContenu, Paragraphes, Sections, TexteMd, useContenu } from "~/contenus/rendu";
 import { useApparence } from "~/contenus/site";
 import type { DocContenu, Element, ImageContenu as TypeImage } from "~/contenus/types";
-import { chargerContenu, chargerOuRepli, pageVide } from "~/lib/api.server";
-import { CATEGORIES_DOCUMENT, LANGUES_DOCUMENT } from "~/lib/format";
-import type { CategorieDocument, Document, Lang, Page } from "~/lib/types";
+import { chargerContenu } from "~/lib/api.server";
+import { useLang, useTextes } from "~/lib/i18n";
+import { lien } from "~/lib/navigation";
+import type { Lang } from "~/lib/types";
 import type { loader as loaderGabarit } from "./gabarit";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "À propos et ressources · Blessings of the Forest" },
-  { name: "description", content: "Mission, gouvernance, équipe, rapports et ressources de Blessings of the Forest." },
+  { title: "À propos · Blessings of the Forest" },
+  { name: "description", content: "Mission, gouvernance, histoire et équipe de Blessings of the Forest." },
 ];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  const lang = params.lang as Lang;
-  const [contenu, documents] = await Promise.all([
-    chargerContenu(request, lang, "a-propos"),
-    chargerOuRepli<Page<Document>>(request, lang, "documents/", pageVide(), { query: { par_page: 100 } }),
-  ]);
-  return { contenu, documents: documents.results };
+  return { contenu: await chargerContenu(request, params.lang as Lang, "a-propos") };
 }
-
-const ORDRE: CategorieDocument[] = ["rapport", "kit_media", "charte", "etude", "position", "guide", "cadre_juridique"];
 
 // Ancres de la navigation en haut de page (sections qui existent et sont visibles).
 const ANCRES: [string, string][] = [
@@ -54,9 +50,15 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
   const apparence = useApparence();
   const gabarit = useRouteLoaderData<typeof loaderGabarit>("routes/gabarit");
   const contact = apparence.pied?.email || (gabarit?.config.contact ?? "info@blessingsoftheforest.org");
+  const lang = useLang();
+  const t = useTextes();
+  const navigate = useNavigate();
   const c = useContenu("a-propos", d.contenu as DocContenu);
-  const { entete, ressources, mission, histoire, honneur, equipe, contact: encart, mentions, confidentialite, accessibilite } = c.s;
-  const documents = [...d.documents].sort((a, b) => ORDRE.indexOf(a.categorie) - ORDRE.indexOf(b.categorie) || b.annee - a.annee);
+  const { entete, mission, histoire, honneur, equipe, contact: encart, mentions, confidentialite, accessibilite } = c.s;
+  // Anciens liens « a-propos#ressources » : la bibliothèque a sa page.
+  useEffect(() => {
+    if (window.location.hash === "#ressources") navigate(lien(lang, "ressources"), { replace: true });
+  }, [lang, navigate]);
   const rendus = {
     entete: () => (
       <section className="sec sec--vert" style={{ paddingBlock: "clamp(56px,8vw,112px)" }}>
@@ -69,11 +71,9 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
             {entete.texte}
           </p>
           <nav aria-label="Sur cette page" className="rangee" style={{ gap: 8 }}>
-            {c.visible("ressources") && (
-              <a className="btn btn--orange" href="#ressources">
-                {ressources.titre}
-              </a>
-            )}
+            <Link className="btn btn--orange" to={lien(lang, "ressources")}>
+              {t.sous.ressources}
+            </Link>
             {ANCRES.filter(([id]) => c.visible(id)).map(([id, ancre]) => (
               <a key={id} className="btn btn--contour-clair" href={`#${ancre}`}>
                 {c.s[id].titre}
@@ -81,42 +81,6 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
             ))}
           </nav>
           <Badges sombre style={{ marginTop: 20 }} />
-        </div>
-      </section>
-    ),
-    ressources: () => (
-      <section id="ressources" className="sec sec--papier2" style={{ scrollMarginTop: 120 }}>
-        <div className="wrap pile" style={{ gap: 28 }}>
-          <div className="entete-sec">
-            <div className="pile" style={{ gap: 12, maxWidth: 760 }}>
-              <p className="kicker">{ressources.kicker}</p>
-              <h2 className="h2">{ressources.titre}</h2>
-              <p className="texte">{ressources.texte}</p>
-            </div>
-            <span className="mono" style={{ color: "var(--gris)" }}>
-              {documents.length} document{documents.length > 1 ? "s" : ""} · PDF
-            </span>
-          </div>
-          {documents.length === 0 && <p className="vide">Les documents seront publiés ici.</p>}
-          <ul className="grille grille--fill documents" style={{ ["--min" as string]: "300px", gap: 16 }}>
-            {documents.map((doc) => (
-              <li key={doc.id}>
-                <a href={doc.fichier} target="_blank" rel="noopener" className="document">
-                  <span className="mono" style={{ letterSpacing: ".08em", color: "var(--vert)" }}>
-                    {CATEGORIES_DOCUMENT[doc.categorie].toUpperCase()} · {doc.annee}
-                  </span>
-                  <strong className="serif" style={{ fontSize: 22, fontWeight: 500, lineHeight: 1.2 }}>
-                    {doc.titre}
-                  </strong>
-                  {doc.resume && <span className="document__resume">{doc.resume}</span>}
-                  <span className="document__pied">
-                    <span>{LANGUES_DOCUMENT[doc.langue]}</span>
-                    <span style={{ fontWeight: 600 }}>Télécharger (PDF) ↓</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     ),
@@ -144,14 +108,7 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
           <div className="texte pile" style={{ maxWidth: "62ch", gap: 12 }}>
             <Paragraphes texte={histoire.texte} />
           </div>
-          <ol className="histoire">
-            {(histoire.etapes as (Element & { annee: string; texte: string })[]).map((h) => (
-              <li key={h._id}>
-                <span className="serif histoire__annee">{h.annee}</span>
-                <p>{h.texte}</p>
-              </li>
-            ))}
-          </ol>
+          <FriseHistoire etapes={(histoire.etapes ?? []) as EtapeHistoire[]} chapitres={(histoire.chapitres ?? []) as ChapitreHistoire[]} />
         </div>
       </section>
     ),
@@ -194,9 +151,9 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
           <h2 id="equipe" className="h2" style={{ fontSize: "clamp(30px,3.2vw,46px)", scrollMarginTop: 140 }}>
             {equipe.titre}
           </h2>
-          <div className="grille grille--fill" style={{ ["--min" as string]: "200px", gap: 16 }}>
+          <ul className="equipe-grille">
             {(equipe.membres as Membre[]).map((m) => (
-              <div key={m._id} className="pile" style={{ gap: 8 }}>
+              <li key={m._id} className="pile" style={{ gap: 8 }}>
                 <ImageContenu
                   image={m.photo}
                   alt={m.photo?.alt || `Portrait de ${m.nom}`}
@@ -205,9 +162,9 @@ export default function APropos({ loaderData: d }: Route.ComponentProps) {
                 />
                 <strong style={{ fontSize: 16, fontWeight: 600 }}>{m.nom}</strong>
                 <span style={{ fontSize: 14, color: "var(--gris)" }}>{m.role}</span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
     ),

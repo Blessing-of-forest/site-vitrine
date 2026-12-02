@@ -88,10 +88,14 @@ export function ImageContenu({ image, tailles = "100vw", className, style, prior
   );
 }
 
-/** Texte Markdown saisi par l'équipe, avec « {contact} » remplacé par l'e-mail de contact. */
+/**
+ * Texte Markdown saisi par l'équipe : « {contact} » est remplacé par l'e-mail de contact, et une adresse
+ * écrite entre accolades (« {info@exemple.org} ») est lue comme l'adresse elle-même.
+ */
 export function TexteMd({ texte, contact, enLigne, simple, className }: { texte: unknown; contact?: string; enLigne?: boolean; simple?: boolean; className?: string }) {
   if (typeof texte !== "string" || !texte.trim()) return null;
-  const propre = contact ? texte.replaceAll("{contact}", `[${contact}](mailto:${contact})`) : texte;
+  let propre = texte.replace(/\{\s*([\w.+-]+@[\w-]+(?:\.[\w-]+)+)\s*\}/g, "$1");
+  if (contact) propre = propre.replace(/\{\s*contact\s*\}/gi, contact);
   return enLigne ? <MarkdownEnLigne texte={propre} /> : <Markdown texte={propre} simple={simple} className={className} />;
 }
 
