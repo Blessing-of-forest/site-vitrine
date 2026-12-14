@@ -80,10 +80,10 @@ app/
 
 - Traduire en anglais et en espagnol les textes éditoriaux fixes des pages ; l'en-tête, le pied de page et le panneau « Agir » le sont déjà, et les contenus de l'API arrivent traduits.
 - Photos autorisées (accueil, récit, équipe) : les cadres réservés du prototype restent en place tant qu'elles manquent. La vidéo de l'accueil affiche la vignette YouTube jusqu'au clic.
-- Textes marqués « à valider » ou « à compléter » avec BOTF : rôle des Nzimbets, mentions légales.
+- Textes marqués « à valider » ou « à compléter » avec BOTF : rôle des Nzimbets.
 
 ## Blocs interactifs fournis par BOTF
 
 - `public/blocs/` : carte de répartition, types d'iboga selon les traditionnistes et frise « De la plante à la molécule », servis tels quels et affichés dans une iframe du même site (`app/components/BlocHtml.tsx`). Leurs styles restent isolés et leur hauteur s'ajuste automatiquement. Dans la gestion, chaque chapitre des onglets de « L'iboga » a un champ « Bloc interactif ».
 - Sous-pages du Plaidoyer : `plaidoyer/depuis-2012` (suivi, visible dès que les recommandations sont publiées), `plaidoyer/questions-ouvertes` (forum), `plaidoyer/annuaire`, `plaidoyer/centres-engages`. `espace-membre` reçoit les liens des e-mails (`?confirmer=`, `?reinitialiser=`). Textes d'interface FR, EN, ES dans `app/lib/textes-membres.ts`, contenus dans `app/contenus/registre/plaidoyer-pages.ts`.
-- `app/components/tendances-iboga/` : étude « Tendances de recherche » livrée par l'équipe Data (module, styles et données à ne pas modifier). Pour une mise à jour, remplacer `tendances-data.json` (et le module s'il est livré). Affichée dans l'onglet « De l'iboga à l'ibogaïne » et sur `plaidoyer/tendances`, au menu et indexée en français seulement, tant que la traduction n'est pas validée (`langues` dans `lib/navigation.ts`).
+- `app/components/tendances-iboga/` : étude « Tendances de recherche » livrée par l'équipe Data (module, styles et données à ne pas modifier). Pour une mise à jour, remplacer `tendances-data.json` (et le module s'il est livré). Affichée dans l'onglet « De l'iboga à l'ibogaïne » (ancre `#etude`) ; l'ancienne adresse `plaidoyer/tendances` y redirige.
