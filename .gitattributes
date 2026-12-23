@@ -1,0 +1,6 @@
+# Fichiers exécutés sous Linux (Cloud Shell, conteneurs) : fins de ligne Unix, même sur Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+.gcloudignore text eol=lf
+deploy/** text eol=lf
