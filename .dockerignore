@@ -1,0 +1,19 @@
+**/node_modules
+**/venv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.env
+.git
+frontend/build
+frontend/.react-router
+frontend/BOTF Prototype*
+backend/staticfiles
+backend/media
+backend/prive
+backend/secrets
+**/*.sqlite3
+/*.pdf
+/*.docx
+deploy/cloudrun/config.sh
+state
