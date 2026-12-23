@@ -100,6 +100,44 @@ visiteur ──> Cloud Run, service « botf-site »
 
 9. **Vérifier** : la page d'accueil dans les trois langues, `/api/sante/`, la connexion à `/gestion`, un dépôt d'image dans la médiathèque, un don en mode test.
 
+## Variante : dépôt connecté dans la console Cloud Run
+
+La console Cloud Run peut construire le site directement depuis GitHub (« Déployer en continu à partir d'un dépôt »), à chaque envoi sur `main`. Elle construit **un seul conteneur**, depuis le `Dockerfile` à la racine du dépôt : celui-ci réunit le site et Django dans la même image (`deploy/cloudrun/demarrer.sh` lance les deux). Django reste joignable seulement en local, comme dans le service à deux conteneurs.
+
+Les ressources de l'étape 3 (base, buckets, compte de service, secrets) doivent exister avant : `./deployer.sh installer` puis `./deployer.sh secrets`. Dans l'écran du service :
+
+- **Source** : dépôt `Blessing-of-forest/site-vitrine`, branche `^main$`, type de build « Dockerfile », emplacement `/Dockerfile`.
+- **Authentification** : « Autoriser l'accès public ». **Port du conteneur** : 8080.
+- **Sécurité > Compte de service** : `botf-run@<projet>.iam.gserviceaccount.com`.
+- **Connexions Cloud SQL** : ajouter l'instance `botf-db`.
+- **Variables d'environnement** (remplacer `<URL>` par l'adresse du site, `<projet>` et `<ADMIN_URL>`) :
+
+| Variable | Valeur |
+| --- | --- |
+| `DEBUG` | `False` |
+| `ALLOWED_HOSTS` | `127.0.0.1,localhost` |
+| `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`, `API_URL` | `<URL>` (ex. `https://botf-site-123456789.europe-west1.run.app`) |
+| `NUM_PROXIES` | `1` |
+| `ADMIN_URL` | `<ADMIN_URL>` (terminé par `/`) |
+| `ADMIN_DOUBLE_AUTH` | `True` |
+| `DB_NAME`, `DB_USER` | `botf` |
+| `DB_HOST` | `/cloudsql/<projet>:europe-west1:botf-db` |
+| `DB_PORT` | `5432` |
+| `GS_BUCKET_NAME`, `GS_BUCKET_PRIVE` | `<projet>-botf-medias`, `<projet>-botf-prive` |
+| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
+| `EMAIL_HOST`, `EMAIL_PORT` | `smtp-relay.brevo.com`, `587` |
+| `EMAIL_HOST_USER` | identifiant SMTP Brevo (vide en attendant) |
+| `DEFAULT_FROM_EMAIL` | `Blessings of the Forest <info@blessingsoftheforest.org>` |
+| `CONTACT_EMAIL`, `SIGNALEMENT_EMAIL` | `info@blessingsoftheforest.org` |
+| `ADMINS` | `Nom <adresse@exemple.org>` |
+| `SPREADSHOP_URL` | `https://blessingsoftheforest.org/spreadshop/` |
+
+- **Secrets exposés comme variables** (Secret Manager, version `latest`) : `SECRET_KEY` ← `botf-secret-key`, `DB_PASSWORD` ← `botf-db-password`, `STRIPE_SECRET_KEY` ← `botf-stripe-secret`, `STRIPE_PUBLISHABLE_KEY` ← `botf-stripe-publishable`, `STRIPE_WEBHOOK_SECRET` ← `botf-stripe-webhook`, `EMAIL_HOST_PASSWORD` ← `botf-email-password`.
+
+Les migrations se lancent avec une tâche Cloud Run (Jobs) sur la même image, commande `python`, arguments `backend/manage.py migrate --noinput`, avec les mêmes variables, secrets et connexion Cloud SQL ; ou depuis Cloud Shell avec `./deployer.sh migrer`.
+
+Si le déploiement échoue avec « failed to start and listen on the port … PORT=8080 », lire les journaux de la révision : une ligne `botf.E00…` désigne le réglage de production manquant.
+
 ## Mises à jour
 
 ```bash

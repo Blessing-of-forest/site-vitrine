@@ -16,7 +16,7 @@ FROM node:22-slim AS node
 
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    NODE_ENV=production PORT=8080 API_URL=http://127.0.0.1:8000
+    NODE_ENV=production PORT=8080
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt

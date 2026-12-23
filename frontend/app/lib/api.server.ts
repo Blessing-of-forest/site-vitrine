@@ -36,6 +36,10 @@ function entetes(request: Request, lang: Lang, avecCorps: boolean) {
   // venir du serveur Node et les limites anti-abus (signatures, dons…) s'appliqueraient à tous.
   const ip = request.headers.get("x-forwarded-for");
   if (ip) h["X-Forwarded-For"] = ip;
+  // Visiteur en HTTPS : Django doit le savoir, sinon, en production, il redirige vers https:// l'appel
+  // interne du serveur Node, qui n'aboutit jamais (contenus de la base absents des pages).
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim() || new URL(request.url).protocol.replace(":", "");
+  if (proto === "https") h["X-Forwarded-Proto"] = "https";
   return h;
 }
 

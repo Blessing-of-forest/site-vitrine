@@ -18,8 +18,10 @@ for _ in $(seq 1 120); do
   sleep 0.5
 done
 
+# Pour Django, API_URL est l'adresse publique (liens des e-mails) ; pour le serveur du site, c'est
+# l'adresse interne de Django. Ici, le serveur du site reçoit la sienne.
 cd /app/site
-node server.mjs &
+API_URL=http://127.0.0.1:8000 API_PUBLIC_URL="${FRONTEND_URL:-}" node server.mjs &
 
 wait -n
 exit $?
