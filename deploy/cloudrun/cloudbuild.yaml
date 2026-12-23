@@ -1,0 +1,13 @@
+# Construction des deux images du site (lancée par ./deployer.sh construire depuis la racine du dépôt).
+steps:
+  - id: api
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_IMAGE_API}", "backend"]
+  - id: web
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_IMAGE_WEB}", "frontend"]
+    waitFor: ["-"]
+images: ["${_IMAGE_API}", "${_IMAGE_WEB}"]
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1800s

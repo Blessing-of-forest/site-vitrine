@@ -145,6 +145,7 @@ Points clés :
 ```
 site-vitrine/
 ├── README.md              ce fichier
+├── deploy/cloudrun/       mise en ligne sur Google Cloud Run (script, configuration, guide)
 ├── frontend/              site public et interface de gestion
 │   ├── app/
 │   │   ├── routes.ts          toutes les adresses
@@ -293,6 +294,8 @@ Vérifier aussi à la main les pages touchées dans les trois langues, sur ordin
 
 ## Mise en production
 
+**Pour l'instant, le site est mis en ligne sur Google Cloud Run** : un service à deux conteneurs (site et API), Cloud SQL, Cloud Storage, Secret Manager. Tout se fait avec `deploy/cloudrun/deployer.sh` ; mode d'emploi pas à pas dans [deploy/cloudrun/README.md](deploy/cloudrun/README.md). Les étapes ci-dessous décrivent le déploiement prévu ensuite sur une machine virtuelle (Nginx et Gunicorn).
+
 **API**, à chaque mise en production :
 
 ```bash
@@ -360,4 +363,5 @@ npm start                                   # port 3000, ou PORT
 
 - [frontend/README.md](frontend/README.md) : commandes du front, données en temps réel, formulaires, registre des contenus, blocs interactifs, étude Tendances.
 - [backend/README.md](backend/README.md) : sécurité, fluidité, déploiement, points d'accès de l'API, reprise de l'ancien site, interface de gestion, dons, boutique et Stripe.
+- [deploy/cloudrun/README.md](deploy/cloudrun/README.md) : mise en ligne sur Google Cloud Run.
 - [backend/reprise/A_VALIDER.md](backend/reprise/A_VALIDER.md) : contenus repris qui attendent une confirmation de BOTF.

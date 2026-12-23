@@ -2,3 +2,7 @@
 /*.pdf
 /*.docx
 ~$*
+
+# Déploiement Cloud Run : configuration propre à chaque poste
+deploy/cloudrun/config.sh
+deploy/cloudrun/.dernieres-images

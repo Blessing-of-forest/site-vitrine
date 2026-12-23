@@ -9,8 +9,11 @@
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
+    "@react-router/express": "^8.5.0",
     "@react-router/node": "^8.5.0",
     "@react-router/serve": "^8.5.0",
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
     "isbot": "^5.1.36",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

@@ -1,0 +1,8 @@
+node_modules
+build
+.react-router
+.env
+*.log
+BOTF Prototype*
+Dockerfile
+.dockerignore
