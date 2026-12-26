@@ -18,17 +18,31 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
     NODE_ENV=production PORT=8080
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
+RUN useradd --create-home --uid 10001 botf
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install -r backend/requirements.txt
 COPY backend/ backend/
 # Fichiers de l'admin et de la documentation de l'API ; la clé ne sert qu'à charger les réglages.
 RUN cd backend && SECRET_KEY=construction-de-l-image python manage.py collectstatic --noinput
+
+# Démo figée (DEMO_FIGEE=True, voir deploy/cloudrun/README.md) : base SQLite et médias de la démo,
+# modifiables par le compte botf. La base est mise à jour avec les migrations du code, et les
+# versions WebP des images sont recréées. Sans DEMO_FIGEE, ces fichiers ne servent pas.
+ENV DEMO_BASE=/app/donnees/botf.sqlite3
+COPY --chown=botf deploy/demo/botf.sqlite3 /app/donnees/botf.sqlite3
+COPY --chown=botf deploy/demo/media backend/media
+RUN chown botf /app/donnees /app/backend/media
+USER botf
+RUN cd backend && export DEMO_FIGEE=True DEBUG=True SECRET_KEY=construction-de-l-image \
+    && python manage.py migrate --noinput && python manage.py generer_variantes
+USER root
+
 COPY --from=site /site/build site/build
 COPY --from=site /site/node_modules site/node_modules
 COPY frontend/package.json frontend/server.mjs site/
 COPY deploy/cloudrun/demarrer.sh /app/demarrer.sh
-RUN chmod +x /app/demarrer.sh && useradd --create-home --uid 10001 botf
+RUN chmod +x /app/demarrer.sh
 USER botf
 EXPOSE 8080
 CMD ["/app/demarrer.sh"]

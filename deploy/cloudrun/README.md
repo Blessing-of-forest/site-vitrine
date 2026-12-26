@@ -138,6 +138,51 @@ Les migrations se lancent avec une tâche Cloud Run (Jobs) sur la même image, c
 
 Si le déploiement échoue avec « failed to start and listen on the port … PORT=8080 », lire les journaux de la révision : une ligne `botf.E00…` désigne le réglage de production manquant.
 
+## Démo figée : sans base de données ni Cloud Storage
+
+Pour montrer le site en ligne avant de créer Cloud SQL et les buckets. L'image contient une copie de la démo : la base SQLite `deploy/demo/botf.sqlite3` et les médias `deploy/demo/media/`. Tous les contenus sont visibles sur le site, et la gestion comme l'admin Django fonctionnent.
+
+**Ce qui est modifié en ligne n'est pas conservé.** La base et les médias vivent dans le conteneur : un redémarrage, une nouvelle révision (chaque envoi sur `main`) ou l'arrêt de l'instance après une période sans visite remettent la démo dans l'état du dépôt. Pour garder une modification, la faire dans la démo locale puis actualiser la copie (plus bas).
+
+Dans l'écran du service, comme pour la variante ci-dessus, sauf :
+
+- **Pas de connexion Cloud SQL**, compte de service par défaut.
+- **Scaling** : nombre maximal d'instances **1** (avec deux instances, chacune aurait sa propre base et les sessions de la gestion se perdraient). Nombre minimal 0, ou 1 pour éviter que la démo revienne à son état initial après une période sans visite (l'instance reste alors facturée en continu).
+- **Mémoire** : 1 Gio.
+- **Variables d'environnement** :
+
+| Variable | Valeur |
+| --- | --- |
+| `DEMO_FIGEE` | `True` |
+| `DEBUG` | `False` |
+| `ALLOWED_HOSTS` | `127.0.0.1,localhost` |
+| `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`, `API_URL` | `<URL>` |
+| `NUM_PROXIES` | `1` |
+| `ADMIN_URL` | `<ADMIN_URL>` (terminé par `/`, autre chose que `admin/`) |
+| `ADMIN_DOUBLE_AUTH` | `True` |
+| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
+| `EMAIL_HOST`, `EMAIL_PORT` | `smtp-relay.brevo.com`, `587` |
+| `CONTACT_EMAIL`, `SIGNALEMENT_EMAIL` | `info@blessingsoftheforest.org` |
+| `ADMINS` | `Nom <adresse@exemple.org>` |
+| `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | clés de test Stripe (`sk_test_…`, `pk_test_…`, `whsec_…`) |
+| `DEMO_ADMIN_IDENTIFIANT` | identifiant du compte d'administration |
+
+- **Secrets** (Secret Manager, ou à défaut variables) : `SECRET_KEY`, `DEMO_ADMIN_MOT_DE_PASSE` (12 caractères au moins), `DEMO_ADMIN_CLE_TOTP` (clé hexadécimale de l'application d'authentification, la même à chaque déploiement pour ne pas avoir à rescanner), et `EMAIL_HOST_PASSWORD` quand la clé Brevo existe.
+
+Au démarrage, `python manage.py preparer_demo` crée le compte d'administration à partir de ces variables (la copie de la base n'en contient aucun), avec la double authentification. Le serveur du site sert lui-même les médias sous `/media`.
+
+Les extraits audio et les morceaux vendus ne sont pas dans la copie (les fichiers audio ne vont pas dans le dépôt) : les lecteurs d'extraits de la boutique restent vides.
+
+**Actualiser la copie** après des changements dans la démo locale, depuis `backend/` :
+
+```bash
+python ../deploy/cloudrun/copier_demo.py <chemin de la base SQLite> <dossier des médias>
+```
+
+Le script retire les comptes, la double authentification, les sessions et les journaux de connexion ; les contenus restent. Les versions WebP sont recréées à la construction de l'image, qui applique aussi les migrations du code à la copie.
+
+**Passer à la vraie production** : retirer `DEMO_FIGEE` et les variables `DEMO_ADMIN_…`, puis suivre la variante ci-dessus (Cloud SQL, buckets, reprise des contenus).
+
 ## Mises à jour
 
 ```bash

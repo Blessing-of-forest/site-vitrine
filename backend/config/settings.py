@@ -197,6 +197,15 @@ if GS_BUCKET_NAME:
         },
     }
 
+# Démo figée (Cloud Run sans base de données, deploy/cloudrun/README.md) : base SQLite et médias
+# copiés dans l'image depuis deploy/demo/. Tout ce qui est modifié en ligne est perdu au prochain
+# redémarrage du conteneur : la vraie mise en production passe par PostgreSQL et Cloud Storage.
+DEMO_FIGEE = config("DEMO_FIGEE", default=False, cast=bool)
+if DEMO_FIGEE:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": config("DEMO_BASE", default=str(BASE_DIR / "demo.sqlite3"))}}
+    if GS_BUCKET_NAME:
+        raise ImproperlyConfigured("DEMO_FIGEE : les médias sont dans l'image, GS_BUCKET_NAME doit rester vide.")
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Cache partagé entre les processus du serveur (limites anti-abus, notamment) : table en base,

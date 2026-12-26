@@ -13,6 +13,14 @@ import type { Lang, Page } from "./types";
 const API_URL = (process.env.API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const API_PUBLIC_URL = (process.env.API_PUBLIC_URL ?? API_URL).replace(/\/$/, "");
 const DELAI_MS = 8000;
+// Django construit ses liens avec le protocole annoncé par X-Forwarded-Proto : http ou https.
+const API_URL_HTTPS = API_URL.replace(/^http:/, "https:");
+
+/** Ramène à l'adresse publique les liens de médias construits par Django avec son adresse interne. */
+function liensPublics(texte: string): string {
+  if (API_PUBLIC_URL === API_URL) return texte;
+  return texte.replaceAll(API_URL, API_PUBLIC_URL).replaceAll(API_URL_HTTPS, API_PUBLIC_URL);
+}
 
 export class ApiError extends Error {
   constructor(
@@ -58,7 +66,7 @@ export async function api<T>(request: Request, lang: Lang, chemin: string, optio
   let texte = await reponse.text();
   // Les liens de médias sont construits par Django à partir de l'adresse qu'il reçoit :
   // on les ramène à l'adresse publique quand le front l'appelle par une adresse interne.
-  if (API_PUBLIC_URL !== API_URL) texte = texte.replaceAll(API_URL, API_PUBLIC_URL);
+  texte = liensPublics(texte);
   const corps = texte ? JSON.parse(texte) : null;
   if (!reponse.ok) throw new ApiError(reponse.status, corps);
   return corps as T;
@@ -107,7 +115,7 @@ export async function chargerContenu(request: Request, lang: Lang, cle: string):
     const reponse = await fetch(url, { headers: h, signal: AbortSignal.timeout(DELAI_MS) });
     if (!reponse.ok) return {};
     let texte = await reponse.text();
-    if (API_PUBLIC_URL !== API_URL) texte = texte.replaceAll(API_URL, API_PUBLIC_URL);
+    texte = liensPublics(texte);
     const corps = texte ? JSON.parse(texte) : {};
     return corps && typeof corps === "object" ? (corps as DocContenu) : {};
   } catch (erreur) {

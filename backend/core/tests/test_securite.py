@@ -163,6 +163,18 @@ def test_production_mal_reglee_refuse_de_demarrer(settings):
     assert {e.id for e in reglages_de_production(None)} == {"botf.E001", "botf.E002", "botf.E004", "botf.E005"}
 
 
+def test_demo_figee_se_passe_de_cloud_storage(settings):
+    from core.checks import reglages_de_production
+
+    for nom, valeur in REGLAGES_PRODUCTION.items():
+        setattr(settings, nom, valeur)
+    settings.GS_BUCKET_NAME = ""
+    assert {e.id for e in reglages_de_production(None)} == {"botf.E007"}
+
+    settings.DEMO_FIGEE = True
+    assert reglages_de_production(None) == []
+
+
 def test_rien_n_est_exige_en_local(settings):
     from core.checks import reglages_de_production
 

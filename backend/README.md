@@ -42,7 +42,7 @@ Le port 5434 évite les bases PostgreSQL déjà installées sur le poste (5432, 
 - **Adresse de l'admin** : `ADMIN_URL` (par défaut `admin/`). En production, choisir une adresse moins évidente.
 - **Content-Security-Policy** (`core/middleware.py`) : les pages de l'admin n'exécutent que les scripts du site lui-même, jamais de code en ligne ni venu d'ailleurs ; les réponses JSON n'exécutent rien. Seule la documentation de l'API charge Swagger UI depuis jsDelivr, en version figée. En production, l'API ne répond qu'en JSON (pas de pages navigables).
 - **API** : seule la session ouverte dans l'admin (mot de passe + code) est reconnue ; un identifiant et un mot de passe envoyés directement à l'API (« Basic ») sont ignorés.
-- **Réglages de production vérifiés** (`core/checks.py`) : avec `DEBUG=False`, Gunicorn, `migrate` et `check` refusent de démarrer si l'adresse de l'admin est restée `admin/`, si `NUM_PROXIES` vaut 0, si une clé Stripe manque, si `FRONTEND_URL` ou `API_URL` ne sont pas en HTTPS, ou si `ADMINS`, `GS_BUCKET_NAME` ou un vrai serveur d'e-mail manquent.
+- **Réglages de production vérifiés** (`core/checks.py`) : avec `DEBUG=False`, Gunicorn, `migrate` et `check` refusent de démarrer si l'adresse de l'admin est restée `admin/`, si `NUM_PROXIES` vaut 0, si une clé Stripe manque, si `FRONTEND_URL` ou `API_URL` ne sont pas en HTTPS, ou si `ADMINS`, `GS_BUCKET_NAME` (sauf en démo figée, `DEMO_FIGEE=True` : base SQLite et médias dans l'image, voir `deploy/cloudrun/README.md`) ou un vrai serveur d'e-mail manquent.
 - **Droits** : deux groupes sont créés automatiquement.
   - « Rédaction » : contenus, signatures de la charte. Pas d'accès aux donateurs ni aux acheteurs.
   - « Trésorerie » : dons, ventes, relevés.

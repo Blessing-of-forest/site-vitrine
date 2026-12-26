@@ -31,7 +31,11 @@ def reglages_de_production(app_configs, **kwargs):
     for reglage in ("FRONTEND_URL", "API_URL"):
         exiger(getattr(settings, reglage).startswith("https://"), f"{reglage} doit commencer par https://.", "E005")
     exiger(bool(settings.ADMINS), "ADMINS : renseigner au moins une adresse pour recevoir les erreurs du serveur.", "E006")
-    exiger(bool(settings.GS_BUCKET_NAME), "GS_BUCKET_NAME : les médias doivent être sur Google Cloud Storage, pas sur le disque du serveur.", "E007")
+    exiger(
+        settings.DEMO_FIGEE or bool(settings.GS_BUCKET_NAME),
+        "GS_BUCKET_NAME : les médias doivent être sur Google Cloud Storage, pas sur le disque du serveur.",
+        "E007",
+    )
     exiger(
         settings.EMAIL_BACKEND != "django.core.mail.backends.console.EmailBackend",
         "EMAIL_BACKEND : les e-mails (liens de téléchargement, erreurs) ne doivent pas partir dans la console.",

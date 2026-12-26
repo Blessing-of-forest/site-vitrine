@@ -4,3 +4,5 @@ Dockerfile text eol=lf
 .dockerignore text eol=lf
 .gcloudignore text eol=lf
 deploy/** text eol=lf
+# Copie de la démo (base SQLite, images, PDF) : fichiers binaires, à ne jamais convertir.
+deploy/demo/** binary

@@ -13,6 +13,7 @@ backend/media
 backend/prive
 backend/secrets
 **/*.sqlite3
+!deploy/demo/botf.sqlite3
 /*.pdf
 /*.docx
 deploy/cloudrun/config.sh

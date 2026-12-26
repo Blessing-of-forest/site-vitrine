@@ -10,6 +10,7 @@
 //   API_URL       adresse interne de Django (dans le même service Cloud Run : http://127.0.0.1:8000)
 //   ADMIN_URL     adresse de l'admin Django de secours, la même que côté Django (ex. gestion-botf-7k2/)
 //   PROXY_HOPS    serveurs intermédiaires devant ce serveur (1 sur Cloud Run : le front de Google)
+//   MEDIA_DIR     démo figée seulement : dossier des médias, servis directement sous /media
 
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -23,6 +24,7 @@ const ICI = path.dirname(fileURLToPath(import.meta.url));
 const API = (process.env.API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 const ADMIN = `/${(process.env.ADMIN_URL ?? "").replace(/^\/+|\/+$/g, "")}`;
 const PORT = Number(process.env.PORT ?? 8080);
+const MEDIA_DIR = process.env.MEDIA_DIR ?? "";
 
 // Adresses servies par Django. « /static » : fichiers de l'admin et de la documentation de l'API.
 const VERS_DJANGO = ["/api", "/media", "/static", ...(ADMIN !== "/" ? [ADMIN] : [])];
@@ -78,6 +80,14 @@ async function relayer(req, res) {
     if (!res.headersSent) res.status(502).type("text/plain").send("Service momentanément indisponible.");
     else res.end();
   }
+}
+
+// Démo figée : médias sur le disque du conteneur, servis ici comme Nginx le ferait (Django ne les sert pas hors DEBUG).
+if (MEDIA_DIR) {
+  app.use(
+    "/media",
+    express.static(MEDIA_DIR, { maxAge: "1d", fallthrough: false, setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff") }),
+  );
 }
 
 for (const prefixe of VERS_DJANGO) app.use(prefixe, relayer);

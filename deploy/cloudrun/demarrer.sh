@@ -6,6 +6,16 @@ set -uo pipefail
 trap 'kill -TERM $(jobs -p) 2>/dev/null' TERM INT
 
 cd /app/backend
+
+# Démo figée : la base de l'image ne contient aucun compte ; celui de l'administration est créé
+# à partir des variables DEMO_ADMIN_… (backend/core/management/commands/preparer_demo.py).
+# Les médias sont servis directement par le serveur du site.
+DEMO=""
+case "${DEMO_FIGEE:-}" in [Tt]rue|TRUE|1|[Yy]es|[Oo]n) DEMO=1 ;; esac
+if [ -n "$DEMO" ]; then
+  python manage.py preparer_demo || { echo "Démo figée : préparation impossible, voir les messages ci-dessus." >&2; exit 1; }
+fi
+
 gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers "${GUNICORN_WORKERS:-2}" --threads 4 --timeout 120 \
   --access-logfile - --error-logfile - &
 django=$!
@@ -21,7 +31,7 @@ done
 # Pour Django, API_URL est l'adresse publique (liens des e-mails) ; pour le serveur du site, c'est
 # l'adresse interne de Django. Ici, le serveur du site reçoit la sienne.
 cd /app/site
-API_URL=http://127.0.0.1:8000 API_PUBLIC_URL="${FRONTEND_URL:-}" node server.mjs &
+API_URL=http://127.0.0.1:8000 API_PUBLIC_URL="${FRONTEND_URL:-}" MEDIA_DIR="${DEMO:+/app/backend/media}" node server.mjs &
 
 wait -n
 exit $?

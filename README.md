@@ -146,6 +146,7 @@ Points clés :
 site-vitrine/
 ├── README.md              ce fichier
 ├── deploy/cloudrun/       mise en ligne sur Google Cloud Run (script, configuration, guide)
+├── deploy/demo/           copie de la démo (base SQLite, médias) pour la démo figée sur Cloud Run
 ├── frontend/              site public et interface de gestion
 │   ├── app/
 │   │   ├── routes.ts          toutes les adresses
@@ -294,7 +295,7 @@ Vérifier aussi à la main les pages touchées dans les trois langues, sur ordin
 
 ## Mise en production
 
-**Pour l'instant, le site est mis en ligne sur Google Cloud Run** : un service à deux conteneurs (site et API), Cloud SQL, Cloud Storage, Secret Manager. Tout se fait avec `deploy/cloudrun/deployer.sh` ; mode d'emploi pas à pas dans [deploy/cloudrun/README.md](deploy/cloudrun/README.md). Les étapes ci-dessous décrivent le déploiement prévu ensuite sur une machine virtuelle (Nginx et Gunicorn).
+**Pour l'instant, le site est mis en ligne sur Google Cloud Run** : un service à deux conteneurs (site et API), Cloud SQL, Cloud Storage, Secret Manager. En attendant Cloud SQL, une « démo figée » (base et médias de la démo dans l'image, modifications non conservées) peut être mise en ligne depuis la console Cloud Run. Tout se fait avec `deploy/cloudrun/deployer.sh` ; mode d'emploi pas à pas dans [deploy/cloudrun/README.md](deploy/cloudrun/README.md). Les étapes ci-dessous décrivent le déploiement prévu ensuite sur une machine virtuelle (Nginx et Gunicorn).
 
 **API**, à chaque mise en production :
 
