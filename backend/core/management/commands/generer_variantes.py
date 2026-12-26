@@ -15,4 +15,8 @@ class Command(BaseCommand):
         for etiquette, champ in CHAMPS:
             for objet in apps.get_model(etiquette).objects.exclude(**{champ: ""}).iterator():
                 total += generer_variantes(getattr(objet, champ), forcer=forcer)
+        # Images de la médiathèque, citées dans les contenus des pages (pas les PDF).
+        Media = apps.get_model("site_web.Media")
+        for media in Media.objects.filter(type=Media.Type.IMAGE).exclude(fichier="").iterator():
+            total += generer_variantes(media.fichier, forcer=forcer)
         self.stdout.write(self.style.SUCCESS(f"{total} version(s) WebP créée(s)."))
