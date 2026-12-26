@@ -29,6 +29,8 @@ RUN cd backend && SECRET_KEY=construction-de-l-image python manage.py collectsta
 # Démo figée (DEMO_FIGEE=True, voir deploy/cloudrun/README.md) : base SQLite et médias de la démo,
 # modifiables par le compte botf. La base est mise à jour avec les migrations du code, et les
 # versions WebP des images sont recréées. Sans DEMO_FIGEE, ces fichiers ne servent pas.
+# Démo figée par défaut, sans rien à saisir dans Cloud Run (réglages : deploy/cloudrun/demo.env).
+# Pour la vraie production, définir DEMO_FIGEE=False dans le service.
 ENV DEMO_BASE=/app/donnees/botf.sqlite3
 COPY --chown=botf deploy/demo/botf.sqlite3 /app/donnees/botf.sqlite3
 COPY --chown=botf deploy/demo/media backend/media
@@ -42,7 +44,9 @@ COPY --from=site /site/build site/build
 COPY --from=site /site/node_modules site/node_modules
 COPY frontend/package.json frontend/server.mjs site/
 COPY deploy/cloudrun/demarrer.sh /app/demarrer.sh
+COPY deploy/cloudrun/demo.env /app/demo.env
 RUN chmod +x /app/demarrer.sh
 USER botf
+ENV DEMO_FIGEE=True
 EXPOSE 8080
 CMD ["/app/demarrer.sh"]

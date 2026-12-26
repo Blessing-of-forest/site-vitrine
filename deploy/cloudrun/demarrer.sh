@@ -7,12 +7,43 @@ trap 'kill -TERM $(jobs -p) 2>/dev/null' TERM INT
 
 cd /app/backend
 
-# Démo figée : la base de l'image ne contient aucun compte ; celui de l'administration est créé
-# à partir des variables DEMO_ADMIN_… (backend/core/management/commands/preparer_demo.py).
+# Démo figée : aucun réglage à saisir dans Cloud Run. Les réglages viennent de /app/demo.env
+# (deploy/cloudrun/demo.env), sauf ceux déjà définis dans le service, qui l'emportent.
+# La base de l'image ne contient aucun compte ; celui de l'administration est créé à partir des
+# variables DEMO_ADMIN_… (backend/core/management/commands/preparer_demo.py).
 # Les médias sont servis directement par le serveur du site.
 DEMO=""
 case "${DEMO_FIGEE:-}" in [Tt]rue|TRUE|1|[Yy]es|[Oo]n) DEMO=1 ;; esac
 if [ -n "$DEMO" ]; then
+  # Lecture ligne à ligne, sans interprétation par le shell (les empreintes contiennent des « $ »).
+  while IFS= read -r ligne || [ -n "$ligne" ]; do
+    [[ "$ligne" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] || continue
+    nom="${ligne%%=*}"
+    [ -z "${!nom+x}" ] && export "$nom=${ligne#*=}"
+  done < /app/demo.env
+
+  # Adresse du service, si elle n'est pas fixée : https://<service>-<numéro du projet>.<région>.run.app,
+  # d'après le serveur de métadonnées de Cloud Run. Hors Cloud Run : https://localhost:<PORT>.
+  if [ -z "${FRONTEND_URL:-}" ]; then
+    FRONTEND_URL=$(python - <<'PY'
+import os, urllib.request
+def lire(chemin):
+    requete = urllib.request.Request("http://metadata.google.internal/computeMetadata/v1/" + chemin, headers={"Metadata-Flavor": "Google"})
+    return urllib.request.urlopen(requete, timeout=2).read().decode()
+try:
+    region = lire("instance/region").rsplit("/", 1)[-1]
+    print(f"https://{os.environ['K_SERVICE']}-{lire('project/numeric-project-id')}.{region}.run.app")
+except Exception:
+    print(f"https://localhost:{os.environ.get('PORT', '8080')}")
+PY
+)
+    export FRONTEND_URL
+  fi
+  export API_URL="${API_URL:-$FRONTEND_URL}" CSRF_TRUSTED_ORIGINS="${CSRF_TRUSTED_ORIGINS:-$FRONTEND_URL}" CORS_ALLOWED_ORIGINS="${CORS_ALLOWED_ORIGINS:-$FRONTEND_URL}"
+  # Clé tirée au hasard : sessions et jetons ne survivent pas à un redémarrage, pas plus que la base.
+  [ -z "${SECRET_KEY:-}" ] && export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+  echo "Démo figée : adresse du site $FRONTEND_URL, admin Django sous /${ADMIN_URL:-admin/}"
+
   python manage.py preparer_demo || { echo "Démo figée : préparation impossible, voir les messages ci-dessus." >&2; exit 1; }
 fi
 

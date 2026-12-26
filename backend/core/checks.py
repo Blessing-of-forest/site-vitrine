@@ -37,7 +37,7 @@ def reglages_de_production(app_configs, **kwargs):
         "E007",
     )
     exiger(
-        settings.EMAIL_BACKEND != "django.core.mail.backends.console.EmailBackend",
+        settings.DEMO_FIGEE or settings.EMAIL_BACKEND != "django.core.mail.backends.console.EmailBackend",
         "EMAIL_BACKEND : les e-mails (liens de téléchargement, erreurs) ne doivent pas partir dans la console.",
         "E008",
     )

@@ -144,32 +144,18 @@ Pour montrer le site en ligne avant de créer Cloud SQL et les buckets. L'image 
 
 **Ce qui est modifié en ligne n'est pas conservé.** La base et les médias vivent dans le conteneur : un redémarrage, une nouvelle révision (chaque envoi sur `main`) ou l'arrêt de l'instance après une période sans visite remettent la démo dans l'état du dépôt. Pour garder une modification, la faire dans la démo locale puis actualiser la copie (plus bas).
 
-Dans l'écran du service, comme pour la variante ci-dessus, sauf :
+**Rien à saisir dans la console.** L'image démarre en démo figée par défaut (`DEMO_FIGEE=True` dans le `Dockerfile`) et lit ses réglages dans [demo.env](demo.env) : adresse de l'admin Django (`ADMIN_URL`), double authentification, e-mails affichés dans les journaux, clés Stripe factices (dons et achats inactifs). Au démarrage, `demarrer.sh` calcule aussi :
 
-- **Pas de connexion Cloud SQL**, compte de service par défaut.
-- **Scaling** : nombre maximal d'instances **1** (avec deux instances, chacune aurait sa propre base et les sessions de la gestion se perdraient). Nombre minimal 0, ou 1 pour éviter que la démo revienne à son état initial après une période sans visite (l'instance reste alors facturée en continu).
-- **Mémoire** : 1 Gio.
-- **Variables d'environnement** :
+- l'adresse du site, d'après le serveur de métadonnées de Cloud Run : `https://<service>-<numéro du projet>.europe-west1.run.app`. C'est cette adresse qu'il faut utiliser pour la gestion (l'ancienne forme en `….a.run.app` est refusée par la protection CSRF) ;
+- une `SECRET_KEY` tirée au hasard.
 
-| Variable | Valeur |
-| --- | --- |
-| `DEMO_FIGEE` | `True` |
-| `DEBUG` | `False` |
-| `ALLOWED_HOSTS` | `127.0.0.1,localhost` |
-| `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`, `API_URL` | `<URL>` |
-| `NUM_PROXIES` | `1` |
-| `ADMIN_URL` | `<ADMIN_URL>` (terminé par `/`, autre chose que `admin/`) |
-| `ADMIN_DOUBLE_AUTH` | `True` |
-| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
-| `EMAIL_HOST`, `EMAIL_PORT` | `smtp-relay.brevo.com`, `587` |
-| `CONTACT_EMAIL`, `SIGNALEMENT_EMAIL` | `info@blessingsoftheforest.org` |
-| `ADMINS` | `Nom <adresse@exemple.org>` |
-| `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | clés de test Stripe (`sk_test_…`, `pk_test_…`, `whsec_…`) |
-| `DEMO_ADMIN_IDENTIFIANT` | identifiant du compte d'administration |
+Une variable définie dans le service Cloud Run l'emporte toujours sur `demo.env`.
 
-- **Secrets** (Secret Manager, ou à défaut variables) : `SECRET_KEY`, `DEMO_ADMIN_MOT_DE_PASSE` (12 caractères au moins), `DEMO_ADMIN_CLE_TOTP` (clé hexadécimale de l'application d'authentification, la même à chaque déploiement pour ne pas avoir à rescanner), et `EMAIL_HOST_PASSWORD` quand la clé Brevo existe.
+Dans l'écran du service, il suffit de choisir le dépôt (type « Dockerfile », `/Dockerfile`), le port 8080, « Autoriser l'accès public », 1 Gio de mémoire, et de préférence **1 instance au maximum** (avec deux instances, chacune aurait sa propre base et les sessions de la gestion se perdraient). Pas de connexion Cloud SQL.
 
-Au démarrage, `python manage.py preparer_demo` crée le compte d'administration à partir de ces variables (la copie de la base n'en contient aucun), avec la double authentification. Le serveur du site sert lui-même les médias sous `/media`.
+**Compte d'administration** : la copie de la base n'en contient aucun. `python manage.py preparer_demo` le crée à chaque démarrage, avec la double authentification, à partir de `DEMO_ADMIN_IDENTIFIANT`, de `DEMO_ADMIN_MOT_DE_PASSE` (ou de son empreinte `DEMO_ADMIN_MOT_DE_PASSE_HASH`, produite par `make_password`) et de `DEMO_ADMIN_CLE_TOTP` (clé hexadécimale de l'application d'authentification). Sans ces variables, le site fonctionne mais personne ne peut se connecter.
+
+Le serveur du site sert lui-même les médias sous `/media`.
 
 Les extraits audio et les morceaux vendus ne sont pas dans la copie (les fichiers audio ne vont pas dans le dépôt) : les lecteurs d'extraits de la boutique restent vides.
 
@@ -181,7 +167,7 @@ python ../deploy/cloudrun/copier_demo.py <chemin de la base SQLite> <dossier des
 
 Le script retire les comptes, la double authentification, les sessions et les journaux de connexion ; les contenus restent. Les versions WebP sont recréées à la construction de l'image, qui applique aussi les migrations du code à la copie.
 
-**Passer à la vraie production** : retirer `DEMO_FIGEE` et les variables `DEMO_ADMIN_…`, puis suivre la variante ci-dessus (Cloud SQL, buckets, reprise des contenus).
+**Passer à la vraie production** : définir `DEMO_FIGEE=False` dans le service, puis suivre la variante ci-dessus (Cloud SQL, buckets, reprise des contenus).
 
 ## Mises à jour
 
